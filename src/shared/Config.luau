@@ -10,7 +10,7 @@ local C = Color3.fromRGB
 local Config = {}
 
 Config.GameName = "Bahay Buhay"
-Config.Version = "0.2.0-beta"
+Config.Version = "0.3.0-beta"
 Config.CityName = "Kalakhang Maynila" -- Metro Manila: the one big city; its districts are in Config.Cities
 
 Config.StartingPesos = 1000 -- "puhunan" for new players
@@ -259,42 +259,42 @@ Config.Actions = {
 
 	-- Trabaho (jobs)
 	DriveJeep = { label = "Mamasada ng jeep", verb = "Namamasada", bubble = "🚌", duration = 30, job = true,
-		pay = 220, hours = { 5, 22 }, effects = { Energy = -18, Fun = -8, Hunger = -10, Hygiene = -8 },
+		pay = 650, hours = { 5, 22 }, effects = { Energy = -18, Fun = -8, Hunger = -10, Hygiene = -8 },
 		skill = "Pagmamaneho", skillXp = 6, payBoost = true, profession = "Drayber",
 		doneMessages = { "Bayad po! Ang daming pasahero ngayon.", "Para po! Tapos na ang biyahe mo." } },
 	Magtinda = { label = "Magtinda sa palengke", verb = "Nagtitinda", bubble = "🧺", duration = 25, job = true,
-		pay = 160, hours = { 4, 18 }, effects = { Energy = -12, Fun = -5, Hunger = -8, Social = 10 },
+		pay = 480, hours = { 4, 18 }, effects = { Energy = -12, Fun = -5, Hunger = -8, Social = 10 },
 		skill = "Pagtitinda", skillXp = 6, payBoost = true, profession = "Tindero",
 		doneMessages = { "Suki ka na ng mga mamimili!", "Ubos ang paninda mo ngayon!" } },
 	Mangisda = { label = "Mangisda sa bangka", verb = "Nangingisda", bubble = "🎣", duration = 28, job = true,
-		pay = 190, effects = { Energy = -15, Hygiene = -12, Hunger = -10, Fun = 5 },
+		pay = 570, effects = { Energy = -15, Hygiene = -12, Hunger = -10, Fun = 5 },
 		skill = "Pangingisda", skillXp = 6, payBoost = true, doneHook = "Fishing", profession = "Mangingisda" },
 	Magsaka = { label = "Magtanim at mag-ani sa palayan", verb = "Nagsasaka", bubble = "🌾", duration = 28, job = true,
-		pay = 170, hours = { 5, 18 }, effects = { Energy = -18, Hygiene = -14, Hunger = -10, Fun = -3 },
+		pay = 510, hours = { 5, 18 }, effects = { Energy = -18, Hygiene = -14, Hunger = -10, Fun = -3 },
 		skill = "Pagsasaka", skillXp = 6, payBoost = true, profession = "Magsasaka",
 		doneMessages = { "Ang ganda ng ani ngayon!", "Nakapagtanim ka ng isang pitak ng palay." } },
 	Magkarpintero = { label = "Magtrabaho sa construction", verb = "Nagkakarpintero", bubble = "🔨", duration = 30, job = true,
-		pay = 230, hours = { 6, 18 }, effects = { Energy = -22, Hygiene = -15, Hunger = -12, Fun = -5 },
+		pay = 690, hours = { 6, 18 }, effects = { Energy = -22, Hygiene = -15, Hunger = -12, Fun = -5 },
 		skill = "Pagkakarpintero", skillXp = 6, payBoost = true, profession = "Karpintero",
 		doneMessages = { "Tapos na ang pader na ginagawa n'yo!", "Sabi ni foreman: 'Ayos ang trabaho mo!'" } },
 	CallCenter = { label = "Mag-shift sa call center", verb = "Sumasagot ng tawag", bubble = "🎧", duration = 30, job = true,
-		pay = 320, hours = { 18, 6 }, effects = { Energy = -20, Fun = -12, Social = -5, Hunger = -8 },
+		pay = 960, hours = { 18, 6 }, effects = { Energy = -20, Fun = -12, Social = -5, Hunger = -8 },
 		skill = "Komunikasyon", skillXp = 6, payBoost = true, profession = "CallCenter",
 		doneMessages = { "Na-resolve mo ang 40 na tawag! \"Thank you for calling!\"", "Graveyard shift na naman... pero sulit ang sweldo." } },
 	Magturo = { label = "Magturo sa klase", verb = "Nagtuturo", bubble = "📚", duration = 28, job = true,
-		pay = 260, hours = { 7, 17 }, effects = { Energy = -15, Fun = -5, Social = 10, Hunger = -8 },
+		pay = 780, hours = { 7, 17 }, effects = { Energy = -15, Fun = -5, Social = 10, Hunger = -8 },
 		skill = "Komunikasyon", skillXp = 5, payBoost = true, profession = "Guro",
 		doneMessages = { "\"Good morning, Ma'am/Sir!\" Ang kukulit ng mga estudyante mo." } },
 	MagNars = { label = "Mag-duty bilang nars", verb = "Nagdu-duty", bubble = "🩺", duration = 30, job = true,
-		pay = 300, effects = { Energy = -20, Hygiene = -8, Hunger = -10, Social = 5 },
+		pay = 900, effects = { Energy = -20, Hygiene = -8, Hunger = -10, Social = 5 },
 		skill = "Komunikasyon", skillXp = 5, payBoost = true, profession = "Nars",
 		doneMessages = { "Salamat sa pag-aalaga, nars!" } },
 	Manggamot = { label = "Manggamot ng pasyente", verb = "Nanggagamot", bubble = "🥼", duration = 30, job = true,
-		pay = 600, effects = { Energy = -25, Fun = -8, Hunger = -12 },
+		pay = 1800, effects = { Energy = -25, Fun = -8, Hunger = -12 },
 		skill = "Komunikasyon", skillXp = 5, payBoost = true, profession = "Doktor",
 		doneMessages = { "Naligtas mo ang isang pasyente. Proud si Mama!" } },
 	Maglayag = { label = "Sumampa sa barko", verb = "Naglalayag", bubble = "⚓", duration = 35, job = true,
-		pay = 500, effects = { Energy = -20, Social = -15, Fun = -10, Hunger = -10 },
+		pay = 1500, effects = { Energy = -20, Social = -15, Fun = -10, Hunger = -10 },
 		skill = "Pangingisda", skillXp = 4, payBoost = true, profession = "Seaman",
 		doneMessages = { "Nakauwi ka galing sa biyahe sa dagat." } },
 
@@ -468,6 +468,60 @@ Config.NPCs = {
 	{ id = "TatayAmbo", name = "Tatay Ambo", station = "NPC_Lola", home = Vector3.new(1500, 0.3, -28),
 		skin = C(150, 98, 64), shirt = C(235, 235, 225), pants = C(70, 60, 50), accessory = "Salakot", walkSpeed = 5,
 		lines = { "Sana hindi na bumaha ulit dito sa Marikina.", "Ang mga anak ko, sa Makati na lahat nagtatrabaho.", "Dati puro taniman dito, apo." } },
+	-- more neighbours around the city (added for the beta)
+	{ id = "KuyaTaho", name = "Kuya Taho", station = "NPC_Kapitbahay", home = Vector3.new(20, 0.3, -30), radius = 34,
+		skin = C(160, 108, 72), shirt = C(250, 250, 245), pants = C(90, 70, 50), accessory = "Taho", walkSpeed = 6,
+		lines = { "Tahooo! Taho kayo diyan!", "₱20 lang, may sago at arnibal pa!", "Alas-singko pa lang gising na 'ko para dito." } },
+	{ id = "AlingBaby", name = "Aling Baby", station = "NPC_Kapitbahay", home = Vector3.new(110, 0.3, -42), radius = 10,
+		skin = C(196, 140, 100), shirt = C(250, 160, 60), pants = C(60, 50, 70), accessory = "Apron", walkSpeed = 6,
+		lines = { "Sariwa ang isda ngayon, suki!", "Tawad? Sige na nga, para sa'yo.", "Bagsak-presyo ang kamatis ngayon!" } },
+	{ id = "KuyaRider", name = "Kuya Rider", station = "NPC_Kapitbahay", home = Vector3.new(165, 0.3, 12), radius = 20,
+		skin = C(150, 100, 66), shirt = C(30, 170, 90), pants = C(40, 40, 50), accessory = "Helmet", walkSpeed = 10,
+		lines = { "Delivery po! Ikaw ba 'yung nag-order?", "Ang init sa kalsada, grabe!", "Pa-5 stars naman po!" } },
+	{ id = "TanodBert", name = "Tanod Bert", station = "NPC_Kapitbahay", home = Vector3.new(125, 0.3, -72), radius = 22,
+		skin = C(155, 104, 70), shirt = C(240, 240, 235), pants = C(30, 40, 70), accessory = "Cap", walkSpeed = 7,
+		lines = { "Bawal magkalat dito, ha!", "Ronda kami mamayang gabi.", "Ingat sa pag-uwi. Madilim sa kanto." } },
+	{ id = "Totoy", name = "Totoy", station = "NPC_Kapitbahay", home = Vector3.new(24, 0.3, 8), radius = 16,
+		skin = C(170, 115, 78), shirt = C(220, 50, 50), pants = C(40, 60, 120), accessory = "Cap", walkSpeed = 11,
+		lines = { "Taya ka! Ikaw na ang taya!", "Laro tayo ng patintero!", "Uwian na, may assignment pa ako." } },
+	{ id = "ManongGuard", name = "Manong Guard", station = "NPC_Kapitbahay", home = Vector3.new(830, 0.3, 32), radius = 6,
+		skin = C(150, 100, 70), shirt = C(240, 240, 240), pants = C(30, 30, 40), accessory = "Guard", walkSpeed = 4,
+		lines = { "Good morning po! Pa-check lang ng bag.", "ID po, ma'am/sir.", "Bawal pong pumasok nang naka-tsinelas." } },
+	{ id = "AteMaricel", name = "Ate Maricel", station = "NPC_Kapitbahay", home = Vector3.new(780, 0.3, -24), radius = 18,
+		skin = C(205, 150, 112), shirt = C(130, 60, 150), pants = C(30, 30, 40), accessory = "Glasses", walkSpeed = 9,
+		lines = { "Kape muna bago mag-shift!", "Promoted na 'ko bilang team lead!", "May hiring kami sa BPO, apply ka!" } },
+	{ id = "AtePrecy", name = "Ate Precy", station = "NPC_Kapitbahay", home = Vector3.new(700, 0.3, 26), radius = 20,
+		skin = C(210, 160, 120), shirt = C(240, 120, 160), pants = C(60, 60, 90), walkSpeed = 8,
+		lines = { "Milk tea muna tayo!", "Ang traffic sa EDSA kanina, grabe!", "Sweldo na bukas! Konting tiis na lang." } },
+	{ id = "KuyaDodong", name = "Kuya Dodong", station = "NPC_Kapitbahay", home = Vector3.new(770, 0.3, -30), radius = 14,
+		skin = C(140, 92, 60), shirt = C(240, 140, 40), pants = C(70, 70, 80), accessory = "Helmet", walkSpeed = 7,
+		lines = { "Ingat, may ginagawa dito!", "Merienda muna tayo, pare!", "Taga-Bicol ako. Dito ako nagtatrabaho para sa pamilya." } },
+	{ id = "AlingCora", name = "Aling Cora", station = "NPC_Kapitbahay", home = Vector3.new(1540, 0.3, 26), radius = 16,
+		skin = C(200, 148, 108), shirt = C(90, 170, 120), pants = C(70, 60, 80), accessory = "Apron", walkSpeed = 6,
+		lines = { "May bagong lutong bibingka, tikman mo!", "Bagong lipat ka lang? Welcome sa Marikina!", "Malinis dito, kaya bawal magkalat!" } },
+	{ id = "MangCelso", name = "Mang Celso", station = "NPC_Lola", home = Vector3.new(1690, 0.3, -22), radius = 10,
+		skin = C(150, 100, 68), shirt = C(200, 190, 160), pants = C(60, 50, 40), accessory = "Glasses", walkSpeed = 5,
+		lines = { "Gawang Marikina ang sapatos ko, matibay!", "Tatlong dekada na akong sapatero.", "Pa-sukat ka, gagawan kita ng sapatos." } },
+	{ id = "LolaPacing", name = "Lola Pacing", station = "NPC_Lola", home = Vector3.new(1610, 0.3, 30), radius = 10,
+		skin = C(205, 158, 122), shirt = C(210, 190, 230), pants = C(80, 70, 100), accessory = "Bun", walkSpeed = 4,
+		lines = { "Apo, nag-almusal ka na ba?", "Noong bata ako, puro bukid pa dito.", "Mag-ipon ka habang bata ka pa." } },
+	{ id = "KuyaPaeng", name = "Kuya Paeng", station = "NPC_Kapitbahay", home = Vector3.new(360, 0.3, 17), radius = 24,
+		skin = C(150, 100, 66), shirt = C(60, 120, 200), pants = C(40, 40, 50), accessory = "Cap", walkSpeed = 7,
+		lines = { "Mag-ingat sa pagtawid sa EDSA!", "Sa footbridge ka dumaan, ha.", "Ang ganda ng sunset sa Manila Bay." } },
+}
+
+-- Ambient passers-by (mga dumadaan): random clothes and names, walk between a few
+-- spots in each district. They can't be talked to; they just make the city busy.
+Config.Crowd = {
+	perDistrict = 7,
+	names = { "Mark", "Joanna", "Jun-jun", "Bea", "Carlo", "Rowena", "Paolo", "Kristine", "Ramon", "Liza", "Jessa", "Nonoy", "Dindo", "Grace", "Arnel", "Mylene" },
+	lines = { "Excuse me po.", "Ang init!", "Saan ba dito ang sakayan?", "Late na 'ko!", "Uy, ingat!", "Nakita mo ba si Jun-jun?" },
+	-- lanes they walk back and forth on, relative to each district's origin: z, fromX, toX
+	lanes = {
+		BaybayAlon = { { 0, 80, 150 }, { 65, -70, 70 }, { -65, -70, 70 }, { 175, -90, 300 }, { -175, -90, 300 }, { 22, 160, 300 } },
+		Sentro = { { 20, -220, 220 }, { -20, -220, 220 }, { 150, -220, 220 }, { -150, -220, 220 }, { 250, -220, 220 } },
+		SanBukid = { { 14, -220, 220 }, { -14, -220, 220 }, { 110, -220, 220 }, { -110, -220, 220 }, { 190, -220, 220 } },
+	},
 }
 
 Config.NPCById = {}
@@ -719,7 +773,7 @@ Config.Perks = {
 
 Config.ChallengeOrder = {
 	"UnangSahod", "Requirements", "Lisensya", "UnangKotse", "BayadLahat",
-	"Ipon", "Padala", "Kusinero", "Kapitbahay", "Masipag", "Graduate",
+	"Ipon", "Padala", "Kusinero", "Kapitbahay", "Masipag", "Graduate", "Malinis",
 }
 Config.Challenges = {
 	UnangSahod = { title = "Unang Sahod", icon = "💵", desc = "Tapusin ang unang shift mo sa trabaho.", event = "shift", goal = 1, reward = 200 },
@@ -733,6 +787,42 @@ Config.Challenges = {
 	Kapitbahay = { title = "Mabuting Kapitbahay", icon = "🤝", desc = "Maging Kaibigan ng 2 kapitbahay.", event = "friends", goal = 2, reward = 200 },
 	Masipag = { title = "Masipag", icon = "💪", desc = "Tapusin ang 10 shift sa trabaho.", event = "shift", goal = 10, reward = 400, perk = "Masipag" },
 	Graduate = { title = "Graduate na!", icon = "🎓", desc = "Makatapos ng college sa night school ng Pamantasan.", event = "graduate", goal = 1, reward = 500 },
+	Malinis = { title = "Malinis na Lungsod", icon = "🧹", desc = "Pumulot ng 30 kalat sa kalsada.", event = "trash", goal = 30, reward = 250 },
+}
+
+--------------------------------------------------------------------------
+-- TRABAHO: every job shift is a ~3-minute playable activity (WorkService + WorkGame).
+-- The server deals one small task at a time (customer orders, sukli math, timing,
+-- tapping, memory). Pay = job pay / paidTasks for each task, times how well you did.
+--------------------------------------------------------------------------
+Config.Work = {
+	shiftSeconds = 180, -- 3 minutes of actual work per shift
+	paidTasks = 12, -- a full, perfect shift pays the job's full "pay"
+	maxPaidTasks = 16, -- fast workers can earn a little more, up to this many tasks
+	minTaskSeconds = 1.5, -- answers faster than this are ignored (anti-spam)
+	bonusAccuracy = 0.8, -- "Bonus ni Boss" if at least 80% of tasks were done well...
+	bonusMinTasks = 8, -- ...over at least this many tasks
+	bonusRate = 0.15, -- +15% of what you earned this shift
+	xpPerShift = 2, -- skill XP per shift = action skillXp × this
+}
+
+--------------------------------------------------------------------------
+-- KALAT (trash) along roads. Walk up and press "Pulutin" for a few pesos.
+--------------------------------------------------------------------------
+Config.Trash = {
+	perDistrict = 26, -- pieces on the ground at once, per district
+	perAvenue = 14, -- pieces along each EDSA stretch between districts
+	respawnSeconds = { 40, 90 },
+	pay = { 2, 8 }, -- pesos per piece (Swerte tier 3 adds +1, a lucky day adds +1)
+	kinds = {
+		{ id = "Bote", label = "plastik na bote", weight = 3 },
+		{ id = "Lata", label = "lata ng softdrinks", weight = 3 },
+		{ id = "Supot", label = "plastik na supot", weight = 3 },
+		{ id = "Sachet", label = "sachet ng shampoo", weight = 2 },
+		{ id = "Karton", label = "karton", weight = 2 },
+		{ id = "Styro", label = "styro ng pagkain", weight = 2 },
+		{ id = "Diyaryo", label = "lumang diyaryo", weight = 1 },
+	},
 }
 
 Config.GovIds = {

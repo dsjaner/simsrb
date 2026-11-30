@@ -28,6 +28,7 @@ local Models = require(ReplicatedStorage.Shared.Models)
 local Util = require(ReplicatedStorage.Shared.Util)
 local StationService = require(script.Parent.StationService)
 local VehicleService = require(script.Parent.VehicleService)
+local TrashService = require(script.Parent.TrashService)
 
 local WorldBuilder = {}
 
@@ -592,11 +593,18 @@ local function buildBukid()
 	local rng = Random.new(33)
 	for _ = 1, 14 do
 		local x, z = rng:NextNumber(-220, 220), rng:NextNumber(-280, 280)
-		if math.abs(z) > 150 or math.abs(x) > 200 then
+		local nearStreet = false
+		for _, sz in { 110, 190 } do
+			if math.abs(math.abs(z) - sz) < 14 then
+				nearStreet = true
+			end
+		end
+		if (math.abs(z) > 150 or math.abs(x) > 200) and not nearStreet then
 			place("CoconutTree", CF(at(x, 0, z)), rng:NextInteger(1, 9999))
 		end
 	end
-	for _, spot in { { -150, 300 }, { 120, 320 }, { -60, -320 }, { 170, -300 } } do
+	-- hills on the horizon, just past the edge of the district
+	for _, spot in { { -150, 390 }, { 120, 400 }, { -60, -400 }, { 170, -390 } } do
 		place("Bundok", CF(at(spot[1], 0, spot[2])), V(300, 140, 200), C(60, 125, 60))
 	end
 	local tops = {}
@@ -606,6 +614,261 @@ local function buildBukid()
 	end
 	local flags = Models.build("Banderitas", tops[1], tops[2], 3, 77)
 	flags.Parent = world
+end
+
+
+--------------------------------------------------------------------------
+-- Siksikan: dense city blocks, side streets, street clutter and trash spots.
+-- Runs after everything else is built. It looks at every part already in the
+-- world (and the house lots) and only fills empty ground, so it never builds on
+-- top of a landmark. Same seed every time, so the city looks the same each server.
+--------------------------------------------------------------------------
+local GRID = 32
+local blocked: { [number]: { { number } } } = {}
+
+local function gridKey(cx: number, cz: number): number
+	return (cx + 1000) * 4096 + (cz + 1000)
+end
+
+local function addRect(minX, maxX, minZ, maxZ)
+	local rect = { minX, maxX, minZ, maxZ }
+	for cx = math.floor(minX / GRID), math.floor(maxX / GRID) do
+		for cz = math.floor(minZ / GRID), math.floor(maxZ / GRID) do
+			local key = gridKey(cx, cz)
+			blocked[key] = blocked[key] or {}
+			table.insert(blocked[key], rect)
+		end
+	end
+end
+
+local function isFree(minX, maxX, minZ, maxZ): boolean
+	for cx = math.floor(minX / GRID), math.floor(maxX / GRID) do
+		for cz = math.floor(minZ / GRID), math.floor(maxZ / GRID) do
+			for _, r in blocked[gridKey(cx, cz)] or {} do
+				if minX < r[2] and maxX > r[1] and minZ < r[4] and maxZ > r[3] then
+					return false
+				end
+			end
+		end
+	end
+	return true
+end
+
+-- Everything already standing (taller than a curb) blocks building there.
+local function indexWorld()
+	for _, d in root:GetDescendants() do
+		if d:IsA("BasePart") then
+			local cf, h = d.CFrame, d.Size / 2
+			local r, u, l = cf.RightVector, cf.UpVector, cf.LookVector
+			local ex = math.abs(r.X) * h.X + math.abs(u.X) * h.Y + math.abs(l.X) * h.Z
+			local ey = math.abs(r.Y) * h.X + math.abs(u.Y) * h.Y + math.abs(l.Y) * h.Z
+			local ez = math.abs(r.Z) * h.X + math.abs(u.Z) * h.Y + math.abs(l.Z) * h.Z
+			if cf.Y + ey > 1.2 and cf.Y - ey < 45 then
+				addRect(cf.X - ex, cf.X + ex, cf.Z - ez, cf.Z + ez)
+			end
+		end
+	end
+	-- keep the ground in front of every station (job sites, offices, stores) clear
+	for _, m in root:GetDescendants() do
+		if m:IsA("Model") and m:GetAttribute("StationId") then
+			local cf, size = m:GetBoundingBox()
+			local hx, hz = size.X / 2, size.Z / 2
+			local r = cf.RightVector
+			local ex = math.abs(r.X) * hx + math.abs(r.Z) * hz
+			local ez = math.abs(r.Z) * hx + math.abs(r.X) * hz
+			local minX, maxX, minZ, maxZ = cf.X - ex, cf.X + ex, cf.Z - ez, cf.Z + ez
+			local front = -m:GetPivot().LookVector
+			if math.abs(front.Z) >= math.abs(front.X) then
+				if front.Z > 0 then maxZ += 14 else minZ -= 14 end
+			else
+				if front.X > 0 then maxX += 14 else minX -= 14 end
+			end
+			addRect(minX, maxX, minZ, maxZ)
+		end
+	end
+	-- house lots (built later by LotService) and the Pasig river
+	for _, cityId in Config.CityOrder do
+		local ox = Config.Cities[cityId].origin.X
+		addRect(ox - 95, ox + 95, 78, 152)
+		addRect(ox - 95, ox + 95, -152, -78)
+	end
+	local river = Config.MapAreas.PasigRiver
+	addRect(river.x - river.width / 2 - 6, river.x + river.width / 2 + 6, -300, 300)
+end
+
+local SIGNS = {
+	BaybayAlon = { "BOTIKA", "PANADERIA", "BIGASAN", "VULCANIZING", "LOMIHAN", "COMPUTER SHOP", "LAUNDRY SHOP",
+		"WATER REFILLING STATION", "SANGLAAN", "TAHIAN", "PARLOR", "HARDWARE", "MILK TEA", "KAINAN", "PISONET", "UKAY-UKAY" },
+	Sentro = { "MINI-MART 24/7", "KAPEHAN", "MILK TEA", "BOTIKA", "SALON", "BANGKO", "FAST FOOD", "PHOTOCOPY", "REMITTANCE", "GADGET SHOP" },
+	SanBukid = { "SAPATOS NG MARIKINA", "SAPATERO", "BIGASAN", "PANADERIA", "BOTIKA", "KAKANIN", "HARDWARE", "VULCANIZING", "LAUNDRY SHOP", "TINDAHAN" },
+	Avenue = { "MOTEL", "VULCANIZING", "KAINAN", "BOTIKA", "MINI-MART 24/7", "AUTO SUPPLY", "BIGASAN", "PAWNSHOP" },
+}
+-- chances of each kind of building, per area
+local MIX = {
+	BaybayAlon = { shop = 0.45, apartment = 0.5, tower = 0.05 },
+	Sentro = { shop = 0.15, apartment = 0.25, tower = 0.6 },
+	SanBukid = { shop = 0.4, apartment = 0.55, tower = 0.05 },
+	Avenue = { shop = 0.35, apartment = 0.35, tower = 0.3 },
+}
+local CLUTTER = { "Gulong", "Sako", "Kahon", "LPG", "Paso", "Basurahan", "Kariton", "Paso", "Kahon" }
+
+local function pastel(rng: Random): Color3
+	return Color3.fromHSV(rng:NextNumber(), rng:NextNumber(0.2, 0.45), rng:NextNumber(0.78, 0.95))
+end
+
+local fillFolder: Folder
+
+-- A row of buildings between x0 and x1. frontZ is the sidewalk edge; dir = +1 means the
+-- buildings sit north of it (facing south, toward the street), -1 means south of it.
+local function fillRow(area: string, x0: number, x1: number, frontZ: number, dir: number, rng: Random, trashArea: string)
+	local mix = MIX[area]
+	local x = x0
+	local sinceAlley = 0
+	while x < x1 - 8 do
+		local roll = rng:NextNumber()
+		local kind = if roll < mix.shop then "shop" elseif roll < mix.shop + mix.apartment then "apartment" else "tower"
+		local w = if kind == "shop" then rng:NextInteger(9, 13) elseif kind == "apartment" then rng:NextInteger(13, 20) else rng:NextInteger(16, 24)
+		local d = if kind == "tower" then rng:NextInteger(16, 22) else rng:NextInteger(11, 16)
+		if x + w > x1 then
+			break
+		end
+		local cx = x + w / 2
+		local cz = frontZ + dir * d / 2
+		local minZ, maxZ = math.min(frontZ, frontZ + dir * d), math.max(frontZ, frontZ + dir * d)
+		if isFree(x - 0.5, x + w + 0.5, minZ, maxZ) then
+			local pos = V(cx, 0.2, cz)
+			local cf = Util.facing(pos, V(cx, 0.2, frontZ - dir * 10))
+			local model
+			if kind == "shop" then
+				local signs = SIGNS[area]
+				model = Models.build("Shophouse", w, d, rng:NextInteger(2, 3), pastel(rng), signs[rng:NextInteger(1, #signs)],
+					Color3.fromHSV(rng:NextNumber(), 0.75, 0.8), rng:NextInteger(1, 99999))
+			elseif kind == "apartment" then
+				local floors = if area == "SanBukid" then rng:NextInteger(2, 3) elseif area == "Sentro" then rng:NextInteger(4, 7) else rng:NextInteger(2, 5)
+				model = Models.build("Apartment", w, d, floors, pastel(rng), rng:NextInteger(1, 99999))
+			else
+				local floors = if area == "Sentro" then rng:NextInteger(10, 26) else rng:NextInteger(6, 14)
+				model = Models.build("Tower", w, d, floors,
+					Color3.fromHSV(rng:NextNumber(0.5, 0.65), rng:NextNumber(0.05, 0.25), rng:NextNumber(0.55, 0.85)))
+			end
+			model:PivotTo(cf)
+			model.Parent = fillFolder
+			addRect(x, x + w, minZ, maxZ)
+			-- a bit of street life in front
+			if rng:NextNumber() < 0.35 then
+				local px = cx + rng:NextNumber(-w / 2 + 1.5, w / 2 - 1.5)
+				local pz = frontZ - dir * 2.2
+				if isFree(px - 1.5, px + 1.5, pz - 1.5, pz + 1.5) then
+					local clutter = Models.build("Clutter", CLUTTER[rng:NextInteger(1, #CLUTTER)], rng:NextInteger(1, 99999))
+					clutter:PivotTo(CF(px, 0.2, pz) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0))
+					clutter.Parent = fillFolder
+					addRect(px - 1.5, px + 1.5, pz - 1.5, pz + 1.5)
+				end
+			end
+		end
+		x += w
+		sinceAlley += w
+		-- eskinita (alley) every so often so you can walk between blocks
+		if sinceAlley > rng:NextInteger(40, 70) then
+			x += 8
+			sinceAlley = 0
+		else
+			x += rng:NextNumber(0, 1.5)
+		end
+	end
+	-- trash spots along this sidewalk
+	for tx = x0 + 6, x1 - 6, 22 do
+		local px, pz = tx + rng:NextNumber(-6, 6), frontZ - dir * rng:NextNumber(1.5, 4.5)
+		if isFree(px - 0.8, px + 0.8, pz - 0.8, pz + 0.8) then
+			TrashService.addSpot(trashArea, V(px, 0.4, pz))
+		end
+	end
+end
+
+-- A plain side street (asphalt + sidewalks) along X, with lamps, and rows of buildings on both sides.
+local function sideStreet(area: string, x0: number, x1: number, z: number, rng: Random, trashArea: string)
+	local len, mid = x1 - x0, (x0 + x1) / 2
+	part({ Name = "Kalsada", Size = V(len, 0.2, 12), CFrame = CF(mid, 0.1, z), Color = C(64, 64, 68), Material = MAT.Asphalt, Parent = fillFolder })
+	for _, side in { -1, 1 } do
+		part({ Name = "Bangketa", Size = V(len, 0.35, 3), CFrame = CF(mid, 0.18, z + side * 7.5), Color = C(185, 180, 170), Material = MAT.Concrete, Parent = fillFolder })
+	end
+	for lx = x0 + 20, x1 - 10, 60 do
+		local side = if (lx // 60) % 2 == 0 then 1 else -1
+		local pos = V(lx, 0.2, z + side * 7.5)
+		if isFree(lx - 1, lx + 1, pos.Z - 1, pos.Z + 1) then
+			local lamp = Models.build("StreetLamp")
+			lamp:PivotTo(Util.facing(pos, V(lx, 0.2, z)))
+			lamp.Parent = fillFolder
+			addRect(lx - 1, lx + 1, pos.Z - 1, pos.Z + 1)
+		end
+	end
+	fillRow(area, x0, x1, z + 9, 1, rng, trashArea)
+	fillRow(area, x0, x1, z - 9, -1, rng, trashArea)
+end
+
+-- Rows facing a main road (EDSA or a district's main street).
+local function roadRows(area: string, x0: number, x1: number, northFront: number, southFronts: { number }, rng: Random, trashArea: string)
+	fillRow(area, x0, x1, northFront, 1, rng, trashArea)
+	for _, front in southFronts do
+		fillRow(area, x0, x1, front, -1, rng, trashArea)
+	end
+end
+
+-- Extra trash spots along the existing roads.
+local function trashLine(trashArea: string, x0: number, x1: number, z: number, rng: Random)
+	for tx = x0, x1, 18 do
+		local px, pz = tx + rng:NextNumber(-5, 5), z + rng:NextNumber(-1.5, 1.5)
+		if isFree(px - 0.8, px + 0.8, pz - 0.8, pz + 0.8) then
+			TrashService.addSpot(trashArea, V(px, 0.4, pz))
+		end
+	end
+end
+
+local function buildDensity()
+	indexWorld()
+	fillFolder = Instance.new("Folder")
+	fillFolder.Name = "Kabahayan"
+	fillFolder.Parent = root
+	local rng = Random.new(2026)
+
+	-- Maynila (x -95..300)
+	for _, z in { 175, -175, 255, -255 } do
+		sideStreet("BaybayAlon", -95, 300, z, rng, "BaybayAlon")
+	end
+	sideStreet("BaybayAlon", 100, 300, 108, rng, "BaybayAlon")
+	sideStreet("BaybayAlon", 100, 300, -112, rng, "BaybayAlon")
+	roadRows("BaybayAlon", 150, 305, 24, { -48 }, rng, "BaybayAlon")
+	trashLine("BaybayAlon", -70, 70, 76, rng)
+	trashLine("BaybayAlon", -70, 70, -76, rng)
+	trashLine("BaybayAlon", 80, 150, 12, rng)
+
+	-- along EDSA between districts (Mandaluyong / Pasay vibe)
+	roadRows("Avenue", 312, 412, 24, { -22, -48 }, rng, "Avenue1")
+	roadRows("Avenue", 468, 563, 24, { -22, -48 }, rng, "Avenue1")
+	roadRows("Avenue", 1037, 1363, 24, { -22, -48 }, rng, "Avenue2")
+	trashLine("Avenue1", 160, 560, 16, rng)
+	trashLine("Avenue1", 160, 560, -16, rng)
+	trashLine("Avenue2", 1040, 1360, 16, rng)
+	trashLine("Avenue2", 1040, 1360, -16, rng)
+
+	-- Makati (CBD): mostly towers
+	local mx = Config.Cities.Sentro.origin.X
+	for _, z in { 150, -150, 250, -250 } do
+		sideStreet("Sentro", mx - 230, mx + 230, z, rng, "Sentro")
+	end
+	-- between the landmarks on the main street (they keep their frontage)
+	roadRows("Sentro", mx - 225, mx + 230, 36, { -36 }, rng, "Sentro")
+	trashLine("Sentro", mx - 220, mx + 220, 17, rng)
+	trashLine("Sentro", mx - 220, mx + 220, -17, rng)
+
+	-- Marikina: low-rise homes and shoe shops
+	local kx = Config.Cities.SanBukid.origin.X
+	for _, z in { 110, -110, 190, -190 } do
+		sideStreet("SanBukid", kx - 230, kx + 230, z, rng, "SanBukid")
+	end
+	roadRows("SanBukid", kx - 225, kx + 230, 36, { -36 }, rng, "SanBukid")
+	trashLine("SanBukid", kx - 220, kx + 220, 11, rng)
+	trashLine("SanBukid", kx - 220, kx + 220, -11, rng)
 end
 
 function WorldBuilder.build()
@@ -635,6 +898,8 @@ function WorldBuilder.build()
 	buildMetro()
 	beginCity("SanBukid")
 	buildBukid()
+
+	buildDensity()
 end
 
 return WorldBuilder

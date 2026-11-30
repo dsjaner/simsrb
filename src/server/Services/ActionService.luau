@@ -36,6 +36,8 @@ type ActiveAction = {
 	lying: boolean,
 	effectMult: number,
 	payMult: number,
+	duration: number,
+	shift: any?, -- job shifts only: the WorkGame task state (see WorkService)
 }
 
 local active: { [Player]: ActiveAction } = {}
@@ -280,6 +282,26 @@ function ActionService.stop(player: Player, reason: string?)
 	Overhead.setBubble(player, nil)
 	restoreCharacter(player, state)
 
+	local shift = state.shift
+	local bonus = 0
+	if shift and reason == "done" and shift.answered >= Config.Work.bonusMinTasks
+		and shift.good / shift.answered >= Config.Work.bonusAccuracy then
+		bonus = math.floor(shift.earned * Config.Work.bonusRate)
+		if bonus > 0 then
+			player:SetAttribute("Pesos", (player:GetAttribute("Pesos") or 0) + bonus)
+			player:SetAttribute("EarnedToday", (player:GetAttribute("EarnedToday") or 0) + bonus)
+		end
+	end
+	if shift then
+		Remotes.ShiftEnd:FireClient(player, {
+			finished = reason == "done",
+			earned = shift.earned + bonus,
+			bonus = bonus,
+			answered = shift.answered,
+			good = shift.good,
+		})
+	end
+
 	if reason == "done" then
 		local def = state.def
 		if def.relationship and state.station then
@@ -360,6 +382,10 @@ local function begin(player: Player, actionId: string, station: Model?): (boolea
 		seat = nil,
 		lying = false,
 		effectMult = if def.skillBoost then 1 + level * Config.SkillEffectBonus else 1,
+		duration = if def.job then Config.Work.shiftSeconds else def.duration,
+		shift = if def.job
+			then { actionId = actionId, profession = def.profession, answered = 0, good = 0, earned = 0, task = nil, issuedAt = 0 }
+			else nil,
 		payMult = NeedsService.getMood(player).payMult
 			* (if def.payBoost then 1 + level * Config.SkillPayBonus else 1)
 			* Config.city(cityId).payMult
@@ -375,7 +401,47 @@ local function begin(player: Player, actionId: string, station: Model?): (boolea
 	player:SetAttribute("ActionProgress", 0)
 	Overhead.setBubble(player, def.bubble)
 	positionCharacter(state, humanoid, root)
+	if state.shift then
+		Remotes.ShiftStart:FireClient(player, {
+			actionId = actionId,
+			profession = def.profession,
+			label = def.label,
+			seconds = state.duration,
+			pay = math.floor(def.pay * state.payMult),
+		})
+	end
 	return true, nil
+end
+
+-- WorkService reads the running action (and its shift) through this.
+function ActionService.getState(player: Player): ActiveAction?
+	return active[player]
+end
+
+-- Pay for one finished WorkGame task. score is 0..1. Returns the pesos paid.
+function ActionService.payTask(player: Player, score: number): number
+	local state = active[player]
+	if not state or not state.shift then
+		return 0
+	end
+	local def = state.def
+	state.paidFraction += (def.pay or 0) / Config.Work.paidTasks * score * state.payMult
+	local whole = math.floor(state.paidFraction)
+	if whole > 0 then
+		state.paidFraction -= whole
+		state.shift.earned += whole
+		player:SetAttribute("Pesos", (player:GetAttribute("Pesos") or 0) + whole)
+		player:SetAttribute("EarnedToday", (player:GetAttribute("EarnedToday") or 0) + whole)
+	end
+	if def.skill and def.skillXp then
+		state.xpFraction += def.skillXp * Config.Work.xpPerShift / Config.Work.paidTasks * score * state.xpMult
+		if state.xpFraction >= 1 then
+			local xp = math.floor(state.xpFraction)
+			state.xpFraction -= xp
+			addSkillXp(player, def.skill, xp)
+		end
+	end
+	return whole
 end
 
 function ActionService.start(player: Player, station: Model, actionId: string)
@@ -414,7 +480,7 @@ local function step(player: Player, state: ActiveAction, dt: number)
 	end
 
 	local def = state.def
-	local frac = math.min(dt, def.duration - state.elapsed) / def.duration
+	local frac = math.min(dt, state.duration - state.elapsed) / state.duration
 	state.elapsed += dt
 
 	for needId, amount in def.effects do
@@ -425,7 +491,8 @@ local function step(player: Player, state: ActiveAction, dt: number)
 		NeedsService.add(player, "Social", def.socialNearby * frac)
 	end
 
-	if def.pay then
+	-- job shifts are paid per WorkGame task instead (ActionService.payTask)
+	if def.pay and not state.shift then
 		state.paidFraction += def.pay * frac * state.payMult
 		local whole = math.floor(state.paidFraction)
 		if whole > 0 then
@@ -435,7 +502,7 @@ local function step(player: Player, state: ActiveAction, dt: number)
 		end
 	end
 
-	if def.skill and def.skillXp then
+	if def.skill and def.skillXp and not state.shift then
 		state.xpFraction += def.skillXp * frac * state.xpMult
 		if state.xpFraction >= 1 then
 			local whole = math.floor(state.xpFraction)
@@ -444,8 +511,8 @@ local function step(player: Player, state: ActiveAction, dt: number)
 		end
 	end
 
-	player:SetAttribute("ActionProgress", math.clamp(state.elapsed / def.duration, 0, 1))
-	if state.elapsed >= def.duration then
+	player:SetAttribute("ActionProgress", math.clamp(state.elapsed / state.duration, 0, 1))
+	if state.elapsed >= state.duration then
 		ActionService.stop(player, "done")
 	end
 end

@@ -1441,6 +1441,177 @@ function Builders.Bundok(size: Vector3, color: Color3?)
 end
 
 --------------------------------------------------------------------------
+-- City fill: apartments, shophouses (for dense, lived-in blocks)
+--------------------------------------------------------------------------
+local CLOTHES = { C(230, 70, 80), C(70, 130, 220), C(250, 210, 60), C(245, 245, 245), C(120, 200, 120), C(240, 140, 190) }
+
+-- Sampayan: a clothesline with a few clothes, along local X.
+local function sampayan(m, cf: CFrame, length: number, rng: Random)
+	P(m, { Size = V(length, 0.08, 0.08), CFrame = cf, Color = Palette.dark, CanCollide = false })
+	local n = math.max(2, math.floor(length / 2.2))
+	for i = 1, n do
+		local x = -length / 2 + (i - 0.5) * length / n
+		P(m, {
+			Size = V(1.3, rng:NextNumber(1.2, 1.9), 0.08),
+			CFrame = cf * CF(x, -0.8, 0),
+			Color = CLOTHES[rng:NextInteger(1, #CLOTHES)],
+			Material = MAT.Fabric,
+			CanCollide = false,
+		})
+	end
+end
+
+-- Low/mid-rise apartment (paupahan / condo). Front is +Z.
+function Builders.Apartment(width: number, depth: number, floors: number, color: Color3, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Apartment")
+	local floorH = 3.6
+	local height = floors * floorH
+	P(m, { Name = "Body", Size = V(width, height, depth), CFrame = CF(0, height / 2, 0), Color = color, Material = MAT.Concrete })
+	P(m, { Size = V(width + 0.6, 0.5, depth + 0.6), CFrame = CF(0, height + 0.25, 0), Color = C(150, 145, 140), Material = MAT.Concrete })
+	-- door
+	P(m, { Size = V(3, 6, 0.2), CFrame = CF(0, 3, depth / 2 + 0.1), Color = C(90, 60, 40), Material = MAT.WoodPlanks })
+	for f = 1, floors do
+		local y = (f - 1) * floorH
+		if f > 1 then
+			-- window band and a little balcony
+			P(m, { Size = V(width - 2, 1.6, 0.15), CFrame = CF(0, y + 1.9, depth / 2 + 0.08), Color = C(140, 180, 210), Material = MAT.Glass, Transparency = 0.1 })
+			if rng:NextNumber() < 0.6 then
+				local bw = math.min(width - 4, rng:NextInteger(6, 10))
+				local bx = rng:NextNumber(-(width - bw) / 2 + 1, (width - bw) / 2 - 1)
+				P(m, { Size = V(bw, 0.4, 2.2), CFrame = CF(bx, y + 0.2, depth / 2 + 1.1), Color = C(170, 165, 160), Material = MAT.Concrete })
+				P(m, { Size = V(bw, 1.2, 0.15), CFrame = CF(bx, y + 1, depth / 2 + 2.15), Color = Palette.metal, Material = MAT.Metal, Transparency = 0.3 })
+				if rng:NextNumber() < 0.6 then
+					sampayan(m, CF(bx, y + 3, depth / 2 + 1.6), bw - 1, rng)
+				end
+			end
+		else
+			P(m, { Size = V(width - 6, 2, 0.15), CFrame = CF(0, y + 3.8, depth / 2 + 0.08), Color = C(140, 180, 210), Material = MAT.Glass, Transparency = 0.1 })
+		end
+		if rng:NextNumber() < 0.45 then
+			-- window-type aircon
+			P(m, { Size = V(1.6, 1, 1), CFrame = CF(rng:NextNumber(-width / 2 + 1.5, width / 2 - 1.5), y + 2.6, depth / 2 + 0.5), Color = C(225, 225, 220), Material = MAT.SmoothPlastic })
+		end
+	end
+	-- water tank on the roof
+	vcyl(m, rng:NextNumber(-width / 4, width / 4), height + 0.5, rng:NextNumber(-depth / 4, depth / 4), 3, 2.6, C(40, 90, 170), MAT.SmoothPlastic)
+	return m
+end
+
+-- Shophouse: a store on the ground floor, a home above. Front is +Z.
+function Builders.Shophouse(width: number, depth: number, floors: number, color: Color3, signText: string, awningColor: Color3, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Tindahan")
+	local floorH = 3.6
+	local groundH = 4.4
+	local height = groundH + (floors - 1) * floorH
+	P(m, { Name = "Body", Size = V(width, height, depth), CFrame = CF(0, height / 2, 0), Color = color, Material = MAT.Concrete })
+	-- shop front: dark interior, half-open roll-up shutter, counter
+	P(m, { Size = V(width - 2, 3.4, 0.2), CFrame = CF(0, 1.9, depth / 2 + 0.05), Color = C(45, 40, 38), Material = MAT.SmoothPlastic })
+	P(m, { Size = V(width - 2, 1.1, 0.25), CFrame = CF(0, 3.05, depth / 2 + 0.18), Color = C(170, 170, 175), Material = MAT.DiamondPlate })
+	P(m, { Size = V(width - 3, 1.1, 1), CFrame = CF(0, 0.55, depth / 2 + 0.6), Color = C(120, 90, 60), Material = MAT.Wood })
+	-- awning
+	P(m, { Size = V(width + 0.4, 0.2, 3), CFrame = CF(0, groundH - 0.3, depth / 2 + 1.4) * ANG(math.rad(-15), 0, 0), Color = awningColor, Material = MAT.Fabric })
+	-- sign
+	local sign = P(m, { Size = V(width - 1, 1.6, 0.3), CFrame = CF(0, groundH + 0.6, depth / 2 + 0.2), Color = Palette.white })
+	Util.surfaceText(sign, Enum.NormalId.Back, signText, awningColor)
+	for f = 2, floors do
+		local y = groundH + (f - 2) * floorH
+		P(m, { Size = V(width - 3, 1.6, 0.15), CFrame = CF(0, y + 1.9, depth / 2 + 0.08), Color = C(140, 180, 210), Material = MAT.Glass, Transparency = 0.1 })
+		if rng:NextNumber() < 0.5 then
+			sampayan(m, CF(0, y + 3.2, depth / 2 + 0.8), width - 3, rng)
+		end
+	end
+	-- GI sheet roof
+	P(m, { Size = V(width + 0.8, 0.3, depth + 1), CFrame = CF(0, height + 0.6, 0) * ANG(math.rad(6), 0, 0), Color = C(150, 70, 50), Material = MAT.CorrodedMetal })
+	return m
+end
+
+--------------------------------------------------------------------------
+-- Street clutter (just for looks) and collectible trash ("kalat")
+--------------------------------------------------------------------------
+function Builders.Clutter(kind: string, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Kalat_" .. kind)
+	if kind == "Gulong" then
+		-- a stack of old tyres
+		for i = 0, rng:NextInteger(1, 3) do
+			P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.9, 2.6, 2.6), CFrame = CF(rng:NextNumber(-0.2, 0.2), 0.45 + i * 0.9, 0) * ANG(0, 0, PI / 2), Color = C(30, 30, 32), Material = MAT.Rubber })
+		end
+	elseif kind == "Sako" then
+		for i = 0, rng:NextInteger(1, 2) do
+			P(m, { Size = V(2.2, 1.2, 1.4), CFrame = CF(i * 0.6, 0.6 + i * 1.1, rng:NextNumber(-0.3, 0.3)) * ANG(0, rng:NextNumber(-0.4, 0.4), 0), Color = C(215, 200, 160), Material = MAT.Fabric })
+		end
+	elseif kind == "Kahon" then
+		for i = 0, rng:NextInteger(1, 3) do
+			P(m, { Size = V(1.8, 1.2, 1.4), CFrame = CF(rng:NextNumber(-0.3, 0.3), 0.6 + i * 1.2, 0) * ANG(0, rng:NextNumber(-0.3, 0.3), 0), Color = C(150, 110, 70), Material = MAT.WoodPlanks })
+		end
+	elseif kind == "LPG" then
+		vcyl(m, 0, 0, 0, 2.2, 1.4, C(230, 120, 30), MAT.Metal)
+		vcyl(m, 1.6, 0, 0.3, 2.2, 1.4, C(40, 110, 200), MAT.Metal)
+	elseif kind == "Paso" then
+		for i = 0, 2 do
+			local x = (i - 1) * 1.6
+			vcyl(m, x, 0, 0, 1, 1.2, C(170, 90, 60), MAT.Slate)
+			ball(m, CF(x, 1.6, 0), 1.6, Palette.leaf, MAT.Grass)
+		end
+	elseif kind == "Basurahan" then
+		local bin = vcyl(m, 0, 0, 0, 3, 2, C(40, 120, 60), MAT.SmoothPlastic)
+		local sign = P(m, { Size = V(1.6, 0.8, 0.1), CFrame = CF(0, 2, 1.05), Color = Palette.white })
+		Util.surfaceText(sign, Enum.NormalId.Back, "BASURA", C(40, 120, 60))
+		bin.Name = "Basurahan"
+	else -- Kariton (push cart)
+		P(m, { Size = V(4, 0.3, 2.4), CFrame = CF(0, 2, 0), Color = Palette.wood, Material = MAT.WoodPlanks })
+		P(m, { Size = V(4, 1.2, 0.2), CFrame = CF(0, 2.7, 1.1), Color = Palette.wood, Material = MAT.WoodPlanks })
+		P(m, { Size = V(4, 1.2, 0.2), CFrame = CF(0, 2.7, -1.1), Color = Palette.wood, Material = MAT.WoodPlanks })
+		for _, z in { -1.3, 1.3 } do
+			P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.3, 1.8, 1.8), CFrame = CF(0.8, 0.9, z) * ANG(0, PI / 2, 0) * ANG(0, 0, 0), Color = Palette.dark, Material = MAT.Rubber })
+		end
+		P(m, { Size = V(2.5, 0.2, 0.2), CFrame = CF(-3, 2.4, 0) * ANG(0, 0, 0.3), Color = Palette.wood })
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") and d.Name ~= "Base" then
+			d.CanCollide = kind == "Kariton" or kind == "Basurahan" or kind == "Kahon"
+		end
+	end
+	return m
+end
+
+function Builders.Trash(kind: string, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Basura")
+	local spin = ANG(0, rng:NextNumber(0, 2 * PI), 0)
+	if kind == "Bote" then
+		P(m, { Shape = Enum.PartType.Cylinder, Size = V(1.4, 0.55, 0.55), CFrame = spin * CF(0, 0.28, 0), Color = C(170, 220, 240), Material = MAT.Glass, Transparency = 0.3 })
+		P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.2, 0.3, 0.3), CFrame = spin * CF(0.8, 0.28, 0), Color = C(40, 120, 220), Material = MAT.SmoothPlastic })
+	elseif kind == "Lata" then
+		P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.9, 0.55, 0.55), CFrame = spin * CF(0, 0.28, 0), Color = C(210, 30, 40), Material = MAT.Metal })
+	elseif kind == "Supot" then
+		local bag = P(m, { Shape = Enum.PartType.Ball, Size = V(1.6, 1, 1.6), CFrame = spin * CF(0, 0.45, 0), Color = C(245, 245, 245), Material = MAT.Plastic, Transparency = 0.15 })
+		bag.Name = "Supot"
+	elseif kind == "Sachet" then
+		for i = 1, 3 do
+			P(m, { Size = V(0.6, 0.05, 0.9), CFrame = spin * CF(i * 0.5 - 1, 0.04, rng:NextNumber(-0.4, 0.4)) * ANG(0, rng:NextNumber(0, 2), 0), Color = CLOTHES[rng:NextInteger(1, #CLOTHES)], Material = MAT.SmoothPlastic })
+		end
+	elseif kind == "Karton" then
+		P(m, { Size = V(1.6, 0.9, 1.2), CFrame = spin * CF(0, 0.45, 0) * ANG(0, 0, 0.2), Color = C(170, 130, 85), Material = MAT.Cardboard })
+	elseif kind == "Styro" then
+		P(m, { Size = V(1.4, 0.4, 1), CFrame = spin * CF(0, 0.2, 0), Color = C(250, 250, 250), Material = MAT.SmoothPlastic })
+		P(m, { Size = V(1.4, 0.1, 1), CFrame = spin * CF(0, 0.5, -0.4) * ANG(0.6, 0, 0), Color = C(250, 250, 250), Material = MAT.SmoothPlastic })
+	else -- Diyaryo
+		P(m, { Size = V(1.8, 0.05, 1.3), CFrame = spin * CF(0, 0.03, 0) * ANG(0, 0.3, 0), Color = C(205, 205, 200), Material = MAT.Fabric })
+		P(m, { Size = V(1.5, 0.05, 1.1), CFrame = spin * CF(0.3, 0.08, 0.2) * ANG(0, -0.2, 0.05), Color = C(220, 218, 210), Material = MAT.Fabric })
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+		end
+	end
+	promptPart(m, CF(0, 1, 0))
+	return m
+end
+
+--------------------------------------------------------------------------
 -- Public API
 --------------------------------------------------------------------------
 function Models.has(id: string): boolean

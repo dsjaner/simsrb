@@ -25,6 +25,8 @@ local VehicleService = require(Services.VehicleService)
 local IdentityService = require(Services.IdentityService)
 local CareerService = require(Services.CareerService)
 local ChallengeService = require(Services.ChallengeService)
+local WorkService = require(Services.WorkService)
+local TrashService = require(Services.TrashService)
 
 NeedsService.bind(ActionService)
 
@@ -32,12 +34,14 @@ NeedsService.bind(ActionService)
 StationService.init()
 VehicleService.init()
 WorldBuilder.build()
+TrashService.init()
 LotService.init()
 NPCService.init()
 TimeService.init()
 
 -- 2) Systems
 ActionService.init()
+WorkService.init()
 NeedsService.start()
 BuildService.init()
 IdentityService.init()

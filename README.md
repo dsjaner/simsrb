@@ -55,9 +55,33 @@ Press **M** or the 🗺️ button to open a Metro Manila-style map. It shows Man
 | 🤝 Mabuting Kapitbahay | Become Kaibigan with 2 neighbours | ₱200 |
 | 💪 Masipag | Finish 10 work shifts | ₱400 + **Masipag** perk (+5% pay) |
 | 🎓 Graduate na! | Finish 5 night classes at the Pamantasan | ₱500, and you're a college graduate |
+| 🧹 Malinis na Lungsod | Pick up 30 pieces of kalat (trash) along the roads | ₱250 |
 
 ### Careers
 The **PESO Office** (one in every district) lists 10 professions: Mangingisda, Magsasaka, Tindero, Drayber, Karpintero, Guro, Nars, Call Center Agent, Seaman, Doktor. Some jobs can only be done in certain districts. Guro, Nars and Seaman need college; Doktor needs 12 night classes in total. **Night school** runs 5PM–10PM at the Pamantasan in Makati.
+
+### Work is a real activity (about 3 minutes per shift)
+Starting a job opens the **💼 WorkGame** screen. For 3 minutes the server deals one small task at a time, and each task pays right away based on how well you did. Every career has three kinds of tasks, for example:
+
+| Career | Tasks |
+|---|---|
+| 🎣 Mangingisda | Hila ng lambat (timing) · ayusin ang huli, iwas basura (tap) · sukli sa pantalan (math) |
+| 🌾 Magsasaka | Magtanim ng punla, iwas kuhol (tap) · anihin ang hinog na palay (tap) · "Anong gagawin mo?" farm scenarios |
+| 🧺 Tindero | Sukli, suki! (math) · pang-sinigang, pang-adobo… (pick the right ingredients) · listahan ni suki (memory) |
+| 🚙 Drayber | "Para po!" (timing) · "Bayad po!" fare change at ₱13 each · safe-driving questions |
+| 🔨 Karpintero | Pukpok ng pako (timing) · utos ng foreman (tools) · tamang pagkakasunod (memory) |
+| 📚 Guro | Filipino trivia from students · multiplication · tahimik, klase! (tap) |
+| 🩺 Nars | Basic patient care questions · call lights (tap) · blood pressure (timing) |
+| 🎧 Call Center | Pick the right line for the caller · ticket code (memory) · ringing lines (tap) |
+| ⚓ Seaman | Itali ang lubid (timing) · port/starboard, Mayday (quiz) · linisin ang deck (tap) |
+| 🥼 Doktor | Simple diagnosis cases · procedure steps (memory) · pakinggan ang puso (timing) |
+
+A perfect shift pays the job's full pay (about 3× the old 30-second shift). Doing at least 80% of 8+ tasks well adds a **Bonus ni Boss** (+15%). Higher skill makes the timing zones wider and the targets stay longer. Wrong answers show the right one, so the quizzes also teach a little. Everything is in `Config.Work` and `server/Services/WorkService.luau`.
+
+### A busier city
+- Every district is now packed: side streets with sidewalks and lamps, rows of **shophouses** (botika, bigasan, vulcanizing, sapatos ng Marikina…), **paupahan apartments** with sampayan and aircon, and towers in Makati. EDSA between districts is lined with buildings too. The fill never builds on top of a landmark or in front of a job site.
+- **13 new neighbours** you can talk to (Kuya Taho, Aling Baby, Kuya Rider, Tanod Bert, Totoy, Manong Guard, Ate Maricel, Ate Precy, Kuya Dodong, Aling Cora, Mang Celso, Lola Pacing, Kuya Paeng), for 19 in all, plus **passers-by** walking the streets of every district.
+- **Kalat** (bottles, cans, supot, sachets, karton, styro, diyaryo) lies along the roads. Press **Pulutin** for ₱2–8 (a little more with high Swerte or a lucky day). Picked-up trash comes back elsewhere after 40–90 seconds. Tires, sako, LPG tanks, paso and kariton clutter the sidewalks for looks.
 
 ### Daily bills
 Every 6AM: **upa** (by district) + **kuryente at tubig** (by furniture) + **car upkeep**, minus the Matipid perk. Pay them in full to keep your Walang Utang streak.
@@ -162,7 +186,7 @@ src/
   server/                 (ServerScriptService.Server)
     Main.server.luau      bootstrap, player join/leave, autosave, daily bills
     Services/
-      WorldBuilder        lighting, terrain, the three districts, EDSA, MRT, Pasig, bays
+      WorldBuilder        lighting, terrain, the three districts, EDSA, MRT, Pasig, bays, dense city blocks
       LotService          18 lots (6 per district), assignment, moving, signs
       IdentityService     Dais ng Kapalaran: first roll, daily roll, today's luck
       VehicleService      cars (buy, spawn, ownership) and jeepney fast travel
@@ -171,8 +195,10 @@ src/
       BuildService        place/sell furniture (server-validated), (de)serialize layout
       StationService      ProximityPrompts → actions or choice menus
       ActionService       timed actions: positioning, effects, pay, skills, relationships
+      WorkService         the 3-minute job shifts: makes and grades WorkGame tasks
+      TrashService        kalat along the roads: spawn, Pulutin, pay, respawn
       NeedsService        decay, mood, warnings, consequences
-      NPCService          neighbours: rigs, wandering, speech bubbles
+      NPCService          neighbours and passers-by: rigs, wandering, speech bubbles
       TimeService         day/night cycle, night lights, morning callbacks
       DataService         DataStore load/save
       Overhead            parol mood star + thought bubble
@@ -184,6 +210,7 @@ src/
     UI/Theme, HUD, Menus  UI building blocks, HUD, station/PESO/district/Casa/jeep menus, side panels
     UI/DiceRoll           first-login and daily dice screens
     UI/MapView            the 🗺️ Metro Manila map
+    UI/WorkGame           the playable job shift screen
 ```
 
 State replicates through **player attributes** (`Pesos`, `Need_*`, `Skill_*`, `Rel_*`, `CurrentAction`, `ActionProgress`, `Mood`), so the UI just listens for changes. The server is authoritative for money, needs and placement.

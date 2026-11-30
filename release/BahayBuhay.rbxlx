@@ -12,7 +12,7 @@ local C = Color3.fromRGB
 local Config = {}
 
 Config.GameName = "Bahay Buhay"
-Config.Version = "0.2.0-beta"
+Config.Version = "0.3.0-beta"
 Config.CityName = "Kalakhang Maynila" -- Metro Manila: the one big city; its districts are in Config.Cities
 
 Config.StartingPesos = 1000 -- "puhunan" for new players
@@ -261,42 +261,42 @@ Config.Actions = {
 
 	-- Trabaho (jobs)
 	DriveJeep = { label = "Mamasada ng jeep", verb = "Namamasada", bubble = "🚌", duration = 30, job = true,
-		pay = 220, hours = { 5, 22 }, effects = { Energy = -18, Fun = -8, Hunger = -10, Hygiene = -8 },
+		pay = 650, hours = { 5, 22 }, effects = { Energy = -18, Fun = -8, Hunger = -10, Hygiene = -8 },
 		skill = "Pagmamaneho", skillXp = 6, payBoost = true, profession = "Drayber",
 		doneMessages = { "Bayad po! Ang daming pasahero ngayon.", "Para po! Tapos na ang biyahe mo." } },
 	Magtinda = { label = "Magtinda sa palengke", verb = "Nagtitinda", bubble = "🧺", duration = 25, job = true,
-		pay = 160, hours = { 4, 18 }, effects = { Energy = -12, Fun = -5, Hunger = -8, Social = 10 },
+		pay = 480, hours = { 4, 18 }, effects = { Energy = -12, Fun = -5, Hunger = -8, Social = 10 },
 		skill = "Pagtitinda", skillXp = 6, payBoost = true, profession = "Tindero",
 		doneMessages = { "Suki ka na ng mga mamimili!", "Ubos ang paninda mo ngayon!" } },
 	Mangisda = { label = "Mangisda sa bangka", verb = "Nangingisda", bubble = "🎣", duration = 28, job = true,
-		pay = 190, effects = { Energy = -15, Hygiene = -12, Hunger = -10, Fun = 5 },
+		pay = 570, effects = { Energy = -15, Hygiene = -12, Hunger = -10, Fun = 5 },
 		skill = "Pangingisda", skillXp = 6, payBoost = true, doneHook = "Fishing", profession = "Mangingisda" },
 	Magsaka = { label = "Magtanim at mag-ani sa palayan", verb = "Nagsasaka", bubble = "🌾", duration = 28, job = true,
-		pay = 170, hours = { 5, 18 }, effects = { Energy = -18, Hygiene = -14, Hunger = -10, Fun = -3 },
+		pay = 510, hours = { 5, 18 }, effects = { Energy = -18, Hygiene = -14, Hunger = -10, Fun = -3 },
 		skill = "Pagsasaka", skillXp = 6, payBoost = true, profession = "Magsasaka",
 		doneMessages = { "Ang ganda ng ani ngayon!", "Nakapagtanim ka ng isang pitak ng palay." } },
 	Magkarpintero = { label = "Magtrabaho sa construction", verb = "Nagkakarpintero", bubble = "🔨", duration = 30, job = true,
-		pay = 230, hours = { 6, 18 }, effects = { Energy = -22, Hygiene = -15, Hunger = -12, Fun = -5 },
+		pay = 690, hours = { 6, 18 }, effects = { Energy = -22, Hygiene = -15, Hunger = -12, Fun = -5 },
 		skill = "Pagkakarpintero", skillXp = 6, payBoost = true, profession = "Karpintero",
 		doneMessages = { "Tapos na ang pader na ginagawa n'yo!", "Sabi ni foreman: 'Ayos ang trabaho mo!'" } },
 	CallCenter = { label = "Mag-shift sa call center", verb = "Sumasagot ng tawag", bubble = "🎧", duration = 30, job = true,
-		pay = 320, hours = { 18, 6 }, effects = { Energy = -20, Fun = -12, Social = -5, Hunger = -8 },
+		pay = 960, hours = { 18, 6 }, effects = { Energy = -20, Fun = -12, Social = -5, Hunger = -8 },
 		skill = "Komunikasyon", skillXp = 6, payBoost = true, profession = "CallCenter",
 		doneMessages = { "Na-resolve mo ang 40 na tawag! \"Thank you for calling!\"", "Graveyard shift na naman... pero sulit ang sweldo." } },
 	Magturo = { label = "Magturo sa klase", verb = "Nagtuturo", bubble = "📚", duration = 28, job = true,
-		pay = 260, hours = { 7, 17 }, effects = { Energy = -15, Fun = -5, Social = 10, Hunger = -8 },
+		pay = 780, hours = { 7, 17 }, effects = { Energy = -15, Fun = -5, Social = 10, Hunger = -8 },
 		skill = "Komunikasyon", skillXp = 5, payBoost = true, profession = "Guro",
 		doneMessages = { "\"Good morning, Ma'am/Sir!\" Ang kukulit ng mga estudyante mo." } },
 	MagNars = { label = "Mag-duty bilang nars", verb = "Nagdu-duty", bubble = "🩺", duration = 30, job = true,
-		pay = 300, effects = { Energy = -20, Hygiene = -8, Hunger = -10, Social = 5 },
+		pay = 900, effects = { Energy = -20, Hygiene = -8, Hunger = -10, Social = 5 },
 		skill = "Komunikasyon", skillXp = 5, payBoost = true, profession = "Nars",
 		doneMessages = { "Salamat sa pag-aalaga, nars!" } },
 	Manggamot = { label = "Manggamot ng pasyente", verb = "Nanggagamot", bubble = "🥼", duration = 30, job = true,
-		pay = 600, effects = { Energy = -25, Fun = -8, Hunger = -12 },
+		pay = 1800, effects = { Energy = -25, Fun = -8, Hunger = -12 },
 		skill = "Komunikasyon", skillXp = 5, payBoost = true, profession = "Doktor",
 		doneMessages = { "Naligtas mo ang isang pasyente. Proud si Mama!" } },
 	Maglayag = { label = "Sumampa sa barko", verb = "Naglalayag", bubble = "⚓", duration = 35, job = true,
-		pay = 500, effects = { Energy = -20, Social = -15, Fun = -10, Hunger = -10 },
+		pay = 1500, effects = { Energy = -20, Social = -15, Fun = -10, Hunger = -10 },
 		skill = "Pangingisda", skillXp = 4, payBoost = true, profession = "Seaman",
 		doneMessages = { "Nakauwi ka galing sa biyahe sa dagat." } },
 
@@ -470,6 +470,60 @@ Config.NPCs = {
 	{ id = "TatayAmbo", name = "Tatay Ambo", station = "NPC_Lola", home = Vector3.new(1500, 0.3, -28),
 		skin = C(150, 98, 64), shirt = C(235, 235, 225), pants = C(70, 60, 50), accessory = "Salakot", walkSpeed = 5,
 		lines = { "Sana hindi na bumaha ulit dito sa Marikina.", "Ang mga anak ko, sa Makati na lahat nagtatrabaho.", "Dati puro taniman dito, apo." } },
+	-- more neighbours around the city (added for the beta)
+	{ id = "KuyaTaho", name = "Kuya Taho", station = "NPC_Kapitbahay", home = Vector3.new(20, 0.3, -30), radius = 34,
+		skin = C(160, 108, 72), shirt = C(250, 250, 245), pants = C(90, 70, 50), accessory = "Taho", walkSpeed = 6,
+		lines = { "Tahooo! Taho kayo diyan!", "₱20 lang, may sago at arnibal pa!", "Alas-singko pa lang gising na 'ko para dito." } },
+	{ id = "AlingBaby", name = "Aling Baby", station = "NPC_Kapitbahay", home = Vector3.new(110, 0.3, -42), radius = 10,
+		skin = C(196, 140, 100), shirt = C(250, 160, 60), pants = C(60, 50, 70), accessory = "Apron", walkSpeed = 6,
+		lines = { "Sariwa ang isda ngayon, suki!", "Tawad? Sige na nga, para sa'yo.", "Bagsak-presyo ang kamatis ngayon!" } },
+	{ id = "KuyaRider", name = "Kuya Rider", station = "NPC_Kapitbahay", home = Vector3.new(165, 0.3, 12), radius = 20,
+		skin = C(150, 100, 66), shirt = C(30, 170, 90), pants = C(40, 40, 50), accessory = "Helmet", walkSpeed = 10,
+		lines = { "Delivery po! Ikaw ba 'yung nag-order?", "Ang init sa kalsada, grabe!", "Pa-5 stars naman po!" } },
+	{ id = "TanodBert", name = "Tanod Bert", station = "NPC_Kapitbahay", home = Vector3.new(125, 0.3, -72), radius = 22,
+		skin = C(155, 104, 70), shirt = C(240, 240, 235), pants = C(30, 40, 70), accessory = "Cap", walkSpeed = 7,
+		lines = { "Bawal magkalat dito, ha!", "Ronda kami mamayang gabi.", "Ingat sa pag-uwi. Madilim sa kanto." } },
+	{ id = "Totoy", name = "Totoy", station = "NPC_Kapitbahay", home = Vector3.new(24, 0.3, 8), radius = 16,
+		skin = C(170, 115, 78), shirt = C(220, 50, 50), pants = C(40, 60, 120), accessory = "Cap", walkSpeed = 11,
+		lines = { "Taya ka! Ikaw na ang taya!", "Laro tayo ng patintero!", "Uwian na, may assignment pa ako." } },
+	{ id = "ManongGuard", name = "Manong Guard", station = "NPC_Kapitbahay", home = Vector3.new(830, 0.3, 32), radius = 6,
+		skin = C(150, 100, 70), shirt = C(240, 240, 240), pants = C(30, 30, 40), accessory = "Guard", walkSpeed = 4,
+		lines = { "Good morning po! Pa-check lang ng bag.", "ID po, ma'am/sir.", "Bawal pong pumasok nang naka-tsinelas." } },
+	{ id = "AteMaricel", name = "Ate Maricel", station = "NPC_Kapitbahay", home = Vector3.new(780, 0.3, -24), radius = 18,
+		skin = C(205, 150, 112), shirt = C(130, 60, 150), pants = C(30, 30, 40), accessory = "Glasses", walkSpeed = 9,
+		lines = { "Kape muna bago mag-shift!", "Promoted na 'ko bilang team lead!", "May hiring kami sa BPO, apply ka!" } },
+	{ id = "AtePrecy", name = "Ate Precy", station = "NPC_Kapitbahay", home = Vector3.new(700, 0.3, 26), radius = 20,
+		skin = C(210, 160, 120), shirt = C(240, 120, 160), pants = C(60, 60, 90), walkSpeed = 8,
+		lines = { "Milk tea muna tayo!", "Ang traffic sa EDSA kanina, grabe!", "Sweldo na bukas! Konting tiis na lang." } },
+	{ id = "KuyaDodong", name = "Kuya Dodong", station = "NPC_Kapitbahay", home = Vector3.new(770, 0.3, -30), radius = 14,
+		skin = C(140, 92, 60), shirt = C(240, 140, 40), pants = C(70, 70, 80), accessory = "Helmet", walkSpeed = 7,
+		lines = { "Ingat, may ginagawa dito!", "Merienda muna tayo, pare!", "Taga-Bicol ako. Dito ako nagtatrabaho para sa pamilya." } },
+	{ id = "AlingCora", name = "Aling Cora", station = "NPC_Kapitbahay", home = Vector3.new(1540, 0.3, 26), radius = 16,
+		skin = C(200, 148, 108), shirt = C(90, 170, 120), pants = C(70, 60, 80), accessory = "Apron", walkSpeed = 6,
+		lines = { "May bagong lutong bibingka, tikman mo!", "Bagong lipat ka lang? Welcome sa Marikina!", "Malinis dito, kaya bawal magkalat!" } },
+	{ id = "MangCelso", name = "Mang Celso", station = "NPC_Lola", home = Vector3.new(1690, 0.3, -22), radius = 10,
+		skin = C(150, 100, 68), shirt = C(200, 190, 160), pants = C(60, 50, 40), accessory = "Glasses", walkSpeed = 5,
+		lines = { "Gawang Marikina ang sapatos ko, matibay!", "Tatlong dekada na akong sapatero.", "Pa-sukat ka, gagawan kita ng sapatos." } },
+	{ id = "LolaPacing", name = "Lola Pacing", station = "NPC_Lola", home = Vector3.new(1610, 0.3, 30), radius = 10,
+		skin = C(205, 158, 122), shirt = C(210, 190, 230), pants = C(80, 70, 100), accessory = "Bun", walkSpeed = 4,
+		lines = { "Apo, nag-almusal ka na ba?", "Noong bata ako, puro bukid pa dito.", "Mag-ipon ka habang bata ka pa." } },
+	{ id = "KuyaPaeng", name = "Kuya Paeng", station = "NPC_Kapitbahay", home = Vector3.new(360, 0.3, 17), radius = 24,
+		skin = C(150, 100, 66), shirt = C(60, 120, 200), pants = C(40, 40, 50), accessory = "Cap", walkSpeed = 7,
+		lines = { "Mag-ingat sa pagtawid sa EDSA!", "Sa footbridge ka dumaan, ha.", "Ang ganda ng sunset sa Manila Bay." } },
+}
+
+-- Ambient passers-by (mga dumadaan): random clothes and names, walk between a few
+-- spots in each district. They can't be talked to; they just make the city busy.
+Config.Crowd = {
+	perDistrict = 7,
+	names = { "Mark", "Joanna", "Jun-jun", "Bea", "Carlo", "Rowena", "Paolo", "Kristine", "Ramon", "Liza", "Jessa", "Nonoy", "Dindo", "Grace", "Arnel", "Mylene" },
+	lines = { "Excuse me po.", "Ang init!", "Saan ba dito ang sakayan?", "Late na 'ko!", "Uy, ingat!", "Nakita mo ba si Jun-jun?" },
+	-- lanes they walk back and forth on, relative to each district's origin: z, fromX, toX
+	lanes = {
+		BaybayAlon = { { 0, 80, 150 }, { 65, -70, 70 }, { -65, -70, 70 }, { 175, -90, 300 }, { -175, -90, 300 }, { 22, 160, 300 } },
+		Sentro = { { 20, -220, 220 }, { -20, -220, 220 }, { 150, -220, 220 }, { -150, -220, 220 }, { 250, -220, 220 } },
+		SanBukid = { { 14, -220, 220 }, { -14, -220, 220 }, { 110, -220, 220 }, { -110, -220, 220 }, { 190, -220, 220 } },
+	},
 }
 
 Config.NPCById = {}
@@ -721,7 +775,7 @@ Config.Perks = {
 
 Config.ChallengeOrder = {
 	"UnangSahod", "Requirements", "Lisensya", "UnangKotse", "BayadLahat",
-	"Ipon", "Padala", "Kusinero", "Kapitbahay", "Masipag", "Graduate",
+	"Ipon", "Padala", "Kusinero", "Kapitbahay", "Masipag", "Graduate", "Malinis",
 }
 Config.Challenges = {
 	UnangSahod = { title = "Unang Sahod", icon = "💵", desc = "Tapusin ang unang shift mo sa trabaho.", event = "shift", goal = 1, reward = 200 },
@@ -735,6 +789,42 @@ Config.Challenges = {
 	Kapitbahay = { title = "Mabuting Kapitbahay", icon = "🤝", desc = "Maging Kaibigan ng 2 kapitbahay.", event = "friends", goal = 2, reward = 200 },
 	Masipag = { title = "Masipag", icon = "💪", desc = "Tapusin ang 10 shift sa trabaho.", event = "shift", goal = 10, reward = 400, perk = "Masipag" },
 	Graduate = { title = "Graduate na!", icon = "🎓", desc = "Makatapos ng college sa night school ng Pamantasan.", event = "graduate", goal = 1, reward = 500 },
+	Malinis = { title = "Malinis na Lungsod", icon = "🧹", desc = "Pumulot ng 30 kalat sa kalsada.", event = "trash", goal = 30, reward = 250 },
+}
+
+--------------------------------------------------------------------------
+-- TRABAHO: every job shift is a ~3-minute playable activity (WorkService + WorkGame).
+-- The server deals one small task at a time (customer orders, sukli math, timing,
+-- tapping, memory). Pay = job pay / paidTasks for each task, times how well you did.
+--------------------------------------------------------------------------
+Config.Work = {
+	shiftSeconds = 180, -- 3 minutes of actual work per shift
+	paidTasks = 12, -- a full, perfect shift pays the job's full "pay"
+	maxPaidTasks = 16, -- fast workers can earn a little more, up to this many tasks
+	minTaskSeconds = 1.5, -- answers faster than this are ignored (anti-spam)
+	bonusAccuracy = 0.8, -- "Bonus ni Boss" if at least 80% of tasks were done well...
+	bonusMinTasks = 8, -- ...over at least this many tasks
+	bonusRate = 0.15, -- +15% of what you earned this shift
+	xpPerShift = 2, -- skill XP per shift = action skillXp × this
+}
+
+--------------------------------------------------------------------------
+-- KALAT (trash) along roads. Walk up and press "Pulutin" for a few pesos.
+--------------------------------------------------------------------------
+Config.Trash = {
+	perDistrict = 26, -- pieces on the ground at once, per district
+	perAvenue = 14, -- pieces along each EDSA stretch between districts
+	respawnSeconds = { 40, 90 },
+	pay = { 2, 8 }, -- pesos per piece (Swerte tier 3 adds +1, a lucky day adds +1)
+	kinds = {
+		{ id = "Bote", label = "plastik na bote", weight = 3 },
+		{ id = "Lata", label = "lata ng softdrinks", weight = 3 },
+		{ id = "Supot", label = "plastik na supot", weight = 3 },
+		{ id = "Sachet", label = "sachet ng shampoo", weight = 2 },
+		{ id = "Karton", label = "karton", weight = 2 },
+		{ id = "Styro", label = "styro ng pagkain", weight = 2 },
+		{ id = "Diyaryo", label = "lumang diyaryo", weight = 1 },
+	},
 }
 
 Config.GovIds = {
@@ -2243,6 +2333,177 @@ function Builders.Bundok(size: Vector3, color: Color3?)
 end
 
 --------------------------------------------------------------------------
+-- City fill: apartments, shophouses (for dense, lived-in blocks)
+--------------------------------------------------------------------------
+local CLOTHES = { C(230, 70, 80), C(70, 130, 220), C(250, 210, 60), C(245, 245, 245), C(120, 200, 120), C(240, 140, 190) }
+
+-- Sampayan: a clothesline with a few clothes, along local X.
+local function sampayan(m, cf: CFrame, length: number, rng: Random)
+	P(m, { Size = V(length, 0.08, 0.08), CFrame = cf, Color = Palette.dark, CanCollide = false })
+	local n = math.max(2, math.floor(length / 2.2))
+	for i = 1, n do
+		local x = -length / 2 + (i - 0.5) * length / n
+		P(m, {
+			Size = V(1.3, rng:NextNumber(1.2, 1.9), 0.08),
+			CFrame = cf * CF(x, -0.8, 0),
+			Color = CLOTHES[rng:NextInteger(1, #CLOTHES)],
+			Material = MAT.Fabric,
+			CanCollide = false,
+		})
+	end
+end
+
+-- Low/mid-rise apartment (paupahan / condo). Front is +Z.
+function Builders.Apartment(width: number, depth: number, floors: number, color: Color3, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Apartment")
+	local floorH = 3.6
+	local height = floors * floorH
+	P(m, { Name = "Body", Size = V(width, height, depth), CFrame = CF(0, height / 2, 0), Color = color, Material = MAT.Concrete })
+	P(m, { Size = V(width + 0.6, 0.5, depth + 0.6), CFrame = CF(0, height + 0.25, 0), Color = C(150, 145, 140), Material = MAT.Concrete })
+	-- door
+	P(m, { Size = V(3, 6, 0.2), CFrame = CF(0, 3, depth / 2 + 0.1), Color = C(90, 60, 40), Material = MAT.WoodPlanks })
+	for f = 1, floors do
+		local y = (f - 1) * floorH
+		if f > 1 then
+			-- window band and a little balcony
+			P(m, { Size = V(width - 2, 1.6, 0.15), CFrame = CF(0, y + 1.9, depth / 2 + 0.08), Color = C(140, 180, 210), Material = MAT.Glass, Transparency = 0.1 })
+			if rng:NextNumber() < 0.6 then
+				local bw = math.min(width - 4, rng:NextInteger(6, 10))
+				local bx = rng:NextNumber(-(width - bw) / 2 + 1, (width - bw) / 2 - 1)
+				P(m, { Size = V(bw, 0.4, 2.2), CFrame = CF(bx, y + 0.2, depth / 2 + 1.1), Color = C(170, 165, 160), Material = MAT.Concrete })
+				P(m, { Size = V(bw, 1.2, 0.15), CFrame = CF(bx, y + 1, depth / 2 + 2.15), Color = Palette.metal, Material = MAT.Metal, Transparency = 0.3 })
+				if rng:NextNumber() < 0.6 then
+					sampayan(m, CF(bx, y + 3, depth / 2 + 1.6), bw - 1, rng)
+				end
+			end
+		else
+			P(m, { Size = V(width - 6, 2, 0.15), CFrame = CF(0, y + 3.8, depth / 2 + 0.08), Color = C(140, 180, 210), Material = MAT.Glass, Transparency = 0.1 })
+		end
+		if rng:NextNumber() < 0.45 then
+			-- window-type aircon
+			P(m, { Size = V(1.6, 1, 1), CFrame = CF(rng:NextNumber(-width / 2 + 1.5, width / 2 - 1.5), y + 2.6, depth / 2 + 0.5), Color = C(225, 225, 220), Material = MAT.SmoothPlastic })
+		end
+	end
+	-- water tank on the roof
+	vcyl(m, rng:NextNumber(-width / 4, width / 4), height + 0.5, rng:NextNumber(-depth / 4, depth / 4), 3, 2.6, C(40, 90, 170), MAT.SmoothPlastic)
+	return m
+end
+
+-- Shophouse: a store on the ground floor, a home above. Front is +Z.
+function Builders.Shophouse(width: number, depth: number, floors: number, color: Color3, signText: string, awningColor: Color3, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Tindahan")
+	local floorH = 3.6
+	local groundH = 4.4
+	local height = groundH + (floors - 1) * floorH
+	P(m, { Name = "Body", Size = V(width, height, depth), CFrame = CF(0, height / 2, 0), Color = color, Material = MAT.Concrete })
+	-- shop front: dark interior, half-open roll-up shutter, counter
+	P(m, { Size = V(width - 2, 3.4, 0.2), CFrame = CF(0, 1.9, depth / 2 + 0.05), Color = C(45, 40, 38), Material = MAT.SmoothPlastic })
+	P(m, { Size = V(width - 2, 1.1, 0.25), CFrame = CF(0, 3.05, depth / 2 + 0.18), Color = C(170, 170, 175), Material = MAT.DiamondPlate })
+	P(m, { Size = V(width - 3, 1.1, 1), CFrame = CF(0, 0.55, depth / 2 + 0.6), Color = C(120, 90, 60), Material = MAT.Wood })
+	-- awning
+	P(m, { Size = V(width + 0.4, 0.2, 3), CFrame = CF(0, groundH - 0.3, depth / 2 + 1.4) * ANG(math.rad(-15), 0, 0), Color = awningColor, Material = MAT.Fabric })
+	-- sign
+	local sign = P(m, { Size = V(width - 1, 1.6, 0.3), CFrame = CF(0, groundH + 0.6, depth / 2 + 0.2), Color = Palette.white })
+	Util.surfaceText(sign, Enum.NormalId.Back, signText, awningColor)
+	for f = 2, floors do
+		local y = groundH + (f - 2) * floorH
+		P(m, { Size = V(width - 3, 1.6, 0.15), CFrame = CF(0, y + 1.9, depth / 2 + 0.08), Color = C(140, 180, 210), Material = MAT.Glass, Transparency = 0.1 })
+		if rng:NextNumber() < 0.5 then
+			sampayan(m, CF(0, y + 3.2, depth / 2 + 0.8), width - 3, rng)
+		end
+	end
+	-- GI sheet roof
+	P(m, { Size = V(width + 0.8, 0.3, depth + 1), CFrame = CF(0, height + 0.6, 0) * ANG(math.rad(6), 0, 0), Color = C(150, 70, 50), Material = MAT.CorrodedMetal })
+	return m
+end
+
+--------------------------------------------------------------------------
+-- Street clutter (just for looks) and collectible trash ("kalat")
+--------------------------------------------------------------------------
+function Builders.Clutter(kind: string, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Kalat_" .. kind)
+	if kind == "Gulong" then
+		-- a stack of old tyres
+		for i = 0, rng:NextInteger(1, 3) do
+			P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.9, 2.6, 2.6), CFrame = CF(rng:NextNumber(-0.2, 0.2), 0.45 + i * 0.9, 0) * ANG(0, 0, PI / 2), Color = C(30, 30, 32), Material = MAT.Rubber })
+		end
+	elseif kind == "Sako" then
+		for i = 0, rng:NextInteger(1, 2) do
+			P(m, { Size = V(2.2, 1.2, 1.4), CFrame = CF(i * 0.6, 0.6 + i * 1.1, rng:NextNumber(-0.3, 0.3)) * ANG(0, rng:NextNumber(-0.4, 0.4), 0), Color = C(215, 200, 160), Material = MAT.Fabric })
+		end
+	elseif kind == "Kahon" then
+		for i = 0, rng:NextInteger(1, 3) do
+			P(m, { Size = V(1.8, 1.2, 1.4), CFrame = CF(rng:NextNumber(-0.3, 0.3), 0.6 + i * 1.2, 0) * ANG(0, rng:NextNumber(-0.3, 0.3), 0), Color = C(150, 110, 70), Material = MAT.WoodPlanks })
+		end
+	elseif kind == "LPG" then
+		vcyl(m, 0, 0, 0, 2.2, 1.4, C(230, 120, 30), MAT.Metal)
+		vcyl(m, 1.6, 0, 0.3, 2.2, 1.4, C(40, 110, 200), MAT.Metal)
+	elseif kind == "Paso" then
+		for i = 0, 2 do
+			local x = (i - 1) * 1.6
+			vcyl(m, x, 0, 0, 1, 1.2, C(170, 90, 60), MAT.Slate)
+			ball(m, CF(x, 1.6, 0), 1.6, Palette.leaf, MAT.Grass)
+		end
+	elseif kind == "Basurahan" then
+		local bin = vcyl(m, 0, 0, 0, 3, 2, C(40, 120, 60), MAT.SmoothPlastic)
+		local sign = P(m, { Size = V(1.6, 0.8, 0.1), CFrame = CF(0, 2, 1.05), Color = Palette.white })
+		Util.surfaceText(sign, Enum.NormalId.Back, "BASURA", C(40, 120, 60))
+		bin.Name = "Basurahan"
+	else -- Kariton (push cart)
+		P(m, { Size = V(4, 0.3, 2.4), CFrame = CF(0, 2, 0), Color = Palette.wood, Material = MAT.WoodPlanks })
+		P(m, { Size = V(4, 1.2, 0.2), CFrame = CF(0, 2.7, 1.1), Color = Palette.wood, Material = MAT.WoodPlanks })
+		P(m, { Size = V(4, 1.2, 0.2), CFrame = CF(0, 2.7, -1.1), Color = Palette.wood, Material = MAT.WoodPlanks })
+		for _, z in { -1.3, 1.3 } do
+			P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.3, 1.8, 1.8), CFrame = CF(0.8, 0.9, z) * ANG(0, PI / 2, 0) * ANG(0, 0, 0), Color = Palette.dark, Material = MAT.Rubber })
+		end
+		P(m, { Size = V(2.5, 0.2, 0.2), CFrame = CF(-3, 2.4, 0) * ANG(0, 0, 0.3), Color = Palette.wood })
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") and d.Name ~= "Base" then
+			d.CanCollide = kind == "Kariton" or kind == "Basurahan" or kind == "Kahon"
+		end
+	end
+	return m
+end
+
+function Builders.Trash(kind: string, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Basura")
+	local spin = ANG(0, rng:NextNumber(0, 2 * PI), 0)
+	if kind == "Bote" then
+		P(m, { Shape = Enum.PartType.Cylinder, Size = V(1.4, 0.55, 0.55), CFrame = spin * CF(0, 0.28, 0), Color = C(170, 220, 240), Material = MAT.Glass, Transparency = 0.3 })
+		P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.2, 0.3, 0.3), CFrame = spin * CF(0.8, 0.28, 0), Color = C(40, 120, 220), Material = MAT.SmoothPlastic })
+	elseif kind == "Lata" then
+		P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.9, 0.55, 0.55), CFrame = spin * CF(0, 0.28, 0), Color = C(210, 30, 40), Material = MAT.Metal })
+	elseif kind == "Supot" then
+		local bag = P(m, { Shape = Enum.PartType.Ball, Size = V(1.6, 1, 1.6), CFrame = spin * CF(0, 0.45, 0), Color = C(245, 245, 245), Material = MAT.Plastic, Transparency = 0.15 })
+		bag.Name = "Supot"
+	elseif kind == "Sachet" then
+		for i = 1, 3 do
+			P(m, { Size = V(0.6, 0.05, 0.9), CFrame = spin * CF(i * 0.5 - 1, 0.04, rng:NextNumber(-0.4, 0.4)) * ANG(0, rng:NextNumber(0, 2), 0), Color = CLOTHES[rng:NextInteger(1, #CLOTHES)], Material = MAT.SmoothPlastic })
+		end
+	elseif kind == "Karton" then
+		P(m, { Size = V(1.6, 0.9, 1.2), CFrame = spin * CF(0, 0.45, 0) * ANG(0, 0, 0.2), Color = C(170, 130, 85), Material = MAT.Cardboard })
+	elseif kind == "Styro" then
+		P(m, { Size = V(1.4, 0.4, 1), CFrame = spin * CF(0, 0.2, 0), Color = C(250, 250, 250), Material = MAT.SmoothPlastic })
+		P(m, { Size = V(1.4, 0.1, 1), CFrame = spin * CF(0, 0.5, -0.4) * ANG(0.6, 0, 0), Color = C(250, 250, 250), Material = MAT.SmoothPlastic })
+	else -- Diyaryo
+		P(m, { Size = V(1.8, 0.05, 1.3), CFrame = spin * CF(0, 0.03, 0) * ANG(0, 0.3, 0), Color = C(205, 205, 200), Material = MAT.Fabric })
+		P(m, { Size = V(1.5, 0.05, 1.1), CFrame = spin * CF(0.3, 0.08, 0.2) * ANG(0, -0.2, 0.05), Color = C(220, 218, 210), Material = MAT.Fabric })
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+		end
+	end
+	promptPart(m, CF(0, 1, 0))
+	return m
+end
+
+--------------------------------------------------------------------------
 -- Public API
 --------------------------------------------------------------------------
 function Models.has(id: string): boolean
@@ -2384,7 +2645,7 @@ return Util
 ]]></ProtectedString></Properties></Item>
 </Item>
 </Item>
-<Item class="ServerScriptService" referent="RBX25"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX24"><Properties><string name="Name">Server</string></Properties><Item class="Script" referent="RBX7"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ServerScriptService" referent="RBX27"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX26"><Properties><string name="Name">Server</string></Properties><Item class="Script" referent="RBX7"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[--[[
 	Bahay Buhay — a Filipino-themed life simulation.
 	Server entry point: builds the world and wires all services together.
 ]]
@@ -2411,6 +2672,8 @@ local VehicleService = require(Services.VehicleService)
 local IdentityService = require(Services.IdentityService)
 local CareerService = require(Services.CareerService)
 local ChallengeService = require(Services.ChallengeService)
+local WorkService = require(Services.WorkService)
+local TrashService = require(Services.TrashService)
 
 NeedsService.bind(ActionService)
 
@@ -2418,12 +2681,14 @@ NeedsService.bind(ActionService)
 StationService.init()
 VehicleService.init()
 WorldBuilder.build()
+TrashService.init()
 LotService.init()
 NPCService.init()
 TimeService.init()
 
 -- 2) Systems
 ActionService.init()
+WorkService.init()
 NeedsService.start()
 BuildService.init()
 IdentityService.init()
@@ -2687,7 +2952,7 @@ end)
 
 print(string.format("[%s v%s] Handa na ang %s!", Config.GameName, Config.Version, Config.CityName))
 ]]></ProtectedString></Properties></Item>
-<Item class="Folder" referent="RBX23"><Properties><string name="Name">Services</string></Properties><Item class="ModuleScript" referent="RBX8"><Properties><string name="Name">ActionService</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="Folder" referent="RBX25"><Properties><string name="Name">Services</string></Properties><Item class="ModuleScript" referent="RBX8"><Properties><string name="Name">ActionService</string><ProtectedString name="Source"><![CDATA[--[[
 	ActionService — runs timed interactions (sleeping, cooking, working, chatting…).
 
 	Flow: StationService (prompt/menu) → ActionService.start(player, station, actionId)
@@ -2725,6 +2990,8 @@ type ActiveAction = {
 	lying: boolean,
 	effectMult: number,
 	payMult: number,
+	duration: number,
+	shift: any?, -- job shifts only: the WorkGame task state (see WorkService)
 }
 
 local active: { [Player]: ActiveAction } = {}
@@ -2969,6 +3236,26 @@ function ActionService.stop(player: Player, reason: string?)
 	Overhead.setBubble(player, nil)
 	restoreCharacter(player, state)
 
+	local shift = state.shift
+	local bonus = 0
+	if shift and reason == "done" and shift.answered >= Config.Work.bonusMinTasks
+		and shift.good / shift.answered >= Config.Work.bonusAccuracy then
+		bonus = math.floor(shift.earned * Config.Work.bonusRate)
+		if bonus > 0 then
+			player:SetAttribute("Pesos", (player:GetAttribute("Pesos") or 0) + bonus)
+			player:SetAttribute("EarnedToday", (player:GetAttribute("EarnedToday") or 0) + bonus)
+		end
+	end
+	if shift then
+		Remotes.ShiftEnd:FireClient(player, {
+			finished = reason == "done",
+			earned = shift.earned + bonus,
+			bonus = bonus,
+			answered = shift.answered,
+			good = shift.good,
+		})
+	end
+
 	if reason == "done" then
 		local def = state.def
 		if def.relationship and state.station then
@@ -3049,6 +3336,10 @@ local function begin(player: Player, actionId: string, station: Model?): (boolea
 		seat = nil,
 		lying = false,
 		effectMult = if def.skillBoost then 1 + level * Config.SkillEffectBonus else 1,
+		duration = if def.job then Config.Work.shiftSeconds else def.duration,
+		shift = if def.job
+			then { actionId = actionId, profession = def.profession, answered = 0, good = 0, earned = 0, task = nil, issuedAt = 0 }
+			else nil,
 		payMult = NeedsService.getMood(player).payMult
 			* (if def.payBoost then 1 + level * Config.SkillPayBonus else 1)
 			* Config.city(cityId).payMult
@@ -3064,7 +3355,47 @@ local function begin(player: Player, actionId: string, station: Model?): (boolea
 	player:SetAttribute("ActionProgress", 0)
 	Overhead.setBubble(player, def.bubble)
 	positionCharacter(state, humanoid, root)
+	if state.shift then
+		Remotes.ShiftStart:FireClient(player, {
+			actionId = actionId,
+			profession = def.profession,
+			label = def.label,
+			seconds = state.duration,
+			pay = math.floor(def.pay * state.payMult),
+		})
+	end
 	return true, nil
+end
+
+-- WorkService reads the running action (and its shift) through this.
+function ActionService.getState(player: Player): ActiveAction?
+	return active[player]
+end
+
+-- Pay for one finished WorkGame task. score is 0..1. Returns the pesos paid.
+function ActionService.payTask(player: Player, score: number): number
+	local state = active[player]
+	if not state or not state.shift then
+		return 0
+	end
+	local def = state.def
+	state.paidFraction += (def.pay or 0) / Config.Work.paidTasks * score * state.payMult
+	local whole = math.floor(state.paidFraction)
+	if whole > 0 then
+		state.paidFraction -= whole
+		state.shift.earned += whole
+		player:SetAttribute("Pesos", (player:GetAttribute("Pesos") or 0) + whole)
+		player:SetAttribute("EarnedToday", (player:GetAttribute("EarnedToday") or 0) + whole)
+	end
+	if def.skill and def.skillXp then
+		state.xpFraction += def.skillXp * Config.Work.xpPerShift / Config.Work.paidTasks * score * state.xpMult
+		if state.xpFraction >= 1 then
+			local xp = math.floor(state.xpFraction)
+			state.xpFraction -= xp
+			addSkillXp(player, def.skill, xp)
+		end
+	end
+	return whole
 end
 
 function ActionService.start(player: Player, station: Model, actionId: string)
@@ -3103,7 +3434,7 @@ local function step(player: Player, state: ActiveAction, dt: number)
 	end
 
 	local def = state.def
-	local frac = math.min(dt, def.duration - state.elapsed) / def.duration
+	local frac = math.min(dt, state.duration - state.elapsed) / state.duration
 	state.elapsed += dt
 
 	for needId, amount in def.effects do
@@ -3114,7 +3445,8 @@ local function step(player: Player, state: ActiveAction, dt: number)
 		NeedsService.add(player, "Social", def.socialNearby * frac)
 	end
 
-	if def.pay then
+	-- job shifts are paid per WorkGame task instead (ActionService.payTask)
+	if def.pay and not state.shift then
 		state.paidFraction += def.pay * frac * state.payMult
 		local whole = math.floor(state.paidFraction)
 		if whole > 0 then
@@ -3124,7 +3456,7 @@ local function step(player: Player, state: ActiveAction, dt: number)
 		end
 	end
 
-	if def.skill and def.skillXp then
+	if def.skill and def.skillXp and not state.shift then
 		state.xpFraction += def.skillXp * frac * state.xpMult
 		if state.xpFraction >= 1 then
 			local whole = math.floor(state.xpFraction)
@@ -3133,8 +3465,8 @@ local function step(player: Player, state: ActiveAction, dt: number)
 		end
 	end
 
-	player:SetAttribute("ActionProgress", math.clamp(state.elapsed / def.duration, 0, 1))
-	if state.elapsed >= def.duration then
+	player:SetAttribute("ActionProgress", math.clamp(state.elapsed / state.duration, 0, 1))
+	if state.elapsed >= state.duration then
 		ActionService.stop(player, "done")
 	end
 end
@@ -4175,6 +4507,30 @@ local function addAccessory(model: Model, kind: string?)
 	elseif kind == "Apron" and torso then
 		weldTo(torso, Util.part({ Size = Vector3.new(1.6, 1.8, 0.1), Color = C(255, 240, 200), Material = Enum.Material.Fabric }),
 			CFrame.new(0, -0.6, -0.55))
+	elseif kind == "Cap" then
+		weldTo(head, Util.part({ Size = Vector3.new(1.3, 0.4, 1.3), Color = C(30, 60, 140), Material = Enum.Material.Fabric }),
+			CFrame.new(0, 0.65, 0))
+		weldTo(head, Util.part({ Size = Vector3.new(1.1, 0.1, 0.7), Color = C(30, 60, 140), Material = Enum.Material.Fabric }),
+			CFrame.new(0, 0.5, -0.85))
+	elseif kind == "Guard" then
+		weldTo(head, Util.part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.45, 1.5, 1.5), Color = C(25, 30, 60), Material = Enum.Material.Fabric }),
+			CFrame.new(0, 0.7, 0) * CFrame.Angles(0, 0, math.pi / 2))
+		weldTo(head, Util.part({ Size = Vector3.new(1.1, 0.1, 0.6), Color = C(15, 15, 20), Material = Enum.Material.SmoothPlastic }),
+			CFrame.new(0, 0.5, -0.8))
+	elseif kind == "Helmet" then
+		weldTo(head, Util.part({ Shape = Enum.PartType.Ball, Size = Vector3.new(1.6, 1.4, 1.7), Color = C(250, 200, 40), Material = Enum.Material.SmoothPlastic }),
+			CFrame.new(0, 0.35, 0))
+	elseif kind == "Glasses" then
+		weldTo(head, Util.part({ Size = Vector3.new(1.1, 0.25, 0.08), Color = C(20, 20, 25), Material = Enum.Material.SmoothPlastic }),
+			CFrame.new(0, 0.15, -0.62))
+	elseif kind == "Taho" and torso then
+		-- the taho vendor's pole with two buckets, over the shoulder
+		local pole = Util.part({ Size = Vector3.new(0.2, 0.2, 5), Color = C(150, 110, 60), Material = Enum.Material.Wood })
+		weldTo(torso, pole, CFrame.new(0.6, 1.1, 0))
+		for _, z in { -2.2, 2.2 } do
+			weldTo(torso, Util.part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.4, 1.3, 1.3), Color = C(200, 200, 205), Material = Enum.Material.Metal }),
+				CFrame.new(0.6, 0.2, z) * CFrame.Angles(0, 0, math.pi / 2))
+		end
 	end
 end
 
@@ -4267,7 +4623,7 @@ end
 
 local function wander(model: Model, def, humanoid: Humanoid, root: BasePart, speech)
 	local home = def.home
-	local radius = 14
+	local radius = def.radius or 14
 	local talkingTo = nil
 	while model.Parent do
 		local userId = model:GetAttribute("InUseBy")
@@ -4312,6 +4668,77 @@ local function wander(model: Model, def, humanoid: Humanoid, root: BasePart, spe
 	end
 end
 
+
+--------------------------------------------------------------------------
+-- Crowd: passers-by who walk up and down a street (not talkable)
+--------------------------------------------------------------------------
+local SKINS = { C(205, 155, 120), C(190, 135, 98), C(170, 115, 80), C(150, 100, 68), C(215, 170, 135) }
+local function crowdWalker(folder: Folder, rng: Random, origin: Vector3, lane)
+	local def = {
+		name = Config.Crowd.names[rng:NextInteger(1, #Config.Crowd.names)],
+		skin = SKINS[rng:NextInteger(1, #SKINS)],
+		shirt = Color3.fromHSV(rng:NextNumber(), rng:NextNumber(0.3, 0.8), rng:NextNumber(0.5, 0.95)),
+		pants = Color3.fromHSV(rng:NextNumber(0.55, 0.7), rng:NextNumber(0.2, 0.6), rng:NextNumber(0.2, 0.5)),
+	}
+	local model = buildRig(def)
+	if not model then
+		return
+	end
+	model.Name = "Dumadaan"
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	humanoid.DisplayName = def.name
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.WalkSpeed = rng:NextNumber(6, 11)
+	local animate = model:FindFirstChild("Animate")
+	if animate then
+		animate:Destroy()
+	end
+	if rng:NextNumber() < 0.4 then
+		addAccessory(model, if rng:NextNumber() < 0.5 then "Cap" else "Glasses")
+	end
+	local z, fromX, toX = origin.Z + lane[1], origin.X + lane[2], origin.X + lane[3]
+	local function laneSpot()
+		return Vector3.new(rng:NextNumber(fromX, toX), 0.3, z + rng:NextNumber(-2, 2))
+	end
+	model:PivotTo(CFrame.new(laneSpot() + Vector3.new(0, 3, 0)))
+	model.Parent = folder
+	pcall(function()
+		root:SetNetworkOwner(nil)
+	end)
+	playAnimations(humanoid)
+	local speech = speechBubble(model)
+	while model.Parent do
+		humanoid:MoveTo(laneSpot())
+		local reached = false
+		local conn = humanoid.MoveToFinished:Connect(function()
+			reached = true
+		end)
+		local t0 = os.clock()
+		while not reached and os.clock() - t0 < 12 do
+			task.wait(0.3)
+		end
+		conn:Disconnect()
+		if rng:NextNumber() < 0.15 then
+			say(speech, Config.Crowd.lines[rng:NextInteger(1, #Config.Crowd.lines)])
+		end
+		task.wait(rng:NextNumber(1, 5))
+	end
+end
+
+local function spawnCrowd(folder: Folder)
+	local rng = Random.new(77)
+	for _, cityId in Config.CityOrder do
+		local lanes = Config.Crowd.lanes[cityId]
+		local origin = Config.Cities[cityId].origin
+		for i = 1, Config.Crowd.perDistrict do
+			local lane = lanes[((i - 1) % #lanes) + 1]
+			local seed = rng:NextInteger(1, 1e6)
+			task.spawn(crowdWalker, folder, Random.new(seed), origin, lane)
+		end
+	end
+end
+
 function NPCService.init()
 	local folder = Instance.new("Folder")
 	folder.Name = "NPCs"
@@ -4349,6 +4776,7 @@ function NPCService.init()
 			wander(model, def, humanoid, root, speech)
 		end)
 	end
+	spawnCrowd(folder)
 end
 
 return NPCService
@@ -4600,12 +5028,15 @@ local EVENTS = {
 	"SpawnCar", -- client → server (carId?) — bring out your car (or put it away)
 	"OpenJeep", -- server → client (fromDistrict) — jeepney stop destinations
 	"RideJeep", -- client → server (stopModel, districtId)
+	"ShiftStart", -- server → client (info) — a job shift began: open the WorkGame
+	"ShiftEnd", -- server → client (summary) — the shift ended (finished or stopped)
 }
 local FUNCTIONS = {
 	"PlaceFurniture", -- (id, x, y, z, rotation) → ok, message
 	"SellFurniture", -- (model) → ok, message
 	"RollDaily", -- (metric) → result table or nil — the daily Dais ng Kapalaran
 	"BuyCar", -- (carId) → ok, message
+	"WorkTask", -- (answer?) → { score, pay, text, task } — WorkGame tasks during a job shift
 }
 
 local folder = Instance.new("Folder")
@@ -4819,7 +5250,128 @@ end
 
 return TimeService
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX21"><Properties><string name="Name">VehicleService</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX21"><Properties><string name="Name">TrashService</string><ProtectedString name="Source"><![CDATA[--[[
+	TrashService — kalat (litter) along the roads. Walk up to a piece and press "Pulutin"
+	to pick it up for a few pesos. Picked-up trash comes back somewhere else after a while,
+	so there is always something to clean. Counts toward the "Malinis na Lungsod" challenge.
+
+	WorldBuilder registers the spots (sidewalks and roadsides) with TrashService.addSpot.
+	TrashService.init() then scatters Config.Trash.perDistrict pieces per district.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Models = require(ReplicatedStorage.Shared.Models)
+local Util = require(ReplicatedStorage.Shared.Util)
+local Remotes = require(script.Parent.Remotes)
+local ChallengeService = require(script.Parent.ChallengeService)
+local IdentityService = require(script.Parent.IdentityService)
+
+local TrashService = {}
+
+local rng = Random.new()
+local folder: Folder
+-- area id → list of spots; each spot = { pos = Vector3, taken = boolean }
+local spots: { [string]: { any } } = {}
+local totalWeight = 0
+for _, kind in Config.Trash.kinds do
+	totalWeight += kind.weight
+end
+
+function TrashService.addSpot(area: string, pos: Vector3)
+	spots[area] = spots[area] or {}
+	table.insert(spots[area], { pos = pos, taken = false })
+end
+
+local function pickKind()
+	local roll = rng:NextNumber() * totalWeight
+	for _, kind in Config.Trash.kinds do
+		roll -= kind.weight
+		if roll <= 0 then
+			return kind
+		end
+	end
+	return Config.Trash.kinds[1]
+end
+
+local spawnIn: (area: string) -> ()
+
+local function pickUp(player: Player, model: Model, spot, kind, area: string)
+	if model:GetAttribute("Taken") then
+		return
+	end
+	model:SetAttribute("Taken", true)
+	model:Destroy()
+	spot.taken = false
+
+	local pay = rng:NextInteger(Config.Trash.pay[1], Config.Trash.pay[2])
+	if (player:GetAttribute("Swerte") or 2) >= 3 then
+		pay += 1
+	end
+	if (IdentityService.luck(player).goodMult or 1) > 1 then
+		pay += 1
+	end
+	player:SetAttribute("Pesos", (player:GetAttribute("Pesos") or 0) + pay)
+	player:SetAttribute("EarnedToday", (player:GetAttribute("EarnedToday") or 0) + pay)
+	Remotes.notify(player, string.format("🧹 Pinulot mo ang %s. +%s", kind.label, Util.formatPesos(pay)), "good")
+	ChallengeService.record(player, "trash")
+
+	local delaySeconds = rng:NextNumber(Config.Trash.respawnSeconds[1], Config.Trash.respawnSeconds[2])
+	task.delay(delaySeconds, spawnIn, area)
+end
+
+function spawnIn(area: string)
+	local list = spots[area]
+	if not list or #list == 0 then
+		return
+	end
+	-- find a free spot (a few tries is plenty)
+	local spot
+	for _ = 1, 12 do
+		local s = list[rng:NextInteger(1, #list)]
+		if not s.taken then
+			spot = s
+			break
+		end
+	end
+	if not spot then
+		return
+	end
+	spot.taken = true
+	local kind = pickKind()
+	local model = Models.build("Trash", kind.id, rng:NextInteger(1, 99999))
+	model:PivotTo(CFrame.new(spot.pos + Vector3.new(rng:NextNumber(-1.5, 1.5), 0, rng:NextNumber(-1.5, 1.5))))
+	model.Parent = folder
+
+	local promptPart = model:FindFirstChild("PromptPart") :: BasePart
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Pulutin"
+	prompt.ObjectText = "🗑️ " .. kind.label
+	prompt.HoldDuration = 0.4
+	prompt.MaxActivationDistance = 9
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = promptPart
+	prompt.Triggered:Connect(function(player)
+		pickUp(player, model, spot, kind, area)
+	end)
+end
+
+function TrashService.init()
+	folder = Instance.new("Folder")
+	folder.Name = "Kalat"
+	folder.Parent = workspace
+	for area in spots do
+		local count = if string.sub(area, 1, 6) == "Avenue" then Config.Trash.perAvenue else Config.Trash.perDistrict
+		for _ = 1, math.min(count, #spots[area]) do
+			spawnIn(area)
+		end
+	end
+end
+
+return TrashService
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX22"><Properties><string name="Name">VehicleService</string><ProtectedString name="Source"><![CDATA[--[[
 	VehicleService — getting around the one big city.
 
 	CARS (sariling sasakyan)
@@ -5181,7 +5733,492 @@ end
 
 return VehicleService
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX22"><Properties><string name="Name">WorldBuilder</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX23"><Properties><string name="Name">WorkService</string><ProtectedString name="Source"><![CDATA[--[[
+	WorkService — makes every job shift a ~3-minute playable activity.
+
+	ActionService starts the shift (positions the character, runs the 3-minute timer,
+	drains needs) and tells the client to open the WorkGame screen. The client then asks
+	this service for tasks, one at a time, through the WorkTask RemoteFunction:
+
+	  WorkTask:InvokeServer(nil)     → { task = <first task> }
+	  WorkTask:InvokeServer(answer)  → { score, pay, text, task = <next task> }
+
+	The server makes every task and keeps the right answer to itself. Task kinds:
+	  choice   — pick 1 of 4 (customer orders, sukli math, quizzes). answer = option index.
+	  sequence — memorise a short sequence of icons, then repeat it. answer = { indices }.
+	  timing   — press when the needle is in the green zone, a few rounds. answer = score 0..1.
+	  tap      — tap the targets as they pop up, avoid decoys. answer = hits.
+	For timing and tap, the client reports how well you did; the server clamps it and
+	ignores answers that come in faster than a person could play.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Remotes = require(script.Parent.Remotes)
+local ActionService = require(script.Parent.ActionService)
+
+local WorkService = {}
+
+local rng = Random.new()
+
+local function pick<T>(list: { T }): T
+	return list[rng:NextInteger(1, #list)]
+end
+
+local function shuffle(list)
+	for i = #list, 2, -1 do
+		local j = rng:NextInteger(1, i)
+		list[i], list[j] = list[j], list[i]
+	end
+	return list
+end
+
+--------------------------------------------------------------------------
+-- Task makers
+--------------------------------------------------------------------------
+local function choice(title: string, prompt: string, correct: string, wrongs: { string })
+	local options = { correct }
+	local pool = shuffle(table.clone(wrongs))
+	for i = 1, math.min(3, #pool) do
+		table.insert(options, pool[i])
+	end
+	shuffle(options)
+	local answer = table.find(options, correct)
+	return { kind = "choice", title = title, prompt = prompt, options = options, _answer = answer, _correct = correct }
+end
+
+-- A quiz item: { q, a, w = { wrong answers } }
+local function quiz(title: string, items)
+	local item = pick(items)
+	return choice(title, item.q, item.a, item.w)
+end
+
+-- Questions whose wrong answers are the right answers of the other questions.
+local function matchQuiz(title: string, items)
+	local item = pick(items)
+	local wrongs = {}
+	for _, other in items do
+		if other.a ~= item.a then
+			table.insert(wrongs, other.a)
+		end
+	end
+	return choice(title, item.q, item.a, wrongs)
+end
+
+local function pesos(n: number): string
+	return "₱" .. tostring(n)
+end
+
+-- Sukli (change) math: pick the right amount of change.
+local function sukli(title: string, prompt: string, total: number)
+	local bills = { 20, 50, 100, 200, 500, 1000 }
+	local candidates = {}
+	for _, bill in bills do
+		if bill > total then
+			table.insert(candidates, bill)
+		end
+	end
+	local paid = candidates[math.min(#candidates, rng:NextInteger(1, 2))]
+	local change = paid - total
+	local wrongs = {}
+	for _, delta in { -10, 10, -5, 5, -20, 20, -1, 1 } do
+		local w = change + delta
+		if w > 0 and w ~= change then
+			table.insert(wrongs, pesos(w))
+		end
+	end
+	local task = choice(title, string.format(prompt, pesos(total), pesos(paid)) .. " Magkano ang sukli?", pesos(change), wrongs)
+	return task
+end
+
+local function timing(title: string, prompt: string, icon: string, rounds: number, speed: number, zone: number)
+	return { kind = "timing", title = title, prompt = prompt, icon = icon, rounds = rounds, speed = speed, zone = zone }
+end
+
+local function tap(title: string, prompt: string, icon: string, decoy: string?, count: number, life: number)
+	return { kind = "tap", title = title, prompt = prompt, icon = icon, decoy = decoy, count = count, life = life }
+end
+
+local function sequence(title: string, prompt: string, symbols: { string }, length: number)
+	local seq = {}
+	for i = 1, length do
+		seq[i] = rng:NextInteger(1, #symbols)
+	end
+	return { kind = "sequence", title = title, prompt = prompt, symbols = symbols, sequence = seq, _answer = seq }
+end
+
+--------------------------------------------------------------------------
+-- Content per profession
+--------------------------------------------------------------------------
+local SUKI = { "Aling Nena", "Mang Tonyo", "Ate Joy", "Kuya Jun", "Totoy", "Aling Baby", "Lola Remedios", "Ate Precy" }
+
+local PALENGKE = {
+	{ "kamatis", "kilo", 60 }, { "sibuyas", "kilo", 120 }, { "bawang", "kilo", 140 }, { "bigas", "kilo", 50 },
+	{ "itlog", "piraso", 9 }, { "pandesal", "piraso", 4 }, { "kangkong", "tali", 15 }, { "talong", "kilo", 80 },
+}
+local ISDA = { { "bangus", 180 }, { "tilapia", 120 }, { "galunggong", 200 }, { "dilis", 160 } }
+
+local ULAM = {
+	{ q = "Suki: \"Pabili po ng pang-sinigang!\"", a = "Sampalok (pang-asim)" },
+	{ q = "Suki: \"Pabili po ng pang-adobo!\"", a = "Toyo at suka" },
+	{ q = "Suki: \"Pabili po ng pang-tinola!\"", a = "Luya at sayote" },
+	{ q = "Suki: \"Pabili po ng pang-kare-kare!\"", a = "Mani at bagoong" },
+	{ q = "Suki: \"Pabili po ng pang-pinakbet!\"", a = "Ampalaya, talong at kalabasa" },
+	{ q = "Suki: \"Pabili po ng pang-halo-halo!\"", a = "Yelo, gatas at sago" },
+	{ q = "Suki: \"Pabili po ng pang-lumpiang shanghai!\"", a = "Lumpia wrapper at giniling" },
+}
+
+local SAKA = {
+	{ q = "Tuyo at bitak-bitak ang lupa ng palayan.", a = "Patubigan ang palayan", w = { "Anihin agad", "Sunugin ang dayami", "Hayaan lang" } },
+	{ q = "Maraming golden kuhol sa pitak.", a = "Pulutin at alisin ang mga kuhol", w = { "Dagdagan ang abono", "Magtanim agad ng punla", "Hayaan lang" } },
+	{ q = "Ginintuan na at nakayuko ang mga uhay ng palay.", a = "Oras na para mag-ani", w = { "Magtanim ulit", "Diligan pa nang husto", "Bunutin ang punla" } },
+	{ q = "May paparating na bagyo ayon sa PAGASA.", a = "Anihin na ang hinog na palay", w = { "Magtanim ng bagong punla", "Iwan ang palay sa bukid", "Magbilad ng palay sa kalsada" } },
+	{ q = "Bago magtanim ng punla, ano muna ang ginagawa?", a = "Araruhin at suyurin ang putikan", w = { "Mag-ani", "Magbilad ng palay", "Magbenta sa bigasan" } },
+}
+
+local DRIVE = {
+	{ q = "Pula ang ilaw trapiko.", a = "Huminto bago ang linya", w = { "Bilisan para makalusot", "Bumusina nang malakas", "Lumiko agad" } },
+	{ q = "May tumatawid sa pedestrian lane.", a = "Huminto at paunahin sila", w = { "Businahan sila", "Bilisan bago sila makatawid", "Umiwas sa kabilang lane" } },
+	{ q = "Dilaw ang ilaw trapiko.", a = "Bagalan at maghandang huminto", w = { "Bilisan pa", "Huminto sa gitna ng kanto", "Bumusina" } },
+	{ q = "Pasahero: \"Para po!\"", a = "Huminto sa ligtas na babaan", w = { "Huminto sa gitna ng kalsada", "Huwag pansinin", "Bilisan pa" } },
+	{ q = "Umuulan nang malakas at madulas ang daan.", a = "Bagalan at lumayo sa nasa unahan", w = { "Dikitan ang nasa unahan", "Patayin ang ilaw", "Mag-overtake" } },
+	{ q = "May ambulansyang naka-wangwang sa likod mo.", a = "Tumabi para makadaan ito", w = { "Bilisan para hindi maabutan", "Huminto sa gitna", "Sundan ito nang malapit" } },
+}
+
+local TOOLS = {
+	{ q = "Foreman: \"Pakiabot ang pang-sukat!\"", a = "Metro (tape measure)" },
+	{ q = "Foreman: \"Pakiabot ang pamputol ng kahoy!\"", a = "Lagari" },
+	{ q = "Foreman: \"Pakiabot ang pambaon ng pako!\"", a = "Martilyo" },
+	{ q = "Foreman: \"Pakiabot ang panghalo ng semento!\"", a = "Pala" },
+	{ q = "Foreman: \"Tingnan mo kung pantay ang pader!\"", a = "Level (lebel)" },
+	{ q = "Foreman: \"Pakiabot ang panghigpit ng turnilyo!\"", a = "Distornilyador" },
+}
+
+local TRIVIA = {
+	{ q = "Sino ang sumulat ng \"Noli Me Tangere\"?", a = "Jose Rizal", w = { "Andres Bonifacio", "Apolinario Mabini", "Emilio Aguinaldo" } },
+	{ q = "Kailan idineklara ang kalayaan ng Pilipinas?", a = "Hunyo 12, 1898", w = { "Hulyo 4, 1946", "Disyembre 30, 1896", "Agosto 21, 1983" } },
+	{ q = "Ano ang pinakamataas na bundok sa Pilipinas?", a = "Bundok Apo", w = { "Bundok Pulag", "Bulkang Mayon", "Bundok Makiling" } },
+	{ q = "Ano ang pinakamalaking isla ng Pilipinas?", a = "Luzon", w = { "Mindanao", "Samar", "Palawan" } },
+	{ q = "Sino ang nagtatag ng Katipunan?", a = "Andres Bonifacio", w = { "Jose Rizal", "Juan Luna", "Emilio Jacinto" } },
+	{ q = "Saang probinsya matatagpuan ang Chocolate Hills?", a = "Bohol", w = { "Albay", "Ilocos Norte", "Batangas" } },
+	{ q = "Saang probinsya matatagpuan ang Bulkang Mayon?", a = "Albay", w = { "Batangas", "Sorsogon", "Camarines Sur" } },
+	{ q = "Anong lungsod ang tinaguriang \"Shoe Capital of the Philippines\"?", a = "Marikina", w = { "Makati", "Pasig", "Cebu" } },
+	{ q = "Ano ang pambansang bulaklak ng Pilipinas?", a = "Sampaguita", w = { "Gumamela", "Rosas", "Ilang-ilang" } },
+	{ q = "Ano ang pambansang ibon ng Pilipinas?", a = "Agila ng Pilipinas", w = { "Maya", "Kalaw", "Tikling" } },
+	{ q = "Anong ilog ang dumadaloy sa gitna ng Kalakhang Maynila?", a = "Ilog Pasig", w = { "Ilog Cagayan", "Ilog Agno", "Ilog Bicol" } },
+}
+
+local CARE = {
+	{ q = "May lagnat ang pasyente (38.5°C).", a = "Kunin ang vital signs at i-report sa doktor", w = { "Pauwiin agad", "Bigyan ng kape", "Balewalain muna" } },
+	{ q = "May maliit na gasgas sa tuhod ang bata.", a = "Linisin ng malinis na tubig at takpan ng benda", w = { "Lagyan ng toothpaste", "Hayaang nakabukas at madumi", "Lagyan ng kape" } },
+	{ q = "Nahilo ang pasyente dahil sa init.", a = "Paupuin sa malamig na lugar at painumin ng tubig", w = { "Pabalikin sa arawan", "Painumin ng softdrinks at pasayawin", "Hayaang nakatayo" } },
+	{ q = "Oras na ng gamot ni Lolo.", a = "Ibigay ang gamot ayon sa reseta at oras", w = { "Doblehin ang dosis", "Laktawan muna", "Ibigay ang gamot ng ibang pasyente" } },
+	{ q = "Bago humawak ng pasyente:", a = "Maghugas ng kamay", w = { "Mag-cellphone muna", "Kumain muna", "Wala nang kailangan" } },
+}
+
+local CALLS = {
+	{ q = "Caller: \"My internet is so slow!\"", a = "I'm sorry about that. Let me run a line test for you.", w = { "That's not my problem.", "*binaba ang tawag*", "Bukas ka na lang tumawag." } },
+	{ q = "Caller: \"I was charged twice this month!\"", a = "I apologize. Let me check your bill and process a refund.", w = { "Bayaran n'yo na lang po.", "Wala po akong magagawa.", "*naka-mute*" } },
+	{ q = "Galit na galit at sumisigaw ang caller.", a = "Stay calm, listen, and acknowledge the concern.", w = { "Sigawan din pabalik", "I-mute at hayaan", "Ibaba agad ang tawag" } },
+	{ q = "Caller: \"Can I talk to your supervisor?\"", a = "Sure, let me transfer you. Please hold.", w = { "No.", "Wala po kaming supervisor.", "*binaba ang tawag*" } },
+	{ q = "Bago tapusin ang tawag:", a = "Is there anything else I can help you with?", w = { "Bye!", "*binaba agad*", "Sana hindi ka na tumawag ulit." } },
+}
+
+local SEA = {
+	{ q = "Aling bahagi ng barko ang \"port\"?", a = "Kaliwa (nakaharap sa unahan)", w = { "Kanan (nakaharap sa unahan)", "Hulihan", "Ilalim" } },
+	{ q = "Aling bahagi ng barko ang \"starboard\"?", a = "Kanan (nakaharap sa unahan)", w = { "Kaliwa (nakaharap sa unahan)", "Unahan", "Ilalim" } },
+	{ q = "Ano ang \"bow\" ng barko?", a = "Unahan", w = { "Hulihan", "Kaliwa", "Bubong" } },
+	{ q = "Ano ang \"stern\" ng barko?", a = "Hulihan", w = { "Unahan", "Kanan", "Makina" } },
+	{ q = "Ano ang ibig sabihin ng \"Mayday\" sa radyo?", a = "May emergency, humihingi ng tulong", w = { "Magandang umaga", "Dumating na sa pantalan", "Oras na ng kain" } },
+	{ q = "Anong kulay ng ilaw sa port side ng barko sa gabi?", a = "Pula", w = { "Berde", "Puti", "Asul" } },
+}
+
+local DIAGNOSE = {
+	{ q = "Mataas na lagnat, pantal, at masakit ang kasu-kasuan. Tag-ulan.", a = "Posibleng dengue, ipa-CBC", w = { "Sipon lang", "Sunburn", "Pilay" } },
+	{ q = "Ubo, sipon at lagnat nang 2 araw.", a = "Trangkaso: pahinga at maraming tubig", w = { "Operahan agad", "Ipa-X-ray ang paa", "Pilay" } },
+	{ q = "Laging nauuhaw, madalas umihi, at pumapayat.", a = "Suriin ang blood sugar", w = { "Sipon lang", "Ipa-X-ray ang braso", "Bigyan ng kendi" } },
+	{ q = "Nahulog sa hagdan, namamaga at masakit ang braso.", a = "Ipa-X-ray ang braso", w = { "Suriin ang blood sugar", "Bigyan ng ubo syrup", "Pauwiin na lang" } },
+	{ q = "Lumusong sa baha, ngayon may lagnat at masakit ang binti.", a = "Posibleng leptospirosis, ipa-check agad", w = { "Sipon lang", "Pagod lang", "Sunburn" } },
+}
+
+local MARKET_ICONS = { "🍅", "🧅", "🧄", "🥚", "🐟", "🍚", "🥬", "🌶️" }
+local TOOL_ICONS = { "🔨", "🪚", "📏", "🧱", "🪣", "🪛" }
+local CODE_ICONS = { "🔴", "🟢", "🔵", "🟡", "🟣", "🟠" }
+local MED_ICONS = { "🧼", "🧤", "💉", "🩹", "🩺", "💊" }
+
+local function marketSukli(title)
+	local item = pick(PALENGKE)
+	local qty = rng:NextInteger(1, if item[3] < 20 then 12 else 4)
+	return sukli(title, string.format("Bumili si %s ng %d %s ng %s (₱%d bawat %s). %%s lahat. Nagbayad ng %%s.",
+		pick(SUKI), qty, item[2], item[1], item[3], item[2]), qty * item[3])
+end
+
+local function fishSukli(title)
+	local fish = pick(ISDA)
+	local kilos = rng:NextInteger(1, 3)
+	return sukli(title, string.format("Bumili si %s ng %d kilo ng %s (₱%d/kilo). %%s lahat. Nagbayad ng %%s.",
+		pick(SUKI), kilos, fish[1], fish[2]), kilos * fish[2])
+end
+
+local function fareSukli(title)
+	local riders = rng:NextInteger(1, 4)
+	return sukli(title, string.format("\"Bayad po! %d pasahero.\" (₱%d bawat isa) %%s lahat. Inabot ang %%s.",
+		riders, Config.JeepFarePerHop), riders * Config.JeepFarePerHop)
+end
+
+local function mathQuestion(title)
+	local a, b = rng:NextInteger(3, 12), rng:NextInteger(3, 12)
+	local correct = a * b
+	local wrongs = {}
+	for _, d in { -a, a, -b, b, -1, 1, 2, -2 } do
+		if correct + d > 0 and d ~= 0 then
+			table.insert(wrongs, tostring(correct + d))
+		end
+	end
+	return choice(title, string.format("Estudyante: \"Ma'am/Sir, ano po ang %d × %d?\"", a, b), tostring(correct), wrongs)
+end
+
+-- Each profession: a list of task makers. `lvl` = the job's skill level (0..10),
+-- which makes the timing zone a bit wider and the targets stay a bit longer.
+local POOLS: { [string]: { (lvl: number) -> any } } = {
+	Mangingisda = {
+		function(lvl)
+			return timing("🎣 Hila na!", "Kumagat na ang isda! Pindutin ang HILA kapag nasa berde ang karayom.", "🐟", 3, 0.9, 0.16 + lvl * 0.01)
+		end,
+		function(lvl)
+			return tap("🐟 Ayusin ang huli", "I-tap ang mga isda para ilagay sa banyera. Huwag ang basura!", "🐟", "🧴", 9, 1.3 + lvl * 0.05)
+		end,
+		function()
+			return fishSukli("🧺 Benta sa pantalan")
+		end,
+	},
+	Magsasaka = {
+		function(lvl)
+			return tap("🌱 Magtanim ng punla", "I-tap ang bawat bakanteng pitak para itanim ang punla. Huwag ang kuhol!", "🌱", "🐌", 9, 1.3 + lvl * 0.05)
+		end,
+		function(lvl)
+			return tap("🌾 Anihin ang palay", "I-tap ang hinog na palay. Huwag pa ang hilaw!", "🌾", "🌿", 9, 1.2 + lvl * 0.05)
+		end,
+		function()
+			return quiz("👨‍🌾 Anong gagawin mo?", SAKA)
+		end,
+	},
+	Tindero = {
+		function()
+			return marketSukli("🧾 Sukli, suki!")
+		end,
+		function()
+			return matchQuiz("🧺 Ano ang ibibigay mo?", ULAM)
+		end,
+		function()
+			return sequence("📝 Listahan ni suki", "Tandaan ang order ni suki, tapos ibigay sa tamang pagkakasunod.", MARKET_ICONS, 4)
+		end,
+	},
+	Drayber = {
+		function(lvl)
+			return timing("🛑 Para po!", "Pumreno kapag nasa tapat na ng sakayan (berde) ang jeep.", "🚙", 3, 0.8, 0.16 + lvl * 0.01)
+		end,
+		function()
+			return fareSukli("💰 Bayad po!")
+		end,
+		function()
+			return quiz("🚦 Ligtas na pagmamaneho", DRIVE)
+		end,
+	},
+	Karpintero = {
+		function(lvl)
+			return timing("🔨 Pukpok!", "Pukpukin ang pako kapag nasa berde ang martilyo.", "🔨", 4, 1.1, 0.15 + lvl * 0.01)
+		end,
+		function()
+			return matchQuiz("🧰 Utos ng foreman", TOOLS)
+		end,
+		function()
+			return sequence("🧱 Tamang pagkakasunod", "Tandaan ang mga gamit na hiningi ng foreman, tapos iabot sa tamang pagkakasunod.", TOOL_ICONS, 4)
+		end,
+	},
+	Guro = {
+		function()
+			return quiz("📚 Tanong ng estudyante", TRIVIA)
+		end,
+		function()
+			return mathQuestion("✏️ Math time!")
+		end,
+		function(lvl)
+			return tap("🤫 Tahimik, klase!", "Sitahin ang maiingay na estudyante. Huwag istorbohin ang nagbabasa!", "🗣️", "📖", 9, 1.3 + lvl * 0.05)
+		end,
+	},
+	Nars = {
+		function()
+			return quiz("🩺 Anong gagawin mo?", CARE)
+		end,
+		function(lvl)
+			return tap("🔔 Call lights", "May tumatawag sa ward! I-tap ang bawat 🔔 bago ito mawala.", "🔔", nil, 9, 1.3 + lvl * 0.05)
+		end,
+		function(lvl)
+			return timing("🩺 Blood pressure", "Pindutin kapag nasa berde ang karayom ng BP gauge.", "🩺", 3, 0.9, 0.16 + lvl * 0.01)
+		end,
+	},
+	CallCenter = {
+		function()
+			return quiz("🎧 Ano ang sasabihin mo?", CALLS)
+		end,
+		function()
+			return sequence("🎫 Ticket code", "Tandaan ang ticket code ng customer, tapos i-type ito.", CODE_ICONS, 5)
+		end,
+		function(lvl)
+			return tap("☎️ Sagutin ang mga linya", "Ang daming tumatawag! I-tap ang bawat ☎️ bago ito mawala.", "☎️", nil, 10, 1.2 + lvl * 0.05)
+		end,
+	},
+	Seaman = {
+		function(lvl)
+			return timing("⚓ Itali ang lubid", "Hilahin ang lubid kapag nasa berde para maitali ang barko sa daungan.", "⚓", 3, 0.9, 0.16 + lvl * 0.01)
+		end,
+		function()
+			return quiz("🧭 Tanong ng kapitan", SEA)
+		end,
+		function(lvl)
+			return tap("🧽 Linisin ang deck", "I-tap ang mga mantsa ng langis sa deck. Huwag ang lubid!", "🛢️", "🪢", 9, 1.3 + lvl * 0.05)
+		end,
+	},
+	Doktor = {
+		function()
+			return quiz("🥼 Ano ang diagnosis?", DIAGNOSE)
+		end,
+		function()
+			return sequence("🧤 Tamang proseso", "Tandaan ang tamang hakbang ng procedure, tapos gawin sa tamang pagkakasunod.", MED_ICONS, 5)
+		end,
+		function(lvl)
+			return timing("❤️ Pakinggan ang puso", "Pindutin kapag nasa berde ang tibok para mabilang ang heart rate.", "❤️", 3, 1.0, 0.15 + lvl * 0.01)
+		end,
+	},
+}
+
+local PRAISE = { "Ayos!", "Galing!", "Tama!", "Swabe!", "Pak! Ganern!", "Sakto!" }
+local OOPS = { "Ay, sablay!", "Mali!", "Medyo sablay...", "Hindi 'yan!" }
+
+--------------------------------------------------------------------------
+-- Shift state (lives on the ActionService state as state.shift)
+--------------------------------------------------------------------------
+local function newTask(player: Player, shift)
+	local pool = POOLS[shift.profession]
+	if not pool then
+		return nil
+	end
+	-- don't repeat the same kind of task twice in a row when there's a choice
+	local index = rng:NextInteger(1, #pool)
+	if #pool > 1 and index == shift.lastPool then
+		index = (index % #pool) + 1
+	end
+	shift.lastPool = index
+	local def = Config.Actions[shift.actionId]
+	local lvl = Config.skillLevel(player:GetAttribute("Skill_" .. (def.skill or "")))
+	local task = pool[index](lvl)
+	shift.task = task
+	shift.issuedAt = os.clock()
+	-- send a copy without the hidden fields
+	local public = {}
+	for k, v in task do
+		if string.sub(k, 1, 1) ~= "_" then
+			public[k] = v
+		end
+	end
+	public.number = shift.answered + 1
+	return public
+end
+
+local function minSeconds(task): number
+	if task.kind == "timing" then
+		return task.rounds * 0.6
+	elseif task.kind == "tap" then
+		return task.count * 0.45
+	elseif task.kind == "sequence" then
+		return #task.sequence * 0.9
+	end
+	return Config.Work.minTaskSeconds
+end
+
+local function grade(task, answer: any): (number, string)
+	if task.kind == "choice" then
+		if tonumber(answer) == task._answer then
+			return 1, pick(PRAISE)
+		end
+		return 0, pick(OOPS) .. " Ang tama: " .. task._correct
+	elseif task.kind == "sequence" then
+		if type(answer) ~= "table" then
+			return 0, pick(OOPS)
+		end
+		local right = 0
+		for i, v in task._answer do
+			if tonumber(answer[i]) == v then
+				right += 1
+			end
+		end
+		local score = right / #task._answer
+		if score >= 1 then
+			return 1, pick(PRAISE) .. " Perpekto ang memorya mo!"
+		end
+		return score, string.format("%d sa %d ang tama.", right, #task._answer)
+	elseif task.kind == "timing" then
+		local score = math.clamp(tonumber(answer) or 0, 0, 1)
+		return score, if score >= 0.8 then pick(PRAISE) elseif score >= 0.4 then "Pwede na!" else pick(OOPS)
+	elseif task.kind == "tap" then
+		local hits = math.clamp(math.floor(tonumber(answer) or 0), 0, task.count)
+		local score = hits / task.count
+		return score, string.format("%s %d sa %d!", if score >= 0.8 then pick(PRAISE) else "Sige pa!", hits, task.count)
+	end
+	return 0, ""
+end
+
+local function onWorkTask(player: Player, answer: any)
+	local state = ActionService.getState(player)
+	local shift = state and state.shift
+	if not shift then
+		return nil
+	end
+	if answer == nil then
+		-- (re)send the current task, or make the first one
+		if shift.task then
+			local public = {}
+			for k, v in shift.task do
+				if string.sub(k, 1, 1) ~= "_" then
+					public[k] = v
+				end
+			end
+			public.number = shift.answered + 1
+			shift.issuedAt = os.clock()
+			return { task = public }
+		end
+		return { task = newTask(player, shift) }
+	end
+	local task = shift.task
+	if not task then
+		return { task = newTask(player, shift) }
+	end
+	if os.clock() - shift.issuedAt < minSeconds(task) then
+		return { score = 0, pay = 0, text = "Dahan-dahan lang! Gawin nang maayos.", task = nil, retry = true }
+	end
+	local score, text = grade(task, answer)
+	shift.answered += 1
+	if score >= 0.7 then
+		shift.good += 1
+	end
+	local pay = 0
+	if shift.answered <= Config.Work.maxPaidTasks then
+		pay = ActionService.payTask(player, score)
+	else
+		text ..= " (Overtime na, wala nang dagdag na bayad.)"
+	end
+	return { score = score, pay = pay, text = text, task = newTask(player, shift) }
+end
+
+function WorkService.init()
+	Remotes.WorkTask.OnServerInvoke = onWorkTask
+end
+
+return WorkService
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX24"><Properties><string name="Name">WorldBuilder</string><ProtectedString name="Source"><![CDATA[--[[
 	WorldBuilder — builds the world at server start: ONE city, Kalakhang Maynila
 	(a Metro Manila-style map), with three districts along EDSA. The MRT runs above
 	EDSA, the Pasig River crosses it, Manila Bay is to the west and Laguna de Bay to
@@ -5211,6 +6248,7 @@ local Models = require(ReplicatedStorage.Shared.Models)
 local Util = require(ReplicatedStorage.Shared.Util)
 local StationService = require(script.Parent.StationService)
 local VehicleService = require(script.Parent.VehicleService)
+local TrashService = require(script.Parent.TrashService)
 
 local WorldBuilder = {}
 
@@ -5775,11 +6813,18 @@ local function buildBukid()
 	local rng = Random.new(33)
 	for _ = 1, 14 do
 		local x, z = rng:NextNumber(-220, 220), rng:NextNumber(-280, 280)
-		if math.abs(z) > 150 or math.abs(x) > 200 then
+		local nearStreet = false
+		for _, sz in { 110, 190 } do
+			if math.abs(math.abs(z) - sz) < 14 then
+				nearStreet = true
+			end
+		end
+		if (math.abs(z) > 150 or math.abs(x) > 200) and not nearStreet then
 			place("CoconutTree", CF(at(x, 0, z)), rng:NextInteger(1, 9999))
 		end
 	end
-	for _, spot in { { -150, 300 }, { 120, 320 }, { -60, -320 }, { 170, -300 } } do
+	-- hills on the horizon, just past the edge of the district
+	for _, spot in { { -150, 390 }, { 120, 400 }, { -60, -400 }, { 170, -390 } } do
 		place("Bundok", CF(at(spot[1], 0, spot[2])), V(300, 140, 200), C(60, 125, 60))
 	end
 	local tops = {}
@@ -5789,6 +6834,261 @@ local function buildBukid()
 	end
 	local flags = Models.build("Banderitas", tops[1], tops[2], 3, 77)
 	flags.Parent = world
+end
+
+
+--------------------------------------------------------------------------
+-- Siksikan: dense city blocks, side streets, street clutter and trash spots.
+-- Runs after everything else is built. It looks at every part already in the
+-- world (and the house lots) and only fills empty ground, so it never builds on
+-- top of a landmark. Same seed every time, so the city looks the same each server.
+--------------------------------------------------------------------------
+local GRID = 32
+local blocked: { [number]: { { number } } } = {}
+
+local function gridKey(cx: number, cz: number): number
+	return (cx + 1000) * 4096 + (cz + 1000)
+end
+
+local function addRect(minX, maxX, minZ, maxZ)
+	local rect = { minX, maxX, minZ, maxZ }
+	for cx = math.floor(minX / GRID), math.floor(maxX / GRID) do
+		for cz = math.floor(minZ / GRID), math.floor(maxZ / GRID) do
+			local key = gridKey(cx, cz)
+			blocked[key] = blocked[key] or {}
+			table.insert(blocked[key], rect)
+		end
+	end
+end
+
+local function isFree(minX, maxX, minZ, maxZ): boolean
+	for cx = math.floor(minX / GRID), math.floor(maxX / GRID) do
+		for cz = math.floor(minZ / GRID), math.floor(maxZ / GRID) do
+			for _, r in blocked[gridKey(cx, cz)] or {} do
+				if minX < r[2] and maxX > r[1] and minZ < r[4] and maxZ > r[3] then
+					return false
+				end
+			end
+		end
+	end
+	return true
+end
+
+-- Everything already standing (taller than a curb) blocks building there.
+local function indexWorld()
+	for _, d in root:GetDescendants() do
+		if d:IsA("BasePart") then
+			local cf, h = d.CFrame, d.Size / 2
+			local r, u, l = cf.RightVector, cf.UpVector, cf.LookVector
+			local ex = math.abs(r.X) * h.X + math.abs(u.X) * h.Y + math.abs(l.X) * h.Z
+			local ey = math.abs(r.Y) * h.X + math.abs(u.Y) * h.Y + math.abs(l.Y) * h.Z
+			local ez = math.abs(r.Z) * h.X + math.abs(u.Z) * h.Y + math.abs(l.Z) * h.Z
+			if cf.Y + ey > 1.2 and cf.Y - ey < 45 then
+				addRect(cf.X - ex, cf.X + ex, cf.Z - ez, cf.Z + ez)
+			end
+		end
+	end
+	-- keep the ground in front of every station (job sites, offices, stores) clear
+	for _, m in root:GetDescendants() do
+		if m:IsA("Model") and m:GetAttribute("StationId") then
+			local cf, size = m:GetBoundingBox()
+			local hx, hz = size.X / 2, size.Z / 2
+			local r = cf.RightVector
+			local ex = math.abs(r.X) * hx + math.abs(r.Z) * hz
+			local ez = math.abs(r.Z) * hx + math.abs(r.X) * hz
+			local minX, maxX, minZ, maxZ = cf.X - ex, cf.X + ex, cf.Z - ez, cf.Z + ez
+			local front = -m:GetPivot().LookVector
+			if math.abs(front.Z) >= math.abs(front.X) then
+				if front.Z > 0 then maxZ += 14 else minZ -= 14 end
+			else
+				if front.X > 0 then maxX += 14 else minX -= 14 end
+			end
+			addRect(minX, maxX, minZ, maxZ)
+		end
+	end
+	-- house lots (built later by LotService) and the Pasig river
+	for _, cityId in Config.CityOrder do
+		local ox = Config.Cities[cityId].origin.X
+		addRect(ox - 95, ox + 95, 78, 152)
+		addRect(ox - 95, ox + 95, -152, -78)
+	end
+	local river = Config.MapAreas.PasigRiver
+	addRect(river.x - river.width / 2 - 6, river.x + river.width / 2 + 6, -300, 300)
+end
+
+local SIGNS = {
+	BaybayAlon = { "BOTIKA", "PANADERIA", "BIGASAN", "VULCANIZING", "LOMIHAN", "COMPUTER SHOP", "LAUNDRY SHOP",
+		"WATER REFILLING STATION", "SANGLAAN", "TAHIAN", "PARLOR", "HARDWARE", "MILK TEA", "KAINAN", "PISONET", "UKAY-UKAY" },
+	Sentro = { "MINI-MART 24/7", "KAPEHAN", "MILK TEA", "BOTIKA", "SALON", "BANGKO", "FAST FOOD", "PHOTOCOPY", "REMITTANCE", "GADGET SHOP" },
+	SanBukid = { "SAPATOS NG MARIKINA", "SAPATERO", "BIGASAN", "PANADERIA", "BOTIKA", "KAKANIN", "HARDWARE", "VULCANIZING", "LAUNDRY SHOP", "TINDAHAN" },
+	Avenue = { "MOTEL", "VULCANIZING", "KAINAN", "BOTIKA", "MINI-MART 24/7", "AUTO SUPPLY", "BIGASAN", "PAWNSHOP" },
+}
+-- chances of each kind of building, per area
+local MIX = {
+	BaybayAlon = { shop = 0.45, apartment = 0.5, tower = 0.05 },
+	Sentro = { shop = 0.15, apartment = 0.25, tower = 0.6 },
+	SanBukid = { shop = 0.4, apartment = 0.55, tower = 0.05 },
+	Avenue = { shop = 0.35, apartment = 0.35, tower = 0.3 },
+}
+local CLUTTER = { "Gulong", "Sako", "Kahon", "LPG", "Paso", "Basurahan", "Kariton", "Paso", "Kahon" }
+
+local function pastel(rng: Random): Color3
+	return Color3.fromHSV(rng:NextNumber(), rng:NextNumber(0.2, 0.45), rng:NextNumber(0.78, 0.95))
+end
+
+local fillFolder: Folder
+
+-- A row of buildings between x0 and x1. frontZ is the sidewalk edge; dir = +1 means the
+-- buildings sit north of it (facing south, toward the street), -1 means south of it.
+local function fillRow(area: string, x0: number, x1: number, frontZ: number, dir: number, rng: Random, trashArea: string)
+	local mix = MIX[area]
+	local x = x0
+	local sinceAlley = 0
+	while x < x1 - 8 do
+		local roll = rng:NextNumber()
+		local kind = if roll < mix.shop then "shop" elseif roll < mix.shop + mix.apartment then "apartment" else "tower"
+		local w = if kind == "shop" then rng:NextInteger(9, 13) elseif kind == "apartment" then rng:NextInteger(13, 20) else rng:NextInteger(16, 24)
+		local d = if kind == "tower" then rng:NextInteger(16, 22) else rng:NextInteger(11, 16)
+		if x + w > x1 then
+			break
+		end
+		local cx = x + w / 2
+		local cz = frontZ + dir * d / 2
+		local minZ, maxZ = math.min(frontZ, frontZ + dir * d), math.max(frontZ, frontZ + dir * d)
+		if isFree(x - 0.5, x + w + 0.5, minZ, maxZ) then
+			local pos = V(cx, 0.2, cz)
+			local cf = Util.facing(pos, V(cx, 0.2, frontZ - dir * 10))
+			local model
+			if kind == "shop" then
+				local signs = SIGNS[area]
+				model = Models.build("Shophouse", w, d, rng:NextInteger(2, 3), pastel(rng), signs[rng:NextInteger(1, #signs)],
+					Color3.fromHSV(rng:NextNumber(), 0.75, 0.8), rng:NextInteger(1, 99999))
+			elseif kind == "apartment" then
+				local floors = if area == "SanBukid" then rng:NextInteger(2, 3) elseif area == "Sentro" then rng:NextInteger(4, 7) else rng:NextInteger(2, 5)
+				model = Models.build("Apartment", w, d, floors, pastel(rng), rng:NextInteger(1, 99999))
+			else
+				local floors = if area == "Sentro" then rng:NextInteger(10, 26) else rng:NextInteger(6, 14)
+				model = Models.build("Tower", w, d, floors,
+					Color3.fromHSV(rng:NextNumber(0.5, 0.65), rng:NextNumber(0.05, 0.25), rng:NextNumber(0.55, 0.85)))
+			end
+			model:PivotTo(cf)
+			model.Parent = fillFolder
+			addRect(x, x + w, minZ, maxZ)
+			-- a bit of street life in front
+			if rng:NextNumber() < 0.35 then
+				local px = cx + rng:NextNumber(-w / 2 + 1.5, w / 2 - 1.5)
+				local pz = frontZ - dir * 2.2
+				if isFree(px - 1.5, px + 1.5, pz - 1.5, pz + 1.5) then
+					local clutter = Models.build("Clutter", CLUTTER[rng:NextInteger(1, #CLUTTER)], rng:NextInteger(1, 99999))
+					clutter:PivotTo(CF(px, 0.2, pz) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0))
+					clutter.Parent = fillFolder
+					addRect(px - 1.5, px + 1.5, pz - 1.5, pz + 1.5)
+				end
+			end
+		end
+		x += w
+		sinceAlley += w
+		-- eskinita (alley) every so often so you can walk between blocks
+		if sinceAlley > rng:NextInteger(40, 70) then
+			x += 8
+			sinceAlley = 0
+		else
+			x += rng:NextNumber(0, 1.5)
+		end
+	end
+	-- trash spots along this sidewalk
+	for tx = x0 + 6, x1 - 6, 22 do
+		local px, pz = tx + rng:NextNumber(-6, 6), frontZ - dir * rng:NextNumber(1.5, 4.5)
+		if isFree(px - 0.8, px + 0.8, pz - 0.8, pz + 0.8) then
+			TrashService.addSpot(trashArea, V(px, 0.4, pz))
+		end
+	end
+end
+
+-- A plain side street (asphalt + sidewalks) along X, with lamps, and rows of buildings on both sides.
+local function sideStreet(area: string, x0: number, x1: number, z: number, rng: Random, trashArea: string)
+	local len, mid = x1 - x0, (x0 + x1) / 2
+	part({ Name = "Kalsada", Size = V(len, 0.2, 12), CFrame = CF(mid, 0.1, z), Color = C(64, 64, 68), Material = MAT.Asphalt, Parent = fillFolder })
+	for _, side in { -1, 1 } do
+		part({ Name = "Bangketa", Size = V(len, 0.35, 3), CFrame = CF(mid, 0.18, z + side * 7.5), Color = C(185, 180, 170), Material = MAT.Concrete, Parent = fillFolder })
+	end
+	for lx = x0 + 20, x1 - 10, 60 do
+		local side = if (lx // 60) % 2 == 0 then 1 else -1
+		local pos = V(lx, 0.2, z + side * 7.5)
+		if isFree(lx - 1, lx + 1, pos.Z - 1, pos.Z + 1) then
+			local lamp = Models.build("StreetLamp")
+			lamp:PivotTo(Util.facing(pos, V(lx, 0.2, z)))
+			lamp.Parent = fillFolder
+			addRect(lx - 1, lx + 1, pos.Z - 1, pos.Z + 1)
+		end
+	end
+	fillRow(area, x0, x1, z + 9, 1, rng, trashArea)
+	fillRow(area, x0, x1, z - 9, -1, rng, trashArea)
+end
+
+-- Rows facing a main road (EDSA or a district's main street).
+local function roadRows(area: string, x0: number, x1: number, northFront: number, southFronts: { number }, rng: Random, trashArea: string)
+	fillRow(area, x0, x1, northFront, 1, rng, trashArea)
+	for _, front in southFronts do
+		fillRow(area, x0, x1, front, -1, rng, trashArea)
+	end
+end
+
+-- Extra trash spots along the existing roads.
+local function trashLine(trashArea: string, x0: number, x1: number, z: number, rng: Random)
+	for tx = x0, x1, 18 do
+		local px, pz = tx + rng:NextNumber(-5, 5), z + rng:NextNumber(-1.5, 1.5)
+		if isFree(px - 0.8, px + 0.8, pz - 0.8, pz + 0.8) then
+			TrashService.addSpot(trashArea, V(px, 0.4, pz))
+		end
+	end
+end
+
+local function buildDensity()
+	indexWorld()
+	fillFolder = Instance.new("Folder")
+	fillFolder.Name = "Kabahayan"
+	fillFolder.Parent = root
+	local rng = Random.new(2026)
+
+	-- Maynila (x -95..300)
+	for _, z in { 175, -175, 255, -255 } do
+		sideStreet("BaybayAlon", -95, 300, z, rng, "BaybayAlon")
+	end
+	sideStreet("BaybayAlon", 100, 300, 108, rng, "BaybayAlon")
+	sideStreet("BaybayAlon", 100, 300, -112, rng, "BaybayAlon")
+	roadRows("BaybayAlon", 150, 305, 24, { -48 }, rng, "BaybayAlon")
+	trashLine("BaybayAlon", -70, 70, 76, rng)
+	trashLine("BaybayAlon", -70, 70, -76, rng)
+	trashLine("BaybayAlon", 80, 150, 12, rng)
+
+	-- along EDSA between districts (Mandaluyong / Pasay vibe)
+	roadRows("Avenue", 312, 412, 24, { -22, -48 }, rng, "Avenue1")
+	roadRows("Avenue", 468, 563, 24, { -22, -48 }, rng, "Avenue1")
+	roadRows("Avenue", 1037, 1363, 24, { -22, -48 }, rng, "Avenue2")
+	trashLine("Avenue1", 160, 560, 16, rng)
+	trashLine("Avenue1", 160, 560, -16, rng)
+	trashLine("Avenue2", 1040, 1360, 16, rng)
+	trashLine("Avenue2", 1040, 1360, -16, rng)
+
+	-- Makati (CBD): mostly towers
+	local mx = Config.Cities.Sentro.origin.X
+	for _, z in { 150, -150, 250, -250 } do
+		sideStreet("Sentro", mx - 230, mx + 230, z, rng, "Sentro")
+	end
+	-- between the landmarks on the main street (they keep their frontage)
+	roadRows("Sentro", mx - 225, mx + 230, 36, { -36 }, rng, "Sentro")
+	trashLine("Sentro", mx - 220, mx + 220, 17, rng)
+	trashLine("Sentro", mx - 220, mx + 220, -17, rng)
+
+	-- Marikina: low-rise homes and shoe shops
+	local kx = Config.Cities.SanBukid.origin.X
+	for _, z in { 110, -110, 190, -190 } do
+		sideStreet("SanBukid", kx - 230, kx + 230, z, rng, "SanBukid")
+	end
+	roadRows("SanBukid", kx - 225, kx + 230, 36, { -36 }, rng, "SanBukid")
+	trashLine("SanBukid", kx - 220, kx + 220, 11, rng)
+	trashLine("SanBukid", kx - 220, kx + 220, -11, rng)
 end
 
 function WorldBuilder.build()
@@ -5818,6 +7118,8 @@ function WorldBuilder.build()
 	buildMetro()
 	beginCity("SanBukid")
 	buildBukid()
+
+	buildDensity()
 end
 
 return WorldBuilder
@@ -5825,7 +7127,7 @@ return WorldBuilder
 </Item>
 </Item>
 </Item>
-<Item class="StarterPlayer" referent="RBX37"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX36"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="Folder" referent="RBX35"><Properties><string name="Name">Client</string></Properties><Item class="ModuleScript" referent="RBX26"><Properties><string name="Name">BuildMode</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="StarterPlayer" referent="RBX40"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX39"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="Folder" referent="RBX38"><Properties><string name="Name">Client</string></Properties><Item class="ModuleScript" referent="RBX28"><Properties><string name="Name">BuildMode</string><ProtectedString name="Source"><![CDATA[--[[
 	BuildMode — "Gawa" mode for buying and arranging furniture on your lot.
 
 	  Click a catalog card → a ghost preview follows your mouse (green = OK, red = not allowed)
@@ -6175,7 +7477,7 @@ end
 
 return BuildMode
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX27"><Properties><string name="Name">CarDrive</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX29"><Properties><string name="Name">CarDrive</string><ProtectedString name="Source"><![CDATA[--[[
 	CarDrive — drives your car while you sit in its DriveSeat.
 
 	The server gives the driver network ownership of the car, so this client
@@ -6264,7 +7566,7 @@ end
 
 return CarDrive
 ]]></ProtectedString></Properties></Item>
-<Item class="LocalScript" referent="RBX28"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="LocalScript" referent="RBX30"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[--[[
 	Bahay Buhay — client entry point.
 	Builds the HUD, menus, build mode and car controls, runs the first-login and
 	daily dice, and cancels actions when the player moves.
@@ -6285,6 +7587,7 @@ local BuildMode = require(script.Parent:WaitForChild("BuildMode"))
 local DiceRoll = require(script.Parent.UI:WaitForChild("DiceRoll"))
 local CarDrive = require(script.Parent:WaitForChild("CarDrive"))
 local MapView = require(script.Parent.UI:WaitForChild("MapView"))
+local WorkGame = require(script.Parent.UI:WaitForChild("WorkGame"))
 
 -- wait for the server to finish loading our save
 if not player:GetAttribute("Loaded") then
@@ -6308,6 +7611,7 @@ Menus.init(gui)
 BuildMode.init(gui, HUD.notify)
 CarDrive.init()
 MapView.init(gui)
+WorkGame.init(gui, cancelAction)
 
 Remotes.Notify.OnClientEvent:Connect(function(text, kind)
 	HUD.notify(text, kind)
@@ -6395,6 +7699,10 @@ end
 --------------------------------------------------------------------------
 local lastCancel = 0
 local function requestCancel()
+	-- during a job shift you play the WorkGame with the mouse/touch; only "Itigil" stops it
+	if WorkGame.isOpen() then
+		return
+	end
 	if os.clock() - lastCancel > 0.5 then
 		lastCancel = os.clock()
 		cancelAction()
@@ -6431,7 +7739,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 end)
 ]]></ProtectedString></Properties></Item>
-<Item class="Folder" referent="RBX34"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX29"><Properties><string name="Name">DiceRoll</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="Folder" referent="RBX37"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX31"><Properties><string name="Name">DiceRoll</string><ProtectedString name="Source"><![CDATA[--[[
 	DiceRoll — "Dais ng Kapalaran", the dice screens.
 
 	DiceRoll.first(gui, onDone)  — the very first login. The server has already rolled
@@ -6811,7 +8119,7 @@ end
 
 return DiceRoll
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX30"><Properties><string name="Name">HUD</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX32"><Properties><string name="Name">HUD</string><ProtectedString name="Source"><![CDATA[--[[
 	HUD — always-on screen elements:
 	  • top-left: pesos, day & clock, mood
 	  • bottom-left: the six need bars
@@ -7096,7 +8404,7 @@ end
 
 return HUD
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX31"><Properties><string name="Name">MapView</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX33"><Properties><string name="Name">MapView</string><ProtectedString name="Source"><![CDATA[--[[
 	MapView — the 🗺️ Mapa screen (button or M key).
 
 	Draws a Metro Manila-style map of the city from Config: Manila Bay on the west,
@@ -7434,7 +8742,7 @@ end
 
 return MapView
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX32"><Properties><string name="Name">Menus</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX34"><Properties><string name="Name">Menus</string><ProtectedString name="Source"><![CDATA[--[[
 	Menus — the station choice menu ("Ano ang gagawin mo?"), the PESO job board,
 	the district picker, the Casa car dealer, jeepney destinations, and the
 	Kasanayan / Relasyon / Ako / Hamon side panels.
@@ -7591,10 +8899,12 @@ local function closeSide()
 	end
 end
 
+local MAX_SIDE_ROWS = 9 -- longer lists scroll
+
 local function sideFrame(title: string, rows: number): (Frame, Frame)
 	local panel = Theme.panel({
 		Name = "SidePanel",
-		Size = UDim2.fromOffset(320, 60 + rows * 48),
+		Size = UDim2.fromOffset(320, 60 + math.min(rows, MAX_SIDE_ROWS) * 48),
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -110, 0.5, 0),
 		Parent = gui,
@@ -7608,12 +8918,21 @@ local function sideFrame(title: string, rows: number): (Frame, Frame)
 		Position = UDim2.fromOffset(12, 10),
 		Parent = panel,
 	})
-	local list = create("Frame", {
+	local scroll = rows > MAX_SIDE_ROWS
+	local list = create(if scroll then "ScrollingFrame" else "Frame", {
 		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
 		Size = UDim2.new(1, -24, 1, -50),
 		Position = UDim2.fromOffset(12, 44),
 		Parent = panel,
 	}, { create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+	if scroll then
+		local sf = list :: any
+		sf.CanvasSize = UDim2.new()
+		sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		sf.ScrollBarThickness = 6
+		sf.ScrollingDirection = Enum.ScrollingDirection.Y
+	end
 	return panel, list
 end
 
@@ -7658,7 +8977,12 @@ end
 
 local function renderRelationships()
 	local panel, list = sideFrame("❤️ Relasyon", #Config.NPCs)
-	for i, npc in Config.NPCs do
+	-- closest friends first
+	local npcs = table.clone(Config.NPCs)
+	table.sort(npcs, function(a, b)
+		return (player:GetAttribute("Rel_" .. a.id) or 0) > (player:GetAttribute("Rel_" .. b.id) or 0)
+	end)
+	for i, npc in npcs do
 		local value = player:GetAttribute("Rel_" .. npc.id) or 0
 		meterRow(list, i, npc.name, Config.relationshipLabel(value), value / 100, Color3.fromRGB(240, 100, 140))
 	end
@@ -8120,7 +9444,7 @@ end
 
 return Menus
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX33"><Properties><string name="Name">Theme</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX35"><Properties><string name="Name">Theme</string><ProtectedString name="Source"><![CDATA[--[[
 	Theme — colours, fonts and a tiny `create` helper for building UI in code.
 	Palette borrows from the Philippine flag (blue, red, sun-yellow) over warm wood tones.
 ]]
@@ -8219,6 +9543,644 @@ function Theme.button(props: { [string]: any }): TextButton
 end
 
 return Theme
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX36"><Properties><string name="Name">WorkGame</string><ProtectedString name="Source"><![CDATA[--[[
+	WorkGame — the playable job shift (about 3 minutes).
+
+	When a job starts, the server fires ShiftStart. This screen then asks the server for
+	one task at a time (Remotes.WorkTask) and plays it:
+	  choice   — read the customer / student / patient and pick the right answer
+	  timing   — press when the needle is in the green zone (a few rounds)
+	  tap      — tap the targets as they pop up, avoid the decoys
+	  sequence — memorise a short sequence of icons, then repeat it
+	Every task pays right away. When time runs out the server fires ShiftEnd with a summary
+	(and a "Bonus ni Boss" if you did well).
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Util = require(ReplicatedStorage.Shared.Util)
+local Theme = require(script.Parent.Theme)
+
+local create = Theme.create
+local player = Players.LocalPlayer
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+local WorkGame = {}
+
+local PANEL_W, PANEL_H = 600, 440
+local AREA_H = 270
+
+local gui: ScreenGui
+local onStop: () -> ()
+local root: Frame? = nil
+local area: Frame
+local titleLabel: TextLabel
+local statusLabel: TextLabel
+local feedback: TextLabel
+local clock: RBXScriptConnection? = nil
+
+local session = {
+	token = 0, -- bumps whenever a task ends or the screen closes, so old callbacks stop
+	endsAt = 0,
+	earned = 0,
+	done = 0,
+	label = "",
+	current = nil :: any,
+}
+
+local function clearArea()
+	for _, child in area:GetChildren() do
+		child:Destroy()
+	end
+end
+
+local function label(props)
+	props.ZIndex = props.ZIndex or 62
+	return Theme.label(props)
+end
+
+local function button(props)
+	props.ZIndex = props.ZIndex or 62
+	return Theme.button(props)
+end
+
+local function promptText(text: string)
+	return label({
+		Text = text,
+		TextSize = 17,
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Size = UDim2.new(1, 0, 0, 62),
+		Parent = area,
+	})
+end
+
+local function refreshStatus()
+	if not root then
+		return
+	end
+	local left = math.floor(math.max(0, session.endsAt - os.clock()))
+	statusLabel.Text = string.format("⏱ %d:%02d   ·   💵 +%s   ·   ✔ %d", left // 60, left % 60, Util.formatPesos(session.earned), session.done)
+end
+
+local runTask: (task: any) -> ()
+
+local function submit(answer: any)
+	local token = session.token + 1
+	session.token = token
+	for _, d in area:GetDescendants() do
+		if d:IsA("GuiButton") then
+			d.Active = false
+			d.AutoButtonColor = false
+		end
+	end
+	task.spawn(function()
+		local ok, result = pcall(function()
+			return Remotes.WorkTask:InvokeServer(answer)
+		end)
+		if session.token ~= token or not root then
+			return
+		end
+		if not ok or not result then
+			return -- the shift ended; ShiftEnd shows the summary
+		end
+		if result.retry then
+			feedback.Text = result.text
+			feedback.TextColor3 = Theme.toast.warn
+			task.wait(1)
+			if session.token == token and root then
+				runTask(session.current)
+			end
+			return
+		end
+		session.done += 1
+		session.earned += result.pay or 0
+		refreshStatus()
+		local score = result.score or 0
+		feedback.Text = (result.text or "") .. (if (result.pay or 0) > 0 then "   +" .. Util.formatPesos(result.pay) else "")
+		feedback.TextColor3 = if score >= 0.7 then Theme.green elseif score >= 0.4 then Theme.yellow else Color3.fromRGB(240, 110, 110)
+		task.wait(1.1)
+		if session.token == token and root and result.task then
+			runTask(result.task)
+		end
+	end)
+end
+
+--------------------------------------------------------------------------
+-- Task screens
+--------------------------------------------------------------------------
+local function playChoice(t)
+	promptText(t.prompt)
+	local grid = create("Frame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 190),
+		Position = UDim2.fromOffset(0, 70),
+		Parent = area,
+	}, {
+		create("UIGridLayout", {
+			CellSize = UDim2.new(0.5, -6, 0, 86),
+			CellPadding = UDim2.fromOffset(10, 10),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+	for i, option in t.options do
+		local b = button({
+			Text = option,
+			TextSize = 16,
+			TextWrapped = true,
+			LayoutOrder = i,
+			Parent = grid,
+		})
+		Theme.padding(8).Parent = b
+		b.Activated:Connect(function()
+			if b.Active then
+				submit(i)
+			end
+		end)
+	end
+end
+
+local function playTiming(t)
+	local token = session.token
+	promptText(t.prompt)
+	local roundLabel = label({
+		Text = "",
+		Font = Theme.fontBold,
+		TextColor3 = Theme.yellow,
+		Size = UDim2.new(1, 0, 0, 22),
+		Position = UDim2.fromOffset(0, 66),
+		Parent = area,
+	})
+	local bar = create("Frame", {
+		BackgroundColor3 = Color3.fromRGB(20, 16, 14),
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 44),
+		Position = UDim2.fromOffset(0, 96),
+		ZIndex = 62,
+		Parent = area,
+	}, { Theme.corner(10) })
+	local zone = create("Frame", {
+		BackgroundColor3 = Theme.green,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Size = UDim2.new(t.zone, 0, 1, 0),
+		ZIndex = 63,
+		Parent = bar,
+	}, { Theme.corner(8) })
+	local needle = create("TextLabel", {
+		Text = t.icon,
+		TextSize = 26,
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromOffset(34, 44),
+		Position = UDim2.fromScale(0, 0.5),
+		ZIndex = 65,
+		Parent = bar,
+	})
+	create("Frame", {
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Size = UDim2.new(0, 3, 1, 0),
+		Position = UDim2.fromScale(0.5, 0),
+		ZIndex = 64,
+		Parent = needle,
+	})
+	local press = button({
+		Text = "PINDUTIN! " .. t.icon,
+		TextSize = 22,
+		BackgroundColor3 = Theme.blue,
+		Size = UDim2.new(1, 0, 0, 64),
+		Position = UDim2.fromOffset(0, 160),
+		Parent = area,
+	})
+
+	local round, total = 1, 0
+	local center = 0.5
+	local speed = t.speed
+	local x = 0
+	local start = os.clock()
+	local waiting = false
+
+	local function newRound()
+		roundLabel.Text = string.format("Round %d / %d", round, t.rounds)
+		center = math.random() * (1 - t.zone - 0.1) + t.zone / 2 + 0.05
+		zone.Position = UDim2.fromScale(center, 0)
+		start = os.clock()
+		waiting = false
+	end
+	newRound()
+
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		if session.token ~= token or not needle.Parent then
+			conn:Disconnect()
+			return
+		end
+		if waiting then
+			return
+		end
+		-- ping-pong 0 → 1 → 0
+		local phase = ((os.clock() - start) * speed) % 2
+		x = if phase < 1 then phase else 2 - phase
+		needle.Position = UDim2.fromScale(x, 0.5)
+	end)
+
+	press.Activated:Connect(function()
+		if waiting or session.token ~= token then
+			return
+		end
+		waiting = true
+		local off = math.abs(x - center)
+		local points = if off <= t.zone / 2 then 1 elseif off <= t.zone then 0.5 else 0
+		total += points
+		roundLabel.Text = if points == 1 then "✅ Sakto!" elseif points > 0 then "🟡 Malapit!" else "❌ Sablay!"
+		task.delay(0.7, function()
+			if session.token ~= token then
+				return
+			end
+			if round >= t.rounds then
+				conn:Disconnect()
+				submit(total / t.rounds)
+			else
+				round += 1
+				speed *= 1.15
+				newRound()
+			end
+		end)
+	end)
+end
+
+local function playTap(t)
+	local token = session.token
+	promptText(t.prompt)
+	local COLS, ROWS = 6, 3
+	local field = create("Frame", {
+		BackgroundColor3 = Color3.fromRGB(20, 16, 14),
+		BackgroundTransparency = 0.3,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 190),
+		Position = UDim2.fromOffset(0, 70),
+		ZIndex = 62,
+		Parent = area,
+	}, { Theme.corner(10) })
+	local hitsLabel = label({
+		Text = "",
+		Font = Theme.fontBold,
+		TextColor3 = Theme.yellow,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Size = UDim2.new(1, 0, 0, 20),
+		Position = UDim2.fromOffset(0, 44),
+		Parent = area,
+	})
+
+	local hits = 0
+	local busy = {}
+	local function showHits()
+		hitsLabel.Text = string.format("%s %d / %d", t.icon, hits, t.count)
+	end
+	showHits()
+
+	-- the list of things that pop up: every target, plus some decoys mixed in
+	local spawns = {}
+	for _ = 1, t.count do
+		table.insert(spawns, true)
+	end
+	if t.decoy then
+		for _ = 1, math.floor(t.count / 3) do
+			table.insert(spawns, math.random(2, #spawns), false)
+		end
+	end
+
+	task.spawn(function()
+		task.wait(0.6)
+		for _, isTarget in spawns do
+			if session.token ~= token then
+				return
+			end
+			local cell
+			for _ = 1, 20 do
+				local c = math.random(1, COLS * ROWS)
+				if not busy[c] then
+					cell = c
+					break
+				end
+			end
+			if cell then
+				busy[cell] = true
+				local col, row = (cell - 1) % COLS, (cell - 1) // COLS
+				local b = create("TextButton", {
+					Text = if isTarget then t.icon else t.decoy,
+					TextSize = 34,
+					BackgroundColor3 = Theme.bgLight,
+					BackgroundTransparency = 0.2,
+					AutoButtonColor = true,
+					BorderSizePixel = 0,
+					Size = UDim2.new(1 / COLS, -10, 1 / ROWS, -10),
+					Position = UDim2.new(col / COLS, 5, row / ROWS, 5),
+					ZIndex = 64,
+					Parent = field,
+				}, { Theme.corner(10) })
+				local gone = false
+				b.Activated:Connect(function()
+					if gone or session.token ~= token then
+						return
+					end
+					gone = true
+					busy[cell] = nil
+					if isTarget then
+						hits += 1
+					else
+						hits = math.max(0, hits - 1)
+						feedback.Text = "Ay! Hindi 'yan!"
+						feedback.TextColor3 = Color3.fromRGB(240, 110, 110)
+					end
+					showHits()
+					b:Destroy()
+				end)
+				task.delay(t.life, function()
+					if not gone then
+						gone = true
+						busy[cell] = nil
+						b:Destroy()
+					end
+				end)
+			end
+			task.wait(t.life * 0.55)
+		end
+		task.wait(t.life)
+		if session.token == token then
+			submit(hits)
+		end
+	end)
+end
+
+local function playSequence(t)
+	local token = session.token
+	promptText(t.prompt)
+	local big = label({
+		Text = "",
+		TextSize = 64,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Size = UDim2.new(1, 0, 0, 90),
+		Position = UDim2.fromOffset(0, 66),
+		Parent = area,
+	})
+	local entered = label({
+		Text = "",
+		TextSize = 30,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Size = UDim2.new(1, 0, 0, 40),
+		Position = UDim2.fromOffset(0, 150),
+		Parent = area,
+	})
+	task.spawn(function()
+		task.wait(0.5)
+		for i, index in t.sequence do
+			if session.token ~= token then
+				return
+			end
+			big.Text = t.symbols[index]
+			entered.Text = string.format("Tandaan! (%d/%d)", i, #t.sequence)
+			entered.TextSize = 18
+			task.wait(0.8)
+			big.Text = ""
+			task.wait(0.2)
+		end
+		if session.token ~= token then
+			return
+		end
+		big.Text = "❓"
+		entered.Text = ""
+		entered.TextSize = 30
+		local answer, shown = {}, {}
+		local row = create("Frame", {
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, 0, 0, 64),
+			Position = UDim2.fromOffset(0, 200),
+			Parent = area,
+		}, {
+			create("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				Padding = UDim.new(0, 8),
+			}),
+		})
+		for index, symbol in t.symbols do
+			local b = button({ Text = symbol, TextSize = 30, Size = UDim2.fromOffset(64, 60), Parent = row })
+			b.Activated:Connect(function()
+				if session.token ~= token or #answer >= #t.sequence then
+					return
+				end
+				table.insert(answer, index)
+				table.insert(shown, symbol)
+				entered.Text = table.concat(shown, " ")
+				if #answer >= #t.sequence then
+					submit(answer)
+				end
+			end)
+		end
+	end)
+end
+
+function runTask(t)
+	if not root or not t then
+		return
+	end
+	session.token += 1
+	session.current = t
+	clearArea()
+	titleLabel.Text = string.format("%s  (#%d)", t.title, t.number or session.done + 1)
+	feedback.Text = ""
+	if t.kind == "choice" then
+		playChoice(t)
+	elseif t.kind == "timing" then
+		playTiming(t)
+	elseif t.kind == "tap" then
+		playTap(t)
+	elseif t.kind == "sequence" then
+		playSequence(t)
+	end
+end
+
+--------------------------------------------------------------------------
+-- Open / close
+--------------------------------------------------------------------------
+function WorkGame.close()
+	session.token += 1
+	if clock then
+		clock:Disconnect()
+		clock = nil
+	end
+	if root then
+		root:Destroy()
+		root = nil
+	end
+end
+
+function WorkGame.isOpen(): boolean
+	return root ~= nil
+end
+
+local function build(info)
+	WorkGame.close()
+	local panel = Theme.panel({
+		Name = "WorkGame",
+		Size = UDim2.fromOffset(PANEL_W, PANEL_H),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.45, 0),
+		ZIndex = 60,
+		Parent = gui,
+	})
+	root = panel
+	local uiScale = create("UIScale", {})
+	uiScale.Parent = panel
+	local view = workspace.CurrentCamera.ViewportSize
+	uiScale.Scale = math.clamp(math.min((view.X - 16) / PANEL_W, (view.Y - 140) / PANEL_H), 0.4, 1)
+
+	label({
+		Text = "💼 " .. info.label,
+		Font = Theme.fontTitle,
+		TextSize = 20,
+		TextColor3 = Theme.yellow,
+		Size = UDim2.new(1, -24, 0, 26),
+		Position = UDim2.fromOffset(12, 8),
+		Parent = panel,
+	})
+	statusLabel = label({
+		Text = "",
+		Font = Theme.fontBold,
+		TextSize = 14,
+		TextColor3 = Theme.textDim,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Size = UDim2.new(1, -24, 0, 26),
+		Position = UDim2.fromOffset(12, 8),
+		Parent = panel,
+	})
+	titleLabel = label({
+		Text = "",
+		Font = Theme.fontBold,
+		TextSize = 18,
+		Size = UDim2.new(1, -24, 0, 24),
+		Position = UDim2.fromOffset(12, 40),
+		Parent = panel,
+	})
+	area = create("Frame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, -24, 0, AREA_H),
+		Position = UDim2.fromOffset(12, 70),
+		ZIndex = 61,
+		Parent = panel,
+	})
+	feedback = label({
+		Text = "",
+		Font = Theme.fontBold,
+		TextSize = 15,
+		TextWrapped = true,
+		Size = UDim2.new(1, -190, 0, 44),
+		Position = UDim2.fromOffset(12, PANEL_H - 56),
+		Parent = panel,
+	})
+	return panel
+end
+
+function WorkGame.open(info)
+	local panel = build(info)
+	session.endsAt = os.clock() + (info.seconds or 180)
+	session.earned = 0
+	session.done = 0
+	session.label = info.label
+	local stop = button({
+		Text = "Itigil ang shift",
+		BackgroundColor3 = Theme.red,
+		Size = UDim2.fromOffset(160, 40),
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -12, 1, -12),
+		Parent = panel,
+	})
+	stop.Activated:Connect(onStop)
+	clock = RunService.Heartbeat:Connect(refreshStatus)
+	refreshStatus()
+
+	titleLabel.Text = string.format("Sweldo hanggang %s ngayong shift. Galingan mo!", Util.formatPesos(info.pay or 0))
+	local token = session.token
+	task.spawn(function()
+		task.wait(1.2)
+		if session.token ~= token or not root then
+			return
+		end
+		local ok, result = pcall(function()
+			return Remotes.WorkTask:InvokeServer(nil)
+		end)
+		if ok and result and result.task and session.token == token then
+			runTask(result.task)
+		end
+	end)
+end
+
+function WorkGame.finish(summary)
+	if not root then
+		return
+	end
+	session.token += 1
+	if clock then
+		clock:Disconnect()
+		clock = nil
+	end
+	local panel = root :: Frame
+	clearArea()
+	for _, child in panel:GetChildren() do
+		if child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+	feedback.Text = ""
+	titleLabel.Text = if summary.finished then "✅ Tapos na ang shift mo!" else "⏹️ Itinigil mo ang shift."
+	statusLabel.Text = ""
+	local lines = {
+		string.format("💵 Kinita: %s", Util.formatPesos(summary.earned or 0)),
+		string.format("✔ Maayos na nagawa: %d sa %d", summary.good or 0, summary.answered or 0),
+	}
+	if (summary.bonus or 0) > 0 then
+		table.insert(lines, string.format("🎉 Bonus ni Boss: +%s (ang galing mo ngayon!)", Util.formatPesos(summary.bonus)))
+	elseif summary.finished then
+		table.insert(lines, "Tip: Kapag 80% ng gawain ay maayos, may Bonus ni Boss!")
+	end
+	label({
+		Text = table.concat(lines, "\n"),
+		TextSize = 18,
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Size = UDim2.new(1, 0, 0, 120),
+		Position = UDim2.fromOffset(0, 20),
+		Parent = area,
+	})
+	local ok = button({
+		Text = "Sige!",
+		BackgroundColor3 = Theme.blue,
+		Size = UDim2.fromOffset(160, 44),
+		Position = UDim2.fromOffset(0, 160),
+		Parent = area,
+	})
+	ok.Activated:Connect(WorkGame.close)
+	task.delay(12, function()
+		if root == panel then
+			WorkGame.close()
+		end
+	end)
+end
+
+function WorkGame.init(screenGui: ScreenGui, stopShift: () -> ())
+	gui = screenGui
+	onStop = stopShift
+	Remotes.ShiftStart.OnClientEvent:Connect(WorkGame.open)
+	Remotes.ShiftEnd.OnClientEvent:Connect(WorkGame.finish)
+end
+
+return WorkGame
 ]]></ProtectedString></Properties></Item>
 </Item>
 </Item>

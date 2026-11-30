@@ -155,10 +155,12 @@ local function closeSide()
 	end
 end
 
+local MAX_SIDE_ROWS = 9 -- longer lists scroll
+
 local function sideFrame(title: string, rows: number): (Frame, Frame)
 	local panel = Theme.panel({
 		Name = "SidePanel",
-		Size = UDim2.fromOffset(320, 60 + rows * 48),
+		Size = UDim2.fromOffset(320, 60 + math.min(rows, MAX_SIDE_ROWS) * 48),
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -110, 0.5, 0),
 		Parent = gui,
@@ -172,12 +174,21 @@ local function sideFrame(title: string, rows: number): (Frame, Frame)
 		Position = UDim2.fromOffset(12, 10),
 		Parent = panel,
 	})
-	local list = create("Frame", {
+	local scroll = rows > MAX_SIDE_ROWS
+	local list = create(if scroll then "ScrollingFrame" else "Frame", {
 		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
 		Size = UDim2.new(1, -24, 1, -50),
 		Position = UDim2.fromOffset(12, 44),
 		Parent = panel,
 	}, { create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+	if scroll then
+		local sf = list :: any
+		sf.CanvasSize = UDim2.new()
+		sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		sf.ScrollBarThickness = 6
+		sf.ScrollingDirection = Enum.ScrollingDirection.Y
+	end
 	return panel, list
 end
 
@@ -222,7 +233,12 @@ end
 
 local function renderRelationships()
 	local panel, list = sideFrame("❤️ Relasyon", #Config.NPCs)
-	for i, npc in Config.NPCs do
+	-- closest friends first
+	local npcs = table.clone(Config.NPCs)
+	table.sort(npcs, function(a, b)
+		return (player:GetAttribute("Rel_" .. a.id) or 0) > (player:GetAttribute("Rel_" .. b.id) or 0)
+	end)
+	for i, npc in npcs do
 		local value = player:GetAttribute("Rel_" .. npc.id) or 0
 		meterRow(list, i, npc.name, Config.relationshipLabel(value), value / 100, Color3.fromRGB(240, 100, 140))
 	end

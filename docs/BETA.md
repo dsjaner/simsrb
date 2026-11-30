@@ -4,6 +4,8 @@
 
 Target: public beta on Roblox **before 31 December 2026**.
 
+> **Update (feedback round 2):** job shifts are now a **3-minute playable activity** (WorkGame) instead of a loading bar, the districts are **densely built up**, there are **13 more neighbours plus passers-by**, and **kalat** along the roads can be picked up for ₱2–8. Details in the README ("Work is a real activity" and "A busier city"). Job pay was raised about 3× since a shift now takes 3 minutes; the new `Config.Work` table holds the tuning.
+
 ## What changed from Phase 0
 
 | Phase 0 | Beta |
@@ -42,9 +44,14 @@ The code has **not been run in Studio yet**. I also couldn't run a Luau compiler
 3. Drive test: LTO exam (8AM–5PM in-game) → Casa → 🚗 Kotse → drive on Dakila Avenue on keyboard **and** on a phone (Studio device emulator). Tune `ACCEL`, `speed` and `turn` in `CarDrive.luau` / `Config.Cars` if it feels off.
 4. Jeep stop: ride Baybay Alon → San Bukid.
 5. Rejoin on another day (or set `LastRollDay` to 0 in the DataStore) to see the daily roll.
-6. Game Settings: Max players **18**, turn on *Enable Studio Access to API Services* to test saving.
+6. Work test: get a job at a PESO Office, start a shift and play the full 3 minutes on keyboard/mouse **and** in the phone emulator. Check that every task kind (choice, timing, tap, memory) feels fair, and tune `Config.Work` or the task speeds in `WorkService.luau`.
+7. Walk each district and EDSA: look for buildings blocking a door or a road, NPCs stuck on walls, and server lag from the bigger city (Studio's *View → Performance Stats*). If it's heavy, lower the number of side streets in `buildDensity()`.
+8. Pick up some kalat and check the Malinis na Lungsod challenge.
+9. Game Settings: Max players **18**, turn on *Enable Studio Access to API Services* to test saving.
 
 ## Copy changes vs. the copywriting inventory sheet ("Strings" tab)
+
+**Feedback round 2 (new strings, all "To write"/new rows):** WorkGame task text for all 10 careers (titles, prompts, answers and praise lines) lives in `server/Services/WorkService.luau`; WorkGame UI labels ("Itigil ang shift", "Bonus ni Boss", "Tapos na ang shift mo!") in `client/UI/WorkGame.luau`. 13 new NPCs with 3 lines each and the passer-by names and lines are in `Config.NPCs` / `Config.Crowd`. Trash: prompt "Pulutin", 7 trash labels in `Config.Trash`, and the toast "🧹 Pinulot mo ang …". New challenge "🧹 Malinis na Lungsod". New shop signs for the city fill (`SIGNS` in `WorldBuilder.luau`). Job pay amounts in the PESO list changed (rows for each job's pay).
 
 **Metro Manila revamp, on top of the table below:** district names are now Maynila / Makati / Marikina (rows 290–295), and their `kind` lines are "Lumang Maynila · Manila Bay", "CBD" and "Riverside · may taniman pa". Kuya Jun says "Cubao! Cubao! Sakay na!" and "Traffic na naman sa EDSA." (rows 267, 269). Ate Joy says "...dito sa Makati!" (row 272). All three Tatay Ambo lines are rewritten for Marikina. Traffic trip event: "...sa EDSA" (row 334). Signs: jeepney routes are QUIAPO - DIVISORIA, CUBAO - QUIAPO, AYALA - GUADALUPE and MARIKINA - CUBAO (rows 431, 432, 447, 450). Other renamed signs: PALENGKE NG MAYNILA (433), LUNGSOD NG MAYNILA (439), MALIGAYANG PAGDATING SA MAKATI / MARIKINA (440, 448), OSPITAL NG LUNGSOD (443), METRO MALL (444), PAMANTASAN NG LUNGSOD (446), and PAARALANG ELEMENTARYA NG MAYNILA / MARIKINA (438, 449). New signs: MRT station names, ILOG PASIG, and six EDSA billboards. Province intro and padala lines are rewritten without a probinsya. The 🗺️ map screen adds new UI strings in `client/UI/MapView.luau`.
 

@@ -19,6 +19,7 @@ local BuildMode = require(script.Parent:WaitForChild("BuildMode"))
 local DiceRoll = require(script.Parent.UI:WaitForChild("DiceRoll"))
 local CarDrive = require(script.Parent:WaitForChild("CarDrive"))
 local MapView = require(script.Parent.UI:WaitForChild("MapView"))
+local WorkGame = require(script.Parent.UI:WaitForChild("WorkGame"))
 
 -- wait for the server to finish loading our save
 if not player:GetAttribute("Loaded") then
@@ -42,6 +43,7 @@ Menus.init(gui)
 BuildMode.init(gui, HUD.notify)
 CarDrive.init()
 MapView.init(gui)
+WorkGame.init(gui, cancelAction)
 
 Remotes.Notify.OnClientEvent:Connect(function(text, kind)
 	HUD.notify(text, kind)
@@ -129,6 +131,10 @@ end
 --------------------------------------------------------------------------
 local lastCancel = 0
 local function requestCancel()
+	-- during a job shift you play the WorkGame with the mouse/touch; only "Itigil" stops it
+	if WorkGame.isOpen() then
+		return
+	end
 	if os.clock() - lastCancel > 0.5 then
 		lastCancel = os.clock()
 		cancelAction()

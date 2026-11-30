@@ -22,12 +22,15 @@ local EVENTS = {
 	"SpawnCar", -- client → server (carId?) — bring out your car (or put it away)
 	"OpenJeep", -- server → client (fromDistrict) — jeepney stop destinations
 	"RideJeep", -- client → server (stopModel, districtId)
+	"ShiftStart", -- server → client (info) — a job shift began: open the WorkGame
+	"ShiftEnd", -- server → client (summary) — the shift ended (finished or stopped)
 }
 local FUNCTIONS = {
 	"PlaceFurniture", -- (id, x, y, z, rotation) → ok, message
 	"SellFurniture", -- (model) → ok, message
 	"RollDaily", -- (metric) → result table or nil — the daily Dais ng Kapalaran
 	"BuyCar", -- (carId) → ok, message
+	"WorkTask", -- (answer?) → { score, pay, text, task } — WorkGame tasks during a job shift
 }
 
 local folder = Instance.new("Folder")
