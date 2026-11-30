@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Theme = require(script.Parent.Theme)
+local Device = require(script.Parent.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -73,16 +74,8 @@ local function overlayAndPanel(gui: ScreenGui, name: string)
 		ZIndex = 51,
 		Parent = overlay,
 	})
-	local uiScale = create("UIScale", {})
-	uiScale.Parent = panel
-	local function rescale()
-		local view = workspace.CurrentCamera.ViewportSize
-		uiScale.Scale = math.max(math.min(1, (view.X - 24) / W, (view.Y - 24) / H), 0.45)
-	end
-	rescale()
-	local conn = workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+	Device.fit(panel, { marginX = 16, marginY = 12, minScale = 0.45 })
 	local function close()
-		conn:Disconnect()
 		overlay:Destroy()
 	end
 	return panel, close

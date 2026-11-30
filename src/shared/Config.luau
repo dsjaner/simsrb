@@ -10,7 +10,7 @@ local C = Color3.fromRGB
 local Config = {}
 
 Config.GameName = "Bahay Buhay"
-Config.Version = "0.3.0-beta"
+Config.Version = "0.4.0-beta"
 Config.CityName = "Kalakhang Maynila" -- Metro Manila: the one big city; its districts are in Config.Cities
 
 Config.StartingPesos = 1000 -- "puhunan" for new players

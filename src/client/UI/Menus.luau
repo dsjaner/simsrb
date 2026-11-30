@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Util = require(ReplicatedStorage.Shared.Util)
 local Theme = require(script.Parent.Theme)
+local Device = require(script.Parent.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -54,6 +55,7 @@ function Menus.openStation(model: Model, stationId: string)
 		Position = UDim2.fromScale(0.5, 0.5),
 		Parent = gui,
 	})
+	Device.fit(panel, { minScale = 0.6 })
 	stationPanel = panel
 	Theme.label({
 		Text = model:GetAttribute("DisplayName") or cfg.title,
@@ -156,15 +158,19 @@ local function closeSide()
 end
 
 local MAX_SIDE_ROWS = 9 -- longer lists scroll
+local MAX_SIDE_ROWS_PHONE = 5
 
 local function sideFrame(title: string, rows: number): (Frame, Frame)
+	local maxRows = if Device.isSmall() then MAX_SIDE_ROWS_PHONE else MAX_SIDE_ROWS
 	local panel = Theme.panel({
 		Name = "SidePanel",
-		Size = UDim2.fromOffset(320, 60 + math.min(rows, MAX_SIDE_ROWS) * 48),
+		Size = UDim2.fromOffset(320, 60 + math.min(rows, maxRows) * 48),
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -110, 0.5, 0),
+		-- keep clear of the side buttons (a 3-column grid on phones)
+		Position = UDim2.new(1, if Device.isSmall() then -222 else -110, 0.5, 0),
 		Parent = gui,
 	})
+	Device.fit(panel, { minScale = 0.6 })
 	Theme.label({
 		Text = title,
 		Font = Theme.fontTitle,
@@ -174,7 +180,7 @@ local function sideFrame(title: string, rows: number): (Frame, Frame)
 		Position = UDim2.fromOffset(12, 10),
 		Parent = panel,
 	})
-	local scroll = rows > MAX_SIDE_ROWS
+	local scroll = rows > maxRows
 	local list = create(if scroll then "ScrollingFrame" else "Frame", {
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -275,9 +281,10 @@ local function renderIdentity()
 		Name = "SidePanel",
 		Size = UDim2.fromOffset(340, 60 + #rows * 28 + 30),
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -110, 0.5, 0),
+		Position = UDim2.new(1, if Device.isSmall() then -222 else -110, 0.5, 0),
 		Parent = gui,
 	})
+	Device.fit(panel, { minScale = 0.6 })
 	Theme.label({
 		Text = "🪪 Ako",
 		Font = Theme.fontTitle,
@@ -308,11 +315,12 @@ end
 renderChallenges = function()
 	local panel = Theme.panel({
 		Name = "SidePanel",
-		Size = UDim2.fromOffset(360, 470),
+		Size = UDim2.fromOffset(360, if Device.isSmall() then 330 else 470),
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -110, 0.5, 0),
+		Position = UDim2.new(1, if Device.isSmall() then -222 else -110, 0.5, 0),
 		Parent = gui,
 	})
+	Device.fit(panel, { minScale = 0.6 })
 	Theme.label({
 		Text = "📋 Hamon ng Buhay (Adulting)",
 		Font = Theme.fontTitle,
@@ -405,18 +413,27 @@ end
 function Menus.openCareer()
 	closeStation()
 	local rowHeight = 50
+	-- phones: show 5 jobs at a time and scroll the rest, so the text stays big enough to read
+	local visibleRows = if Device.isSmall() then math.min(5, #Config.ProfessionOrder) else #Config.ProfessionOrder
 	local panel = Theme.panel({
 		Name = "CareerMenu",
-		Size = UDim2.fromOffset(560, 70 + rowHeight * #Config.ProfessionOrder + 54),
+		Size = UDim2.fromOffset(560, 70 + rowHeight * visibleRows + 54),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Parent = gui,
 	})
-	local uiScale = create("UIScale", {})
-	uiScale.Parent = panel
-	local view = workspace.CurrentCamera.ViewportSize
-	uiScale.Scale = math.clamp(math.min((view.X - 24) / 560, (view.Y - 24) / panel.Size.Y.Offset), 0.45, 1)
+	Device.fit(panel, { minScale = 0.6 })
 	stationPanel = panel
+	local rowsHolder = create("ScrollingFrame", {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, -24, 0, rowHeight * visibleRows),
+		Position = UDim2.fromOffset(12, 70),
+		CanvasSize = UDim2.fromOffset(0, rowHeight * #Config.ProfessionOrder),
+		ScrollBarThickness = if visibleRows < #Config.ProfessionOrder then 6 else 0,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		Parent = panel,
+	})
 
 	Theme.label({
 		Text = "💼 PESO — Public Employment Service Office",
@@ -448,12 +465,12 @@ function Menus.openCareer()
 		end
 		local button = Theme.button({
 			Text = "",
-			Size = UDim2.new(1, -24, 0, rowHeight - 6),
-			Position = UDim2.fromOffset(12, 70 + (i - 1) * rowHeight),
+			Size = UDim2.new(1, -10, 0, rowHeight - 6),
+			Position = UDim2.fromOffset(0, (i - 1) * rowHeight),
 			BackgroundColor3 = if id == current then Color3.fromRGB(40, 110, 60)
 				elseif unlocked then Theme.bgLight
 				else Color3.fromRGB(60, 45, 45),
-			Parent = panel,
+			Parent = rowsHolder,
 		})
 		Theme.label({
 			Text = prof.icon .. "  " .. prof.label .. (if id == current then "  ✓" else ""),
@@ -516,10 +533,7 @@ local function listDialog(name: string, title: string, subtitle: string, rows: {
 		Position = UDim2.fromScale(0.5, 0.5),
 		Parent = gui,
 	})
-	local uiScale = create("UIScale", {})
-	uiScale.Parent = panel
-	local view = workspace.CurrentCamera.ViewportSize
-	uiScale.Scale = math.clamp(math.min((view.X - 24) / width, (view.Y - 24) / panel.Size.Y.Offset), 0.45, 1)
+	Device.fit(panel, { minScale = 0.6 })
 	stationPanel = panel
 
 	Theme.label({ Text = title, Font = Theme.fontTitle, TextSize = 21, TextColor3 = Theme.yellow, Size = UDim2.new(1, -24, 0, 28), Position = UDim2.fromOffset(12, 10), Parent = panel })

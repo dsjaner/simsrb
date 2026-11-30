@@ -4,6 +4,9 @@
 	  • bottom-left: the six need bars
 	  • bottom-centre: current action + progress + "Itigil" (stop) button
 	  • top-centre: toast notifications
+	On phones (Device.isSmall) everything shrinks a little, the need bars move up under the
+	status card (out of the way of the touch thumbstick), and the need bars can be folded
+	away by tapping their title.
 ]]
 
 local Lighting = game:GetService("Lighting")
@@ -14,6 +17,7 @@ local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Util = require(ReplicatedStorage.Shared.Util)
 local Theme = require(script.Parent.Theme)
+local Device = require(script.Parent.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -30,14 +34,23 @@ local lifeLabel: TextLabel
 local actionFrame: Frame
 local actionLabel: TextLabel
 local actionFill: Frame
+local small = false
+
+-- on phones, shrink a fixed-size element by `scale`
+local function shrink(frame: GuiObject, scale: number)
+	if small then
+		create("UIScale", { Scale = scale, Parent = frame })
+	end
+end
 
 local function buildStatusCard(gui: ScreenGui)
 	local card = Theme.panel({
 		Name = "Status",
 		Size = UDim2.fromOffset(270, 126),
-		Position = UDim2.fromOffset(12, 12),
+		Position = UDim2.fromOffset(if small then 8 else 12, if small then 6 else 12),
 		Parent = gui,
 	})
+	shrink(card, 0.78)
 	Theme.label({
 		Text = "🏠 " .. Config.GameName,
 		Font = Theme.fontTitle,
@@ -84,22 +97,36 @@ end
 
 local function buildNeeds(gui: ScreenGui)
 	local rowHeight = 30
+	local fullHeight = 40 + rowHeight * #Config.NeedOrder
 	local panel = Theme.panel({
 		Name = "Needs",
-		Size = UDim2.fromOffset(270, 40 + rowHeight * #Config.NeedOrder),
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 12, 1, -12),
+		Size = UDim2.fromOffset(270, fullHeight),
+		-- phones: top-left under the status card, so the bottom-left stays free for the thumbstick
+		AnchorPoint = if small then Vector2.new(0, 0) else Vector2.new(0, 1),
+		Position = if small then UDim2.fromOffset(8, 6 + math.floor(126 * 0.78) + 6) else UDim2.new(0, 12, 1, -12),
+		ClipsDescendants = true,
 		Parent = gui,
 	})
-	Theme.label({
-		Text = "Pangangailangan",
+	shrink(panel, 0.72)
+	-- tap the title to fold / unfold the bars
+	local header = Theme.button({
+		Text = "Pangangailangan  ▾",
 		Font = Theme.fontTitle,
 		TextSize = 17,
 		TextColor3 = Theme.yellow,
-		Size = UDim2.new(1, -24, 0, 22),
-		Position = UDim2.fromOffset(12, 8),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, -24, 0, 26),
+		Position = UDim2.fromOffset(12, 6),
 		Parent = panel,
 	})
+	header.AutoButtonColor = false
+	local folded = false
+	header.Activated:Connect(function()
+		folded = not folded
+		header.Text = if folded then "Pangangailangan  ▸" else "Pangangailangan  ▾"
+		panel.Size = UDim2.fromOffset(270, if folded then 38 else fullHeight)
+	end)
 	for i, id in Config.NeedOrder do
 		local info = Config.Needs[id]
 		local y = 34 + (i - 1) * rowHeight
@@ -141,10 +168,12 @@ local function buildActionBar(gui: ScreenGui, onCancel: () -> ())
 		Name = "Action",
 		Size = UDim2.fromOffset(380, 64),
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -96),
+		-- phones: sit low, between the thumbstick (left) and the jump button (right)
+		Position = UDim2.new(0.5, 0, 1, if small then -10 else -96),
 		Visible = false,
 		Parent = gui,
 	})
+	shrink(actionFrame, 0.85)
 	actionLabel = Theme.label({
 		Text = "",
 		Font = Theme.fontBold,
@@ -240,6 +269,7 @@ function HUD.notify(text: string, kind: string?)
 end
 
 function HUD.init(gui: ScreenGui, onCancel: () -> ())
+	small = Device.isSmall()
 	buildStatusCard(gui)
 	buildNeeds(gui)
 	buildActionBar(gui, onCancel)
@@ -247,9 +277,9 @@ function HUD.init(gui: ScreenGui, onCancel: () -> ())
 	toastHolder = create("Frame", {
 		Name = "Toasts",
 		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(420, 400),
+		Size = UDim2.fromOffset(if small then 340 else 420, 400),
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 12),
+		Position = UDim2.new(0.5, 0, 0, if small then 6 else 12),
 		Parent = gui,
 	}, {
 		create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),

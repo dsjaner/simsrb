@@ -48,6 +48,14 @@ The code has **not been run in Studio yet**. I also couldn't run a Luau compiler
 7. Walk each district and EDSA: look for buildings blocking a door or a road, NPCs stuck on walls, and server lag from the bigger city (Studio's *View → Performance Stats*). If it's heavy, lower the number of side streets in `buildDensity()`.
 8. Pick up some kalat and check the Malinis na Lungsod challenge.
 9. Game Settings: Max players **18**, turn on *Enable Studio Access to API Services* to test saving.
+10. Phone test (v0.4): in Studio, *Test → Device* → pick a phone (e.g. iPhone 14 / Galaxy S-series, landscape) and press Play. Check: the 3×3 button grid is top-right and doesn't hit the jump button; need bars sit under the status card and fold when you tap "Pangangailangan"; menus fit on screen; GAS / PRENO / Baba show up while driving; in Gawa mode, tapping the floor moves the preview and ✔ Ilagay places it; the job shift screen is big enough to tap. Then check *View → Performance Stats* while walking Makati.
+
+## Mobile (v0.4)
+- `UI/Device.luau` detects phones (touch, short screen). Text under 15 is bumped to 15 on touch screens, and every menu fits itself to the screen (`Device.fit`), re-fitting when the phone rotates.
+- Phones: side buttons become a 3×3 grid in the top-right; need bars move under the status card and fold; the action bar sits low between the thumbstick and jump button; long job lists scroll.
+- Driving on phones: steer with the thumbstick, big **GAS** / **PRENO** pedals and a **Baba** button on the right.
+- Gawa on phones: tap the floor to preview (dragging the camera never places), then ✔ Ilagay · ↻ Ikot · 💰 Ibenta · ✖ Bitawan buttons.
+- Performance: streaming radius 64–400 studs with Opportunistic stream-out; every building streams whole and shows a low-detail mesh when far (so the city still looks full); small parts don't cast shadows; scenery doesn't run touch checks; bloom and sun rays are off on phones only. The dense districts, NPCs and trash counts are unchanged.
 
 ## Copy changes vs. the copywriting inventory sheet ("Strings" tab)
 

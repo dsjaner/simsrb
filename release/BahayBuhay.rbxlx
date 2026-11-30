@@ -1,5 +1,5 @@
 <roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
-<Item class="Workspace" referent="RBX1"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool></Properties></Item>
+<Item class="Workspace" referent="RBX1"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><int name="StreamingMinRadius">64</int><int name="StreamingTargetRadius">400</int><token name="StreamOutBehavior">2</token></Properties></Item>
 <Item class="ReplicatedStorage" referent="RBX6"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX5"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="RBX2"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--[[
 	Config — every tunable number, action, piece of furniture and NPC lives here.
 	Both server and client read this module, so UI text always matches game rules.
@@ -12,7 +12,7 @@ local C = Color3.fromRGB
 local Config = {}
 
 Config.GameName = "Bahay Buhay"
-Config.Version = "0.3.0-beta"
+Config.Version = "0.4.0-beta"
 Config.CityName = "Kalakhang Maynila" -- Metro Manila: the one big city; its districts are in Config.Cities
 
 Config.StartingPesos = 1000 -- "puhunan" for new players
@@ -7091,6 +7091,35 @@ local function buildDensity()
 	trashLine("SanBukid", kx - 220, kx + 220, -11, rng)
 end
 
+-- Phone-friendly pass over the finished world (most of our players are on phones):
+--   • each building / prop streams in whole (Atomic), and far-away buildings show a cheap
+--     low-detail mesh instead of vanishing (StreamingMesh), so the skyline stays full even
+--     with a short streaming radius
+--   • small trim pieces (window frames, signs, clutter) don't cast shadows
+--   • scenery (except seats and the spawn) skips touch checks
+local SMALL_PART = 3 -- studs: parts this small or smaller skip shadows
+local function optimiseForMobile()
+	local models, parts = 0, 0
+	for _, d in root:GetDescendants() do
+		if d:IsA("Model") and d.Parent and d.Parent:IsA("Folder") then
+			d.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+			d.LevelOfDetail = Enum.ModelLevelOfDetail.StreamingMesh
+			models += 1
+		elseif d:IsA("BasePart") then
+			parts += 1
+			-- seats need touch to sit on, spawns to spawn on
+			if not (d:IsA("Seat") or d:IsA("VehicleSeat") or d:IsA("SpawnLocation")) then
+				d.CanTouch = false
+			end
+			local size = d.Size
+			if math.max(size.X, size.Y, size.Z) <= SMALL_PART then
+				d.CastShadow = false
+			end
+		end
+	end
+	print(string.format("[WorldBuilder] %d models, %d parts in the city (mobile pass done)", models, parts))
+end
+
 function WorldBuilder.build()
 	root = Instance.new("Folder")
 	root.Name = "Kapuluan"
@@ -7120,6 +7149,7 @@ function WorldBuilder.build()
 	buildBukid()
 
 	buildDensity()
+	optimiseForMobile()
 end
 
 return WorldBuilder
@@ -7127,13 +7157,17 @@ return WorldBuilder
 </Item>
 </Item>
 </Item>
-<Item class="StarterPlayer" referent="RBX40"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX39"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="Folder" referent="RBX38"><Properties><string name="Name">Client</string></Properties><Item class="ModuleScript" referent="RBX28"><Properties><string name="Name">BuildMode</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="StarterPlayer" referent="RBX41"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX40"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="Folder" referent="RBX39"><Properties><string name="Name">Client</string></Properties><Item class="ModuleScript" referent="RBX28"><Properties><string name="Name">BuildMode</string><ProtectedString name="Source"><![CDATA[--[[
 	BuildMode — "Gawa" mode for buying and arranging furniture on your lot.
 
 	  Click a catalog card → a ghost preview follows your mouse (green = OK, red = not allowed)
 	  Left-click / tap : ilagay (place)      R : ikot (rotate 90°)
 	  X (while hovering your furniture) : ibenta (sell)
 	  Q : bitawan (deselect)                  B : lumabas (exit)
+
+	On phones/tablets: tap the floor to move the preview there (tapping never places by
+	accident, and dragging to turn the camera is ignored), then use the big buttons:
+	✔ Ilagay · ↻ Ikot · 💰 Ibenta (tap your furniture first) · ✖ Bitawan.
 ]]
 
 local Players = game:GetService("Players")
@@ -7145,6 +7179,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Models = require(ReplicatedStorage.Shared.Models)
 local Util = require(ReplicatedStorage.Shared.Util)
 local Theme = require(script.Parent.UI.Theme)
+local Device = require(script.Parent.UI.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -7163,6 +7198,8 @@ local hovered: Model? = nil
 local rotation = 0
 local pending: { x: number, y: number, z: number, valid: boolean }? = nil
 local busy = false
+local touch = false -- phone/tablet controls
+local pointer: Vector2? = nil -- last tap position (touch only)
 
 local catalog: Frame
 local hint: TextLabel
@@ -7227,8 +7264,17 @@ local function furnitureAncestor(inst: Instance?): Model?
 end
 
 local function mouseRay(): RaycastResult?
-	local mouse = UserInputService:GetMouseLocation()
-	local ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
+	local ray
+	if touch then
+		-- tap positions are in GUI space (below the top bar), hence ScreenPointToRay
+		if not pointer then
+			return nil
+		end
+		ray = camera:ScreenPointToRay(pointer.X, pointer.Y)
+	else
+		local mouse = UserInputService:GetMouseLocation()
+		ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore = {}
@@ -7318,14 +7364,16 @@ local function trySell()
 end
 
 local function buildCatalog(gui: ScreenGui)
+	local toolbarH = if touch then 48 else 0
 	catalog = Theme.panel({
 		Name = "BuildCatalog",
-		Size = UDim2.new(0, 760, 0, 168),
+		Size = UDim2.new(0, 760, 0, 168 + toolbarH),
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -12),
+		Position = UDim2.new(0.5, 0, 1, if touch then -6 else -12),
 		Visible = false,
 		Parent = gui,
 	})
+	Device.fit(catalog, { marginX = 12, minScale = 0.55 })
 	Theme.label({
 		Text = "🔨 Gawa — Mga Gamit sa Bahay",
 		Font = Theme.fontTitle,
@@ -7336,7 +7384,7 @@ local function buildCatalog(gui: ScreenGui)
 		Parent = catalog,
 	})
 	hint = Theme.label({
-		Text = "Klik: Ilagay · R: Ikot · X: Ibenta · Q: Bitawan · B: Lumabas",
+		Text = if touch then "Pumili ng gamit, i-tap ang sahig, tapos ✔ Ilagay." else "Klik: Ilagay · R: Ikot · X: Ibenta · Q: Bitawan · B: Lumabas",
 		TextSize = 13,
 		TextColor3 = Theme.textDim,
 		Size = UDim2.new(1, -140, 0, 16),
@@ -7359,7 +7407,7 @@ local function buildCatalog(gui: ScreenGui)
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Size = UDim2.new(1, -24, 0, 108),
-		Position = UDim2.fromOffset(12, 54),
+		Position = UDim2.fromOffset(12, 54 + toolbarH),
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
 		CanvasSize = UDim2.new(),
@@ -7372,6 +7420,55 @@ local function buildCatalog(gui: ScreenGui)
 			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
 	})
+	if touch then
+		local toolbar = create("Frame", {
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, -24, 0, 42),
+			Position = UDim2.fromOffset(12, 54),
+			Parent = catalog,
+		}, {
+			create("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				Padding = UDim.new(0, 8),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+			}),
+		})
+		local function tool(order: number, text: string, color: Color3, onTap: () -> ())
+			local b = Theme.button({
+				Text = text,
+				TextSize = 17,
+				LayoutOrder = order,
+				BackgroundColor3 = color,
+				Size = UDim2.new(0.25, -6, 1, 0),
+				Parent = toolbar,
+			})
+			b.Activated:Connect(onTap)
+		end
+		tool(1, "✔ Ilagay", Color3.fromRGB(40, 150, 80), function()
+			if not selectedId then
+				notify("Pumili muna ng gamit sa ibaba.", "info")
+			elseif not pending then
+				notify("I-tap muna ang sahig ng bahay mo kung saan ilalagay.", "info")
+			else
+				tryPlace()
+			end
+		end)
+		tool(2, "↻ Ikot", Theme.blue, function()
+			rotation = (rotation + 90) % 360
+		end)
+		tool(3, "💰 Ibenta", Color3.fromRGB(170, 110, 20), function()
+			if not hovered then
+				notify("I-tap muna ang gamit mo na gusto mong ibenta.", "info")
+			else
+				trySell()
+			end
+		end)
+		tool(4, "✖ Bitawan", Theme.bgLight, function()
+			clearGhost()
+			pointer = nil
+		end)
+	end
+
 	for i, item in Config.Furniture do
 		local card = Theme.button({
 			Text = "",
@@ -7402,7 +7499,7 @@ local function buildCatalog(gui: ScreenGui)
 		card.Activated:Connect(function()
 			rotation = 0
 			makeGhost(item.id)
-			hint.Text = item.desc .. "  ·  Klik para ilagay, R para iikot"
+			hint.Text = item.desc .. (if touch then "  ·  I-tap ang sahig, tapos ✔ Ilagay" else "  ·  Klik para ilagay, R para iikot")
 		end)
 	end
 end
@@ -7442,6 +7539,7 @@ end
 
 function BuildMode.init(gui: ScreenGui, notifyFn: (string, string?) -> ())
 	notify = notifyFn
+	touch = Device.isTouch()
 	buildCatalog(gui)
 
 	hoverHighlight = Instance.new("Highlight")
@@ -7463,7 +7561,7 @@ function BuildMode.init(gui: ScreenGui, notifyFn: (string, string?) -> ())
 		if not active then
 			return
 		end
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if input.UserInputType == Enum.UserInputType.MouseButton1 and not touch then
 			tryPlace()
 		elseif input.KeyCode == Enum.KeyCode.R then
 			rotation = (rotation + 90) % 360
@@ -7472,6 +7570,15 @@ function BuildMode.init(gui: ScreenGui, notifyFn: (string, string?) -> ())
 		elseif input.KeyCode == Enum.KeyCode.Q then
 			clearGhost()
 		end
+	end)
+
+	-- touch: a quick tap (not a camera drag) moves the preview / picks furniture to sell
+	UserInputService.TouchTap:Connect(function(positions, processed)
+		if processed or not active or not touch or #positions == 0 then
+			return
+		end
+		local p = positions[1]
+		pointer = Vector2.new(p.X, p.Y)
 	end)
 end
 
@@ -7486,10 +7593,15 @@ return BuildMode
 	  Chassis.Move  (LinearVelocity, horizontal plane) → forward speed, no side-slip
 	  Chassis.Turn  (AngularVelocity)                  → yaw, plus a small push to stay upright
 	It's an arcade model on purpose: easy to drive on phones, no wheel physics to tune.
+
+	On phones we also show big GAS / PRENO pedals on the right while you drive: steer with
+	the thumbstick on the left, hold the pedals with your right thumb. Jump (or "Baba")
+	gets you out.
 ]]
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 
@@ -7503,6 +7615,10 @@ local UPRIGHT = 4
 
 local speed = 0
 local currentSeat: VehicleSeat? = nil
+
+-- touch pedals: +1 while GAS is held, -1 while PRENO is held
+local pedal = 0
+local pedalGui: Frame? = nil
 
 local function approach(value: number, target: number, rate: number): number
 	if value < target then
@@ -7518,7 +7634,14 @@ local function step(dt: number)
 	if not seat or not seat:IsA("VehicleSeat") or seat.Name ~= "DriveSeat" then
 		currentSeat = nil
 		speed = 0
+		pedal = 0
+		if pedalGui then
+			pedalGui.Visible = false
+		end
 		return
+	end
+	if pedalGui then
+		pedalGui.Visible = true
 	end
 	local car = seat.Parent :: Model
 	local chassis = car and car:FindFirstChild("Chassis") :: BasePart?
@@ -7534,7 +7657,7 @@ local function step(dt: number)
 
 	local maxSpeed = car:GetAttribute("MaxSpeed") or 50
 	local turnRate = car:GetAttribute("TurnRate") or 1.7
-	local throttle = seat.ThrottleFloat
+	local throttle = if pedal ~= 0 then pedal else seat.ThrottleFloat
 	local steer = seat.SteerFloat
 
 	local target = if throttle >= 0 then throttle * maxSpeed else throttle * maxSpeed * REVERSE_FRACTION
@@ -7560,7 +7683,80 @@ local function step(dt: number)
 	turn.AngularVelocity = Vector3.new(correction.X, yaw, correction.Z)
 end
 
-function CarDrive.init()
+local function holdButton(parent: Instance, text: string, color: Color3, size: UDim2, position: UDim2, value: number, Theme)
+	local b = Theme.button({
+		Text = text,
+		Font = Theme.fontTitle,
+		TextSize = 20,
+		BackgroundColor3 = color,
+		BackgroundTransparency = 0.15,
+		Size = size,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = position,
+		Parent = parent,
+	})
+	Theme.stroke(Color3.new(1, 1, 1), 2).Parent = b
+	-- remember which fingers are pressing; release when that finger lifts anywhere on the
+	-- screen (sliding off the button must not leave the gas stuck on)
+	local pressing: { [InputObject]: boolean } = {}
+	local function release(input: InputObject)
+		if pressing[input] then
+			pressing[input] = nil
+			if next(pressing) == nil and pedal == value then
+				pedal = 0
+			end
+		end
+	end
+	b.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			pressing[input] = true
+			pedal = value
+		end
+	end)
+	b.InputEnded:Connect(release)
+	UserInputService.InputEnded:Connect(release)
+	UserInputService.TouchEnded:Connect(release)
+	return b
+end
+
+local function buildPedals(gui: ScreenGui)
+	local Theme = require(script.Parent.UI.Theme)
+	-- bottom-right, just left of Roblox's jump button and below the side-button grid,
+	-- away from the thumbstick on the left
+	local holder = Theme.create("Frame", {
+		Name = "CarPedals",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(230, 120),
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -130, 1, -10),
+		Visible = false,
+		Parent = gui,
+	})
+	holdButton(holder, "▲\nGAS", Color3.fromRGB(40, 150, 80), UDim2.fromOffset(110, 110), UDim2.new(1, 0, 1, 0), 1, Theme)
+	holdButton(holder, "▼\nPRENO", Theme.red, UDim2.fromOffset(100, 84), UDim2.new(1, -120, 1, 0), -1, Theme)
+	local exit = Theme.button({
+		Text = "🚪 Baba",
+		TextSize = 15,
+		Size = UDim2.fromOffset(100, 30),
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -120, 1, -90),
+		Parent = holder,
+	})
+	exit.Activated:Connect(function()
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.Sit = false
+			humanoid.Jump = true
+		end
+	end)
+	pedalGui = holder
+end
+
+function CarDrive.init(gui: ScreenGui?)
+	if gui and UserInputService.TouchEnabled then
+		buildPedals(gui)
+	end
 	RunService.Heartbeat:Connect(step)
 end
 
@@ -7581,6 +7777,7 @@ local player = Players.LocalPlayer
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local Theme = require(script.Parent:WaitForChild("UI"):WaitForChild("Theme"))
+local Device = require(script.Parent.UI:WaitForChild("Device"))
 local HUD = require(script.Parent.UI.HUD)
 local Menus = require(script.Parent.UI.Menus)
 local BuildMode = require(script.Parent:WaitForChild("BuildMode"))
@@ -7606,10 +7803,27 @@ local function cancelAction()
 	end
 end
 
+--------------------------------------------------------------------------
+-- Lighter graphics on phones: bloom and sun rays are full-screen effects that cost a lot
+-- on mobile GPUs and are barely visible on a small screen. (Only changes this player's view.)
+--------------------------------------------------------------------------
+if Device.isTouch() then
+	local Lighting = game:GetService("Lighting")
+	local function lighten(effect: Instance)
+		if effect:IsA("BloomEffect") or effect:IsA("SunRaysEffect") or effect:IsA("DepthOfFieldEffect") or effect:IsA("BlurEffect") then
+			(effect :: PostEffect).Enabled = false
+		end
+	end
+	for _, effect in Lighting:GetChildren() do
+		lighten(effect)
+	end
+	Lighting.ChildAdded:Connect(lighten)
+end
+
 HUD.init(gui, cancelAction)
 Menus.init(gui)
 BuildMode.init(gui, HUD.notify)
-CarDrive.init()
+CarDrive.init(gui)
 MapView.init(gui)
 WorkGame.init(gui, cancelAction)
 
@@ -7620,44 +7834,64 @@ end)
 --------------------------------------------------------------------------
 -- Side buttons
 --------------------------------------------------------------------------
+-- Desktop: one column on the right edge. Phones: a 3x3 grid in the top-right corner, so the
+-- buttons stay above the jump button and the middle of the screen stays free.
+local small = Device.isSmall()
+local touch = Device.isTouch()
+local CELL_W = if small then 66 else 90
+local CELL_H = 52
+local GAP = if small then 5 else 6
+local layout: Instance
+if small then
+	layout = Theme.create("UIGridLayout", {
+		CellSize = UDim2.fromOffset(CELL_W, CELL_H),
+		CellPadding = UDim2.fromOffset(GAP, GAP),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	})
+else
+	layout = Theme.create("UIListLayout", { Padding = UDim.new(0, GAP), SortOrder = Enum.SortOrder.LayoutOrder })
+end
 local buttons = Theme.create("Frame", {
 	Name = "Buttons",
 	BackgroundTransparency = 1,
-	Size = UDim2.fromOffset(90, 8 * 58),
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -12, 0.5, 0),
+	Size = if small then UDim2.fromOffset(3 * CELL_W + 2 * GAP, 3 * CELL_H + 2 * GAP) else UDim2.fromOffset(CELL_W, 8 * (CELL_H + GAP)),
+	AnchorPoint = if small then Vector2.new(1, 0) else Vector2.new(1, 0.5),
+	Position = if small then UDim2.new(1, -8, 0, 6) else UDim2.new(1, -12, 0.5, 0),
 	Parent = gui,
-}, {
-	Theme.create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
-})
+}, { layout })
 
 local function sideButton(order: number, icon: string, text: string, onClick: () -> ())
 	local button = Theme.button({
 		Text = "",
 		LayoutOrder = order,
-		Size = UDim2.fromOffset(90, 52),
+		Size = UDim2.fromOffset(CELL_W, CELL_H),
 		BackgroundColor3 = Theme.bg,
 		BackgroundTransparency = Theme.panelTransparency,
 		Parent = buttons,
 	})
 	Theme.stroke().Parent = button
 	Theme.label({ Text = icon, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 30), Parent = button })
-	Theme.label({
+	local caption = Theme.label({
 		Text = text,
 		Font = Theme.fontBold,
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Center,
-		Size = UDim2.new(1, 0, 0, 20),
-		Position = UDim2.fromOffset(0, 30),
+		Size = UDim2.new(1, -4, 0, 20),
+		Position = UDim2.fromOffset(2, 30),
 		Parent = button,
 	})
+	if small then
+		-- shrink long words like "Kasanayan" to fit the narrow phone buttons
+		caption.TextScaled = true
+		Theme.create("UITextSizeConstraint", { MaxTextSize = 15, MinTextSize = 10, Parent = caption })
+	end
 	button.Activated:Connect(onClick)
 end
 
 sideButton(1, "🏠", "Bahay", function()
 	Remotes.GoHome:FireServer()
 end)
-sideButton(2, "🔨", "Gawa (B)", BuildMode.toggle)
+sideButton(2, "🔨", if touch then "Gawa" else "Gawa (B)", BuildMode.toggle)
 sideButton(3, "📊", "Kasanayan", function()
 	Menus.toggle("skills")
 end)
@@ -7673,7 +7907,7 @@ end)
 sideButton(7, "🚗", "Kotse", function()
 	Remotes.SpawnCar:FireServer()
 end)
-sideButton(8, "🗺️", "Mapa (M)", MapView.toggle)
+sideButton(8, "🗺️", if touch then "Mapa" else "Mapa (M)", MapView.toggle)
 
 -- First time here? Roll the Dais ng Kapalaran, then choose where to live.
 -- Coming back on a new day? Roll the daily dice.
@@ -7739,7 +7973,83 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 end)
 ]]></ProtectedString></Properties></Item>
-<Item class="Folder" referent="RBX37"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX31"><Properties><string name="Name">DiceRoll</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="Folder" referent="RBX38"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX31"><Properties><string name="Name">Device</string><ProtectedString name="Source"><![CDATA[--[[
+	Device — tells the UI whether we're on a phone/tablet and helps it fit small screens.
+
+	  Device.isTouch()   true on phones and tablets (touch screen, no mouse)
+	  Device.isSmall()   true when the usable screen is short (most phones in landscape)
+	  Device.usable()    screen size minus Roblox's top bar, in UI points
+	  Device.fit(panel)  adds a UIScale that shrinks a fixed-size panel to fit the screen,
+	                     and keeps it fitted when the phone rotates
+	  Device.textSize(n) bumps tiny text up on touch screens so it stays readable
+
+	Phones in landscape are about 650–930 points wide and 300–430 tall, so anything
+	taller than ~320 points must shrink or scroll.
+]]
+
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+
+local Device = {}
+
+local SMALL_HEIGHT = 520 -- usable height below this counts as a small (phone) screen
+local MIN_TOUCH_TEXT = 15 -- smallest text size on touch screens, before any panel scaling
+
+function Device.isTouch(): boolean
+	return UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+end
+
+function Device.usable(): Vector2
+	local camera = workspace.CurrentCamera
+	local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+	local inset = GuiService:GetGuiInset()
+	return Vector2.new(view.X, math.max(200, view.Y - inset.Y))
+end
+
+function Device.isSmall(): boolean
+	local size = Device.usable()
+	return size.Y < SMALL_HEIGHT or size.X < 700
+end
+
+function Device.textSize(size: number): number
+	if Device.isTouch() and size < MIN_TOUCH_TEXT then
+		return MIN_TOUCH_TEXT
+	end
+	return size
+end
+
+-- Shrink `panel` (fixed offset size) so it fits the usable screen with a margin.
+-- reserveY keeps room for other UI (e.g. the action bar). minScale stops it from
+-- getting unreadably small; past that the panel may run off-screen slightly.
+function Device.fit(panel: GuiObject, opts: { marginX: number?, marginY: number?, reserveY: number?, minScale: number?, maxScale: number? }?): UIScale
+	local o = opts or {}
+	local uiScale = panel:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+	uiScale.Parent = panel
+	local function rescale()
+		local size = Device.usable()
+		local w, h = panel.Size.X.Offset, panel.Size.Y.Offset
+		if w <= 0 or h <= 0 then
+			return
+		end
+		local sx = (size.X - (o.marginX or 16)) / w
+		local sy = (size.Y - (o.marginY or 16) - (o.reserveY or 0)) / h
+		uiScale.Scale = math.clamp(math.min(sx, sy), o.minScale or 0.5, o.maxScale or 1)
+	end
+	rescale()
+	local camera = workspace.CurrentCamera
+	if camera then
+		local conn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+		panel.Destroying:Connect(function()
+			conn:Disconnect()
+		end)
+	end
+	panel:GetPropertyChangedSignal("Size"):Connect(rescale)
+	return uiScale
+end
+
+return Device
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX32"><Properties><string name="Name">DiceRoll</string><ProtectedString name="Source"><![CDATA[--[[
 	DiceRoll — "Dais ng Kapalaran", the dice screens.
 
 	DiceRoll.first(gui, onDone)  — the very first login. The server has already rolled
@@ -7756,6 +8066,7 @@ local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Theme = require(script.Parent.Theme)
+local Device = require(script.Parent.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -7814,16 +8125,8 @@ local function overlayAndPanel(gui: ScreenGui, name: string)
 		ZIndex = 51,
 		Parent = overlay,
 	})
-	local uiScale = create("UIScale", {})
-	uiScale.Parent = panel
-	local function rescale()
-		local view = workspace.CurrentCamera.ViewportSize
-		uiScale.Scale = math.max(math.min(1, (view.X - 24) / W, (view.Y - 24) / H), 0.45)
-	end
-	rescale()
-	local conn = workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+	Device.fit(panel, { marginX = 16, marginY = 12, minScale = 0.45 })
 	local function close()
-		conn:Disconnect()
 		overlay:Destroy()
 	end
 	return panel, close
@@ -8119,12 +8422,15 @@ end
 
 return DiceRoll
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX32"><Properties><string name="Name">HUD</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX33"><Properties><string name="Name">HUD</string><ProtectedString name="Source"><![CDATA[--[[
 	HUD — always-on screen elements:
 	  • top-left: pesos, day & clock, mood
 	  • bottom-left: the six need bars
 	  • bottom-centre: current action + progress + "Itigil" (stop) button
 	  • top-centre: toast notifications
+	On phones (Device.isSmall) everything shrinks a little, the need bars move up under the
+	status card (out of the way of the touch thumbstick), and the need bars can be folded
+	away by tapping their title.
 ]]
 
 local Lighting = game:GetService("Lighting")
@@ -8135,6 +8441,7 @@ local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Util = require(ReplicatedStorage.Shared.Util)
 local Theme = require(script.Parent.Theme)
+local Device = require(script.Parent.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -8151,14 +8458,23 @@ local lifeLabel: TextLabel
 local actionFrame: Frame
 local actionLabel: TextLabel
 local actionFill: Frame
+local small = false
+
+-- on phones, shrink a fixed-size element by `scale`
+local function shrink(frame: GuiObject, scale: number)
+	if small then
+		create("UIScale", { Scale = scale, Parent = frame })
+	end
+end
 
 local function buildStatusCard(gui: ScreenGui)
 	local card = Theme.panel({
 		Name = "Status",
 		Size = UDim2.fromOffset(270, 126),
-		Position = UDim2.fromOffset(12, 12),
+		Position = UDim2.fromOffset(if small then 8 else 12, if small then 6 else 12),
 		Parent = gui,
 	})
+	shrink(card, 0.78)
 	Theme.label({
 		Text = "🏠 " .. Config.GameName,
 		Font = Theme.fontTitle,
@@ -8205,22 +8521,36 @@ end
 
 local function buildNeeds(gui: ScreenGui)
 	local rowHeight = 30
+	local fullHeight = 40 + rowHeight * #Config.NeedOrder
 	local panel = Theme.panel({
 		Name = "Needs",
-		Size = UDim2.fromOffset(270, 40 + rowHeight * #Config.NeedOrder),
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 12, 1, -12),
+		Size = UDim2.fromOffset(270, fullHeight),
+		-- phones: top-left under the status card, so the bottom-left stays free for the thumbstick
+		AnchorPoint = if small then Vector2.new(0, 0) else Vector2.new(0, 1),
+		Position = if small then UDim2.fromOffset(8, 6 + math.floor(126 * 0.78) + 6) else UDim2.new(0, 12, 1, -12),
+		ClipsDescendants = true,
 		Parent = gui,
 	})
-	Theme.label({
-		Text = "Pangangailangan",
+	shrink(panel, 0.72)
+	-- tap the title to fold / unfold the bars
+	local header = Theme.button({
+		Text = "Pangangailangan  ▾",
 		Font = Theme.fontTitle,
 		TextSize = 17,
 		TextColor3 = Theme.yellow,
-		Size = UDim2.new(1, -24, 0, 22),
-		Position = UDim2.fromOffset(12, 8),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, -24, 0, 26),
+		Position = UDim2.fromOffset(12, 6),
 		Parent = panel,
 	})
+	header.AutoButtonColor = false
+	local folded = false
+	header.Activated:Connect(function()
+		folded = not folded
+		header.Text = if folded then "Pangangailangan  ▸" else "Pangangailangan  ▾"
+		panel.Size = UDim2.fromOffset(270, if folded then 38 else fullHeight)
+	end)
 	for i, id in Config.NeedOrder do
 		local info = Config.Needs[id]
 		local y = 34 + (i - 1) * rowHeight
@@ -8262,10 +8592,12 @@ local function buildActionBar(gui: ScreenGui, onCancel: () -> ())
 		Name = "Action",
 		Size = UDim2.fromOffset(380, 64),
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -96),
+		-- phones: sit low, between the thumbstick (left) and the jump button (right)
+		Position = UDim2.new(0.5, 0, 1, if small then -10 else -96),
 		Visible = false,
 		Parent = gui,
 	})
+	shrink(actionFrame, 0.85)
 	actionLabel = Theme.label({
 		Text = "",
 		Font = Theme.fontBold,
@@ -8361,6 +8693,7 @@ function HUD.notify(text: string, kind: string?)
 end
 
 function HUD.init(gui: ScreenGui, onCancel: () -> ())
+	small = Device.isSmall()
 	buildStatusCard(gui)
 	buildNeeds(gui)
 	buildActionBar(gui, onCancel)
@@ -8368,9 +8701,9 @@ function HUD.init(gui: ScreenGui, onCancel: () -> ())
 	toastHolder = create("Frame", {
 		Name = "Toasts",
 		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(420, 400),
+		Size = UDim2.fromOffset(if small then 340 else 420, 400),
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 12),
+		Position = UDim2.new(0.5, 0, 0, if small then 6 else 12),
 		Parent = gui,
 	}, {
 		create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
@@ -8404,7 +8737,7 @@ end
 
 return HUD
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX33"><Properties><string name="Name">MapView</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX34"><Properties><string name="Name">MapView</string><ProtectedString name="Source"><![CDATA[--[[
 	MapView — the 🗺️ Mapa screen (button or M key).
 
 	Draws a Metro Manila-style map of the city from Config: Manila Bay on the west,
@@ -8423,6 +8756,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Util = require(ReplicatedStorage.Shared.Util)
 local Theme = require(script.Parent.Theme)
+local Device = require(script.Parent.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -8488,10 +8822,7 @@ function MapView.open()
 		ZIndex = 41,
 		Parent = root,
 	})
-	local uiScale = create("UIScale", {})
-	uiScale.Parent = panel
-	local view = workspace.CurrentCamera.ViewportSize
-	uiScale.Scale = math.clamp(math.min((view.X - 16) / PANEL_W, (view.Y - 16) / PANEL_H), 0.35, 1)
+	Device.fit(panel, { marginX = 12, marginY = 8, minScale = 0.35 })
 
 	local function label(props)
 		props.ZIndex = props.ZIndex or 43
@@ -8508,7 +8839,7 @@ function MapView.open()
 		Parent = panel,
 	})
 	local close = Theme.button({
-		Text = "Isara (M)",
+		Text = if Device.isTouch() then "✕ Isara" else "Isara (M)",
 		Size = UDim2.fromOffset(110, 32),
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -12, 0, 10),
@@ -8742,7 +9073,7 @@ end
 
 return MapView
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX34"><Properties><string name="Name">Menus</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX35"><Properties><string name="Name">Menus</string><ProtectedString name="Source"><![CDATA[--[[
 	Menus — the station choice menu ("Ano ang gagawin mo?"), the PESO job board,
 	the district picker, the Casa car dealer, jeepney destinations, and the
 	Kasanayan / Relasyon / Ako / Hamon side panels.
@@ -8754,6 +9085,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Util = require(ReplicatedStorage.Shared.Util)
 local Theme = require(script.Parent.Theme)
+local Device = require(script.Parent.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -8798,6 +9130,7 @@ function Menus.openStation(model: Model, stationId: string)
 		Position = UDim2.fromScale(0.5, 0.5),
 		Parent = gui,
 	})
+	Device.fit(panel, { minScale = 0.6 })
 	stationPanel = panel
 	Theme.label({
 		Text = model:GetAttribute("DisplayName") or cfg.title,
@@ -8900,15 +9233,19 @@ local function closeSide()
 end
 
 local MAX_SIDE_ROWS = 9 -- longer lists scroll
+local MAX_SIDE_ROWS_PHONE = 5
 
 local function sideFrame(title: string, rows: number): (Frame, Frame)
+	local maxRows = if Device.isSmall() then MAX_SIDE_ROWS_PHONE else MAX_SIDE_ROWS
 	local panel = Theme.panel({
 		Name = "SidePanel",
-		Size = UDim2.fromOffset(320, 60 + math.min(rows, MAX_SIDE_ROWS) * 48),
+		Size = UDim2.fromOffset(320, 60 + math.min(rows, maxRows) * 48),
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -110, 0.5, 0),
+		-- keep clear of the side buttons (a 3-column grid on phones)
+		Position = UDim2.new(1, if Device.isSmall() then -222 else -110, 0.5, 0),
 		Parent = gui,
 	})
+	Device.fit(panel, { minScale = 0.6 })
 	Theme.label({
 		Text = title,
 		Font = Theme.fontTitle,
@@ -8918,7 +9255,7 @@ local function sideFrame(title: string, rows: number): (Frame, Frame)
 		Position = UDim2.fromOffset(12, 10),
 		Parent = panel,
 	})
-	local scroll = rows > MAX_SIDE_ROWS
+	local scroll = rows > maxRows
 	local list = create(if scroll then "ScrollingFrame" else "Frame", {
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -9019,9 +9356,10 @@ local function renderIdentity()
 		Name = "SidePanel",
 		Size = UDim2.fromOffset(340, 60 + #rows * 28 + 30),
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -110, 0.5, 0),
+		Position = UDim2.new(1, if Device.isSmall() then -222 else -110, 0.5, 0),
 		Parent = gui,
 	})
+	Device.fit(panel, { minScale = 0.6 })
 	Theme.label({
 		Text = "🪪 Ako",
 		Font = Theme.fontTitle,
@@ -9052,11 +9390,12 @@ end
 renderChallenges = function()
 	local panel = Theme.panel({
 		Name = "SidePanel",
-		Size = UDim2.fromOffset(360, 470),
+		Size = UDim2.fromOffset(360, if Device.isSmall() then 330 else 470),
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -110, 0.5, 0),
+		Position = UDim2.new(1, if Device.isSmall() then -222 else -110, 0.5, 0),
 		Parent = gui,
 	})
+	Device.fit(panel, { minScale = 0.6 })
 	Theme.label({
 		Text = "📋 Hamon ng Buhay (Adulting)",
 		Font = Theme.fontTitle,
@@ -9149,18 +9488,27 @@ end
 function Menus.openCareer()
 	closeStation()
 	local rowHeight = 50
+	-- phones: show 5 jobs at a time and scroll the rest, so the text stays big enough to read
+	local visibleRows = if Device.isSmall() then math.min(5, #Config.ProfessionOrder) else #Config.ProfessionOrder
 	local panel = Theme.panel({
 		Name = "CareerMenu",
-		Size = UDim2.fromOffset(560, 70 + rowHeight * #Config.ProfessionOrder + 54),
+		Size = UDim2.fromOffset(560, 70 + rowHeight * visibleRows + 54),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Parent = gui,
 	})
-	local uiScale = create("UIScale", {})
-	uiScale.Parent = panel
-	local view = workspace.CurrentCamera.ViewportSize
-	uiScale.Scale = math.clamp(math.min((view.X - 24) / 560, (view.Y - 24) / panel.Size.Y.Offset), 0.45, 1)
+	Device.fit(panel, { minScale = 0.6 })
 	stationPanel = panel
+	local rowsHolder = create("ScrollingFrame", {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, -24, 0, rowHeight * visibleRows),
+		Position = UDim2.fromOffset(12, 70),
+		CanvasSize = UDim2.fromOffset(0, rowHeight * #Config.ProfessionOrder),
+		ScrollBarThickness = if visibleRows < #Config.ProfessionOrder then 6 else 0,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		Parent = panel,
+	})
 
 	Theme.label({
 		Text = "💼 PESO — Public Employment Service Office",
@@ -9192,12 +9540,12 @@ function Menus.openCareer()
 		end
 		local button = Theme.button({
 			Text = "",
-			Size = UDim2.new(1, -24, 0, rowHeight - 6),
-			Position = UDim2.fromOffset(12, 70 + (i - 1) * rowHeight),
+			Size = UDim2.new(1, -10, 0, rowHeight - 6),
+			Position = UDim2.fromOffset(0, (i - 1) * rowHeight),
 			BackgroundColor3 = if id == current then Color3.fromRGB(40, 110, 60)
 				elseif unlocked then Theme.bgLight
 				else Color3.fromRGB(60, 45, 45),
-			Parent = panel,
+			Parent = rowsHolder,
 		})
 		Theme.label({
 			Text = prof.icon .. "  " .. prof.label .. (if id == current then "  ✓" else ""),
@@ -9260,10 +9608,7 @@ local function listDialog(name: string, title: string, subtitle: string, rows: {
 		Position = UDim2.fromScale(0.5, 0.5),
 		Parent = gui,
 	})
-	local uiScale = create("UIScale", {})
-	uiScale.Parent = panel
-	local view = workspace.CurrentCamera.ViewportSize
-	uiScale.Scale = math.clamp(math.min((view.X - 24) / width, (view.Y - 24) / panel.Size.Y.Offset), 0.45, 1)
+	Device.fit(panel, { minScale = 0.6 })
 	stationPanel = panel
 
 	Theme.label({ Text = title, Font = Theme.fontTitle, TextSize = 21, TextColor3 = Theme.yellow, Size = UDim2.new(1, -24, 0, 28), Position = UDim2.fromOffset(12, 10), Parent = panel })
@@ -9444,10 +9789,12 @@ end
 
 return Menus
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX35"><Properties><string name="Name">Theme</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX36"><Properties><string name="Name">Theme</string><ProtectedString name="Source"><![CDATA[--[[
 	Theme — colours, fonts and a tiny `create` helper for building UI in code.
 	Palette borrows from the Philippine flag (blue, red, sun-yellow) over warm wood tones.
 ]]
+
+local Device = require(script.Parent.Device)
 
 local C = Color3.fromRGB
 
@@ -9525,7 +9872,7 @@ function Theme.label(props: { [string]: any }): TextLabel
 	props.BackgroundTransparency = props.BackgroundTransparency or 1
 	props.TextColor3 = props.TextColor3 or Theme.text
 	props.Font = props.Font or Theme.font
-	props.TextSize = props.TextSize or 16
+	props.TextSize = Device.textSize(props.TextSize or 16)
 	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
 	return Theme.create("TextLabel", props)
 end
@@ -9534,7 +9881,7 @@ function Theme.button(props: { [string]: any }): TextButton
 	props.BackgroundColor3 = props.BackgroundColor3 or Theme.bgLight
 	props.TextColor3 = props.TextColor3 or Theme.text
 	props.Font = props.Font or Theme.fontBold
-	props.TextSize = props.TextSize or 16
+	props.TextSize = Device.textSize(props.TextSize or 16)
 	props.AutoButtonColor = true
 	props.BorderSizePixel = 0
 	local button = Theme.create("TextButton", props)
@@ -9544,7 +9891,7 @@ end
 
 return Theme
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX36"><Properties><string name="Name">WorkGame</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX37"><Properties><string name="Name">WorkGame</string><ProtectedString name="Source"><![CDATA[--[[
 	WorkGame — the playable job shift (about 3 minutes).
 
 	When a job starts, the server fires ShiftStart. This screen then asks the server for
@@ -9563,6 +9910,7 @@ local RunService = game:GetService("RunService")
 
 local Util = require(ReplicatedStorage.Shared.Util)
 local Theme = require(script.Parent.Theme)
+local Device = require(script.Parent.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -10031,15 +10379,18 @@ local function build(info)
 		Name = "WorkGame",
 		Size = UDim2.fromOffset(PANEL_W, PANEL_H),
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.45, 0),
+		Position = UDim2.new(0.5, 0, if Device.isSmall() then 0.5 else 0.45, 0),
 		ZIndex = 60,
 		Parent = gui,
 	})
 	root = panel
-	local uiScale = create("UIScale", {})
-	uiScale.Parent = panel
-	local view = workspace.CurrentCamera.ViewportSize
-	uiScale.Scale = math.clamp(math.min((view.X - 16) / PANEL_W, (view.Y - 140) / PANEL_H), 0.4, 1)
+	-- On phones the shift screen takes the whole height (the HUD sits behind it), so it
+	-- stays big enough to tap. On bigger screens leave room for the HUD below.
+	if Device.isSmall() then
+		Device.fit(panel, { marginX = 12, marginY = 8, minScale = 0.55 })
+	else
+		Device.fit(panel, { marginX = 16, reserveY = 120, minScale = 0.4 })
+	end
 
 	label({
 		Text = "💼 " .. info.label,

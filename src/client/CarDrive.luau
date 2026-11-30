@@ -7,10 +7,15 @@
 	  Chassis.Move  (LinearVelocity, horizontal plane) → forward speed, no side-slip
 	  Chassis.Turn  (AngularVelocity)                  → yaw, plus a small push to stay upright
 	It's an arcade model on purpose: easy to drive on phones, no wheel physics to tune.
+
+	On phones we also show big GAS / PRENO pedals on the right while you drive: steer with
+	the thumbstick on the left, hold the pedals with your right thumb. Jump (or "Baba")
+	gets you out.
 ]]
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 
@@ -24,6 +29,10 @@ local UPRIGHT = 4
 
 local speed = 0
 local currentSeat: VehicleSeat? = nil
+
+-- touch pedals: +1 while GAS is held, -1 while PRENO is held
+local pedal = 0
+local pedalGui: Frame? = nil
 
 local function approach(value: number, target: number, rate: number): number
 	if value < target then
@@ -39,7 +48,14 @@ local function step(dt: number)
 	if not seat or not seat:IsA("VehicleSeat") or seat.Name ~= "DriveSeat" then
 		currentSeat = nil
 		speed = 0
+		pedal = 0
+		if pedalGui then
+			pedalGui.Visible = false
+		end
 		return
+	end
+	if pedalGui then
+		pedalGui.Visible = true
 	end
 	local car = seat.Parent :: Model
 	local chassis = car and car:FindFirstChild("Chassis") :: BasePart?
@@ -55,7 +71,7 @@ local function step(dt: number)
 
 	local maxSpeed = car:GetAttribute("MaxSpeed") or 50
 	local turnRate = car:GetAttribute("TurnRate") or 1.7
-	local throttle = seat.ThrottleFloat
+	local throttle = if pedal ~= 0 then pedal else seat.ThrottleFloat
 	local steer = seat.SteerFloat
 
 	local target = if throttle >= 0 then throttle * maxSpeed else throttle * maxSpeed * REVERSE_FRACTION
@@ -81,7 +97,80 @@ local function step(dt: number)
 	turn.AngularVelocity = Vector3.new(correction.X, yaw, correction.Z)
 end
 
-function CarDrive.init()
+local function holdButton(parent: Instance, text: string, color: Color3, size: UDim2, position: UDim2, value: number, Theme)
+	local b = Theme.button({
+		Text = text,
+		Font = Theme.fontTitle,
+		TextSize = 20,
+		BackgroundColor3 = color,
+		BackgroundTransparency = 0.15,
+		Size = size,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = position,
+		Parent = parent,
+	})
+	Theme.stroke(Color3.new(1, 1, 1), 2).Parent = b
+	-- remember which fingers are pressing; release when that finger lifts anywhere on the
+	-- screen (sliding off the button must not leave the gas stuck on)
+	local pressing: { [InputObject]: boolean } = {}
+	local function release(input: InputObject)
+		if pressing[input] then
+			pressing[input] = nil
+			if next(pressing) == nil and pedal == value then
+				pedal = 0
+			end
+		end
+	end
+	b.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			pressing[input] = true
+			pedal = value
+		end
+	end)
+	b.InputEnded:Connect(release)
+	UserInputService.InputEnded:Connect(release)
+	UserInputService.TouchEnded:Connect(release)
+	return b
+end
+
+local function buildPedals(gui: ScreenGui)
+	local Theme = require(script.Parent.UI.Theme)
+	-- bottom-right, just left of Roblox's jump button and below the side-button grid,
+	-- away from the thumbstick on the left
+	local holder = Theme.create("Frame", {
+		Name = "CarPedals",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(230, 120),
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -130, 1, -10),
+		Visible = false,
+		Parent = gui,
+	})
+	holdButton(holder, "▲\nGAS", Color3.fromRGB(40, 150, 80), UDim2.fromOffset(110, 110), UDim2.new(1, 0, 1, 0), 1, Theme)
+	holdButton(holder, "▼\nPRENO", Theme.red, UDim2.fromOffset(100, 84), UDim2.new(1, -120, 1, 0), -1, Theme)
+	local exit = Theme.button({
+		Text = "🚪 Baba",
+		TextSize = 15,
+		Size = UDim2.fromOffset(100, 30),
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -120, 1, -90),
+		Parent = holder,
+	})
+	exit.Activated:Connect(function()
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.Sit = false
+			humanoid.Jump = true
+		end
+	end)
+	pedalGui = holder
+end
+
+function CarDrive.init(gui: ScreenGui?)
+	if gui and UserInputService.TouchEnabled then
+		buildPedals(gui)
+	end
 	RunService.Heartbeat:Connect(step)
 end
 

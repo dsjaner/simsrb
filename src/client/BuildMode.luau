@@ -5,6 +5,10 @@
 	  Left-click / tap : ilagay (place)      R : ikot (rotate 90°)
 	  X (while hovering your furniture) : ibenta (sell)
 	  Q : bitawan (deselect)                  B : lumabas (exit)
+
+	On phones/tablets: tap the floor to move the preview there (tapping never places by
+	accident, and dragging to turn the camera is ignored), then use the big buttons:
+	✔ Ilagay · ↻ Ikot · 💰 Ibenta (tap your furniture first) · ✖ Bitawan.
 ]]
 
 local Players = game:GetService("Players")
@@ -16,6 +20,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Models = require(ReplicatedStorage.Shared.Models)
 local Util = require(ReplicatedStorage.Shared.Util)
 local Theme = require(script.Parent.UI.Theme)
+local Device = require(script.Parent.UI.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -34,6 +39,8 @@ local hovered: Model? = nil
 local rotation = 0
 local pending: { x: number, y: number, z: number, valid: boolean }? = nil
 local busy = false
+local touch = false -- phone/tablet controls
+local pointer: Vector2? = nil -- last tap position (touch only)
 
 local catalog: Frame
 local hint: TextLabel
@@ -98,8 +105,17 @@ local function furnitureAncestor(inst: Instance?): Model?
 end
 
 local function mouseRay(): RaycastResult?
-	local mouse = UserInputService:GetMouseLocation()
-	local ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
+	local ray
+	if touch then
+		-- tap positions are in GUI space (below the top bar), hence ScreenPointToRay
+		if not pointer then
+			return nil
+		end
+		ray = camera:ScreenPointToRay(pointer.X, pointer.Y)
+	else
+		local mouse = UserInputService:GetMouseLocation()
+		ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore = {}
@@ -189,14 +205,16 @@ local function trySell()
 end
 
 local function buildCatalog(gui: ScreenGui)
+	local toolbarH = if touch then 48 else 0
 	catalog = Theme.panel({
 		Name = "BuildCatalog",
-		Size = UDim2.new(0, 760, 0, 168),
+		Size = UDim2.new(0, 760, 0, 168 + toolbarH),
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -12),
+		Position = UDim2.new(0.5, 0, 1, if touch then -6 else -12),
 		Visible = false,
 		Parent = gui,
 	})
+	Device.fit(catalog, { marginX = 12, minScale = 0.55 })
 	Theme.label({
 		Text = "🔨 Gawa — Mga Gamit sa Bahay",
 		Font = Theme.fontTitle,
@@ -207,7 +225,7 @@ local function buildCatalog(gui: ScreenGui)
 		Parent = catalog,
 	})
 	hint = Theme.label({
-		Text = "Klik: Ilagay · R: Ikot · X: Ibenta · Q: Bitawan · B: Lumabas",
+		Text = if touch then "Pumili ng gamit, i-tap ang sahig, tapos ✔ Ilagay." else "Klik: Ilagay · R: Ikot · X: Ibenta · Q: Bitawan · B: Lumabas",
 		TextSize = 13,
 		TextColor3 = Theme.textDim,
 		Size = UDim2.new(1, -140, 0, 16),
@@ -230,7 +248,7 @@ local function buildCatalog(gui: ScreenGui)
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Size = UDim2.new(1, -24, 0, 108),
-		Position = UDim2.fromOffset(12, 54),
+		Position = UDim2.fromOffset(12, 54 + toolbarH),
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
 		CanvasSize = UDim2.new(),
@@ -243,6 +261,55 @@ local function buildCatalog(gui: ScreenGui)
 			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
 	})
+	if touch then
+		local toolbar = create("Frame", {
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, -24, 0, 42),
+			Position = UDim2.fromOffset(12, 54),
+			Parent = catalog,
+		}, {
+			create("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				Padding = UDim.new(0, 8),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+			}),
+		})
+		local function tool(order: number, text: string, color: Color3, onTap: () -> ())
+			local b = Theme.button({
+				Text = text,
+				TextSize = 17,
+				LayoutOrder = order,
+				BackgroundColor3 = color,
+				Size = UDim2.new(0.25, -6, 1, 0),
+				Parent = toolbar,
+			})
+			b.Activated:Connect(onTap)
+		end
+		tool(1, "✔ Ilagay", Color3.fromRGB(40, 150, 80), function()
+			if not selectedId then
+				notify("Pumili muna ng gamit sa ibaba.", "info")
+			elseif not pending then
+				notify("I-tap muna ang sahig ng bahay mo kung saan ilalagay.", "info")
+			else
+				tryPlace()
+			end
+		end)
+		tool(2, "↻ Ikot", Theme.blue, function()
+			rotation = (rotation + 90) % 360
+		end)
+		tool(3, "💰 Ibenta", Color3.fromRGB(170, 110, 20), function()
+			if not hovered then
+				notify("I-tap muna ang gamit mo na gusto mong ibenta.", "info")
+			else
+				trySell()
+			end
+		end)
+		tool(4, "✖ Bitawan", Theme.bgLight, function()
+			clearGhost()
+			pointer = nil
+		end)
+	end
+
 	for i, item in Config.Furniture do
 		local card = Theme.button({
 			Text = "",
@@ -273,7 +340,7 @@ local function buildCatalog(gui: ScreenGui)
 		card.Activated:Connect(function()
 			rotation = 0
 			makeGhost(item.id)
-			hint.Text = item.desc .. "  ·  Klik para ilagay, R para iikot"
+			hint.Text = item.desc .. (if touch then "  ·  I-tap ang sahig, tapos ✔ Ilagay" else "  ·  Klik para ilagay, R para iikot")
 		end)
 	end
 end
@@ -313,6 +380,7 @@ end
 
 function BuildMode.init(gui: ScreenGui, notifyFn: (string, string?) -> ())
 	notify = notifyFn
+	touch = Device.isTouch()
 	buildCatalog(gui)
 
 	hoverHighlight = Instance.new("Highlight")
@@ -334,7 +402,7 @@ function BuildMode.init(gui: ScreenGui, notifyFn: (string, string?) -> ())
 		if not active then
 			return
 		end
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if input.UserInputType == Enum.UserInputType.MouseButton1 and not touch then
 			tryPlace()
 		elseif input.KeyCode == Enum.KeyCode.R then
 			rotation = (rotation + 90) % 360
@@ -343,6 +411,15 @@ function BuildMode.init(gui: ScreenGui, notifyFn: (string, string?) -> ())
 		elseif input.KeyCode == Enum.KeyCode.Q then
 			clearGhost()
 		end
+	end)
+
+	-- touch: a quick tap (not a camera drag) moves the preview / picks furniture to sell
+	UserInputService.TouchTap:Connect(function(positions, processed)
+		if processed or not active or not touch or #positions == 0 then
+			return
+		end
+		local p = positions[1]
+		pointer = Vector2.new(p.X, p.Y)
 	end)
 end
 

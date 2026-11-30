@@ -871,6 +871,35 @@ local function buildDensity()
 	trashLine("SanBukid", kx - 220, kx + 220, -11, rng)
 end
 
+-- Phone-friendly pass over the finished world (most of our players are on phones):
+--   • each building / prop streams in whole (Atomic), and far-away buildings show a cheap
+--     low-detail mesh instead of vanishing (StreamingMesh), so the skyline stays full even
+--     with a short streaming radius
+--   • small trim pieces (window frames, signs, clutter) don't cast shadows
+--   • scenery (except seats and the spawn) skips touch checks
+local SMALL_PART = 3 -- studs: parts this small or smaller skip shadows
+local function optimiseForMobile()
+	local models, parts = 0, 0
+	for _, d in root:GetDescendants() do
+		if d:IsA("Model") and d.Parent and d.Parent:IsA("Folder") then
+			d.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+			d.LevelOfDetail = Enum.ModelLevelOfDetail.StreamingMesh
+			models += 1
+		elseif d:IsA("BasePart") then
+			parts += 1
+			-- seats need touch to sit on, spawns to spawn on
+			if not (d:IsA("Seat") or d:IsA("VehicleSeat") or d:IsA("SpawnLocation")) then
+				d.CanTouch = false
+			end
+			local size = d.Size
+			if math.max(size.X, size.Y, size.Z) <= SMALL_PART then
+				d.CastShadow = false
+			end
+		end
+	end
+	print(string.format("[WorldBuilder] %d models, %d parts in the city (mobile pass done)", models, parts))
+end
+
 function WorldBuilder.build()
 	root = Instance.new("Folder")
 	root.Name = "Kapuluan"
@@ -900,6 +929,7 @@ function WorldBuilder.build()
 	buildBukid()
 
 	buildDensity()
+	optimiseForMobile()
 end
 
 return WorldBuilder

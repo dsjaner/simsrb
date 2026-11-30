@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 
 local Util = require(ReplicatedStorage.Shared.Util)
 local Theme = require(script.Parent.Theme)
+local Device = require(script.Parent.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -485,15 +486,18 @@ local function build(info)
 		Name = "WorkGame",
 		Size = UDim2.fromOffset(PANEL_W, PANEL_H),
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.45, 0),
+		Position = UDim2.new(0.5, 0, if Device.isSmall() then 0.5 else 0.45, 0),
 		ZIndex = 60,
 		Parent = gui,
 	})
 	root = panel
-	local uiScale = create("UIScale", {})
-	uiScale.Parent = panel
-	local view = workspace.CurrentCamera.ViewportSize
-	uiScale.Scale = math.clamp(math.min((view.X - 16) / PANEL_W, (view.Y - 140) / PANEL_H), 0.4, 1)
+	-- On phones the shift screen takes the whole height (the HUD sits behind it), so it
+	-- stays big enough to tap. On bigger screens leave room for the HUD below.
+	if Device.isSmall() then
+		Device.fit(panel, { marginX = 12, marginY = 8, minScale = 0.55 })
+	else
+		Device.fit(panel, { marginX = 16, reserveY = 120, minScale = 0.4 })
+	end
 
 	label({
 		Text = "💼 " .. info.label,

@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Util = require(ReplicatedStorage.Shared.Util)
 local Theme = require(script.Parent.Theme)
+local Device = require(script.Parent.Device)
 
 local create = Theme.create
 local player = Players.LocalPlayer
@@ -82,10 +83,7 @@ function MapView.open()
 		ZIndex = 41,
 		Parent = root,
 	})
-	local uiScale = create("UIScale", {})
-	uiScale.Parent = panel
-	local view = workspace.CurrentCamera.ViewportSize
-	uiScale.Scale = math.clamp(math.min((view.X - 16) / PANEL_W, (view.Y - 16) / PANEL_H), 0.35, 1)
+	Device.fit(panel, { marginX = 12, marginY = 8, minScale = 0.35 })
 
 	local function label(props)
 		props.ZIndex = props.ZIndex or 43
@@ -102,7 +100,7 @@ function MapView.open()
 		Parent = panel,
 	})
 	local close = Theme.button({
-		Text = "Isara (M)",
+		Text = if Device.isTouch() then "✕ Isara" else "Isara (M)",
 		Size = UDim2.fromOffset(110, 32),
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -12, 0, 10),

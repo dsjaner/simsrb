@@ -3,6 +3,8 @@
 	Palette borrows from the Philippine flag (blue, red, sun-yellow) over warm wood tones.
 ]]
 
+local Device = require(script.Parent.Device)
+
 local C = Color3.fromRGB
 
 local Theme = {
@@ -79,7 +81,7 @@ function Theme.label(props: { [string]: any }): TextLabel
 	props.BackgroundTransparency = props.BackgroundTransparency or 1
 	props.TextColor3 = props.TextColor3 or Theme.text
 	props.Font = props.Font or Theme.font
-	props.TextSize = props.TextSize or 16
+	props.TextSize = Device.textSize(props.TextSize or 16)
 	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
 	return Theme.create("TextLabel", props)
 end
@@ -88,7 +90,7 @@ function Theme.button(props: { [string]: any }): TextButton
 	props.BackgroundColor3 = props.BackgroundColor3 or Theme.bgLight
 	props.TextColor3 = props.TextColor3 or Theme.text
 	props.Font = props.Font or Theme.fontBold
-	props.TextSize = props.TextSize or 16
+	props.TextSize = Device.textSize(props.TextSize or 16)
 	props.AutoButtonColor = true
 	props.BorderSizePixel = 0
 	local button = Theme.create("TextButton", props)
