@@ -1,5 +1,7 @@
 # Bahay Buhay — Adulting Beta (v0.2)
 
+> **Update (Metro Manila revamp):** the districts are now **Maynila** (was Baybay Alon), **Makati** (was Sentro) and **Marikina** (was San Bukid), in **Kalakhang Maynila**. The avenue is **EDSA**, with an MRT line, Ilog Pasig, Manila Bay and Laguna de Bay. Players no longer come from a probinsya: they just *bumukod* (moved out of their parents' house). There's a new **🗺️ Mapa** button (or M). All houses are bungalows. The tables below were written before the rename, so read the old names as the new ones.
+
 Target: public beta on Roblox **before 31 December 2026**.
 
 ## What changed from Phase 0
@@ -22,7 +24,7 @@ Target: public beta on Roblox **before 31 December 2026**.
 4. **Login streak** adds +1 to the daily roll from day 3 and +2 from day 7, a retention hook that fits the "luckier on later sign-ins" idea.
 5. **Jeepney fast travel** at ₱13 per district crossed, so players without a car aren't stuck walking. It also keeps the luck-weighted surprise events.
 6. **Walang Utang** and **Ipon** challenges turn rent and bills into goals rather than just a drain.
-7. **Probinsya backgrounds** replace hometown, so the cultural tie is "promdi in the city". This also matches the project name, Promdi Life.
+7. ~~Probinsya backgrounds~~ Removed in the Metro Manila revamp. Players now start as city kids who just *bumukod*.
 
 ## Cut from the beta (can come back after launch)
 - Childhood and teen life stages, aging events
@@ -43,6 +45,9 @@ The code has **not been run in Studio yet**. I also couldn't run a Luau compiler
 6. Game Settings: Max players **18**, turn on *Enable Studio Access to API Services* to test saving.
 
 ## Copy changes vs. the copywriting inventory sheet ("Strings" tab)
+
+**Metro Manila revamp, on top of the table below:** district names are now Maynila / Makati / Marikina (rows 290–295), and their `kind` lines are "Lumang Maynila · Manila Bay", "CBD" and "Riverside · may taniman pa". Kuya Jun says "Cubao! Cubao! Sakay na!" and "Traffic na naman sa EDSA." (rows 267, 269). Ate Joy says "...dito sa Makati!" (row 272). All three Tatay Ambo lines are rewritten for Marikina. Traffic trip event: "...sa EDSA" (row 334). Signs: jeepney routes are QUIAPO - DIVISORIA, CUBAO - QUIAPO, AYALA - GUADALUPE and MARIKINA - CUBAO (rows 431, 432, 447, 450). Other renamed signs: PALENGKE NG MAYNILA (433), LUNGSOD NG MAYNILA (439), MALIGAYANG PAGDATING SA MAKATI / MARIKINA (440, 448), OSPITAL NG LUNGSOD (443), METRO MALL (444), PAMANTASAN NG LUNGSOD (446), and PAARALANG ELEMENTARYA NG MAYNILA / MARIKINA (438, 449). New signs: MRT station names, ILOG PASIG, and six EDSA billboards. Province intro and padala lines are rewritten without a probinsya. The 🗺️ map screen adds new UI strings in `client/UI/MapView.luau`.
+
 Row numbers are from the sheet as of 20 Nov 2026.
 
 **Text changed**

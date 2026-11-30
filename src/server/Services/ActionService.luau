@@ -221,7 +221,7 @@ local function runDoneHook(player: Player, state: ActiveAction)
 		if math.random() < math.clamp(chance, 0.2, 0.97) then
 			player:SetAttribute("HasLicense", true)
 			ChallengeService.record(player, "license")
-			Remotes.notify(player, "🪪 PASADO ka! May driver's license ka na. Pumunta sa Casa sa Sentro para bumili ng kotse.", "good")
+			Remotes.notify(player, "🪪 PASADO ka! May driver's license ka na. Pumunta sa Casa sa Makati para bumili ng kotse.", "good")
 		else
 			Remotes.notify(player, "📝 Bumagsak ka sa exam... Kinabahan ka sa parallel parking. Subukan ulit!", "bad")
 		end
@@ -243,9 +243,7 @@ local function runDoneHook(player: Player, state: ActiveAction)
 		end
 	elseif def.doneHook == "Padala" then
 		ChallengeService.record(player, "padala")
-		local province = Config.Provinces[player:GetAttribute("Province")]
-		local treat = province and province.pasalubong or "pasalubong"
-		Remotes.notify(player, string.format("📱 Mama: Salamat, anak! Ipapadala ko sa'yo ang %s sa susunod na uwi. Mahal ka namin!", treat), "good")
+		Remotes.notify(player, "📱 Mama: Salamat, anak! Ipagluluto kita ng sinigang pag-uwi mo sa Linggo. Mahal ka namin!", "good")
 	end
 end
 

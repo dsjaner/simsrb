@@ -2,8 +2,8 @@
 	IdentityService — "Dais ng Kapalaran" (Dice of Fortune).
 
 	FIRST LOGIN: the server rolls 2d6 for each metric (Yaman, Swerte, Galing/DNA).
-	The sum sets the tier. It also picks a natural talent, the province you came
-	from, and your parents' jobs (they stay in the province, seen only through texts).
+	The sum sets the tier. It also picks a natural talent and your parents' jobs
+	(they live elsewhere in the city and are seen only through texts).
 
 	EVERY NEW (real) DAY YOU LOG IN: you pick ONE metric and roll 2d6 again
 	(+ bonuses from your login streak and the Pinagpala perk). If the roll lands in a
@@ -55,7 +55,6 @@ function IdentityService.roll()
 		table.insert(shown, table.concat(dice, ","))
 	end
 	identity.Talent = Config.SkillOrder[rng:NextInteger(1, #Config.SkillOrder)]
-	identity.Province = Config.ProvinceOrder[rng:NextInteger(1, #Config.ProvinceOrder)]
 	local jobs = Config.ParentJobs[identity.Yaman]
 	local a = rng:NextInteger(1, #jobs)
 	local b = (a % #jobs) + 1
@@ -79,10 +78,6 @@ function IdentityService.sanitize(data: any)
 	if not Config.Skills[data.Talent] or not Config.Professions[data.Papa] or not Config.Professions[data.Mama] then
 		return nil
 	end
-	if not Config.Provinces[data.Province] then
-		-- saves from before the beta had a hometown instead of a province
-		data.Province = Config.ProvinceOrder[rng:NextInteger(1, #Config.ProvinceOrder)]
-	end
 	return data
 end
 
@@ -91,7 +86,6 @@ function IdentityService.apply(player: Player, identity)
 		player:SetAttribute(metric, identity[metric])
 	end
 	player:SetAttribute("Talent", identity.Talent)
-	player:SetAttribute("Province", identity.Province)
 	player:SetAttribute("Papa", identity.Papa)
 	player:SetAttribute("Mama", identity.Mama)
 	player:SetAttribute("FirstDice", identity.FirstDice)
@@ -103,7 +97,6 @@ function IdentityService.collect(player: Player)
 		identity[metric] = player:GetAttribute(metric)
 	end
 	identity.Talent = player:GetAttribute("Talent")
-	identity.Province = player:GetAttribute("Province")
 	identity.Papa = player:GetAttribute("Papa")
 	identity.Mama = player:GetAttribute("Mama")
 	identity.FirstDice = player:GetAttribute("FirstDice")
@@ -195,12 +188,10 @@ end
 -- Story messages from the (unseen) parents right after the first roll.
 local function introStory(player: Player)
 	local yaman = player:GetAttribute("Yaman") or 2
-	local province = Config.Provinces[player:GetAttribute("Province")]
 	local papa = Config.Professions[player:GetAttribute("Papa")]
 	local mama = Config.Professions[player:GetAttribute("Mama")]
-	Remotes.notify(player, string.format("%s Lumuwas ka galing %s para mag-adulting sa %s. Si Papa ay %s, si Mama ay %s.",
-		province and province.icon or "🧳", province and province.name or "probinsya", Config.CityName,
-		papa.label:lower(), mama.label:lower()), "info")
+	Remotes.notify(player, string.format("🧳 Bumukod ka na! Simula na ng adulting mo sa %s. Si Papa ay %s, si Mama ay %s.",
+		Config.CityName, papa.label:lower(), mama.label:lower()), "info")
 	task.wait(3)
 	Remotes.notify(player, Config.ParentIntro[yaman], "info")
 	task.wait(3)

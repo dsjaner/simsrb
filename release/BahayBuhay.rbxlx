@@ -13,7 +13,7 @@ local Config = {}
 
 Config.GameName = "Bahay Buhay"
 Config.Version = "0.2.0-beta"
-Config.CityName = "Lungsod ng Dakila" -- the one big city; its districts are in Config.Cities
+Config.CityName = "Kalakhang Maynila" -- Metro Manila: the one big city; its districts are in Config.Cities
 
 Config.StartingPesos = 1000 -- "puhunan" for new players
 Config.DayLengthMinutes = 14 -- real-time minutes per in-game day
@@ -463,13 +463,13 @@ Config.NPCs = {
 		lines = { "Apo, nagsimba ka na ba?", "Mag-ingat ka sa daan.", "Kumain ka nang marami, ang payat mo!" } },
 	{ id = "KuyaJun", name = "Kuya Jun", station = "NPC_Kapitbahay", home = Vector3.new(100, 0.2, 16),
 		skin = C(150, 100, 68), shirt = C(240, 200, 60), pants = C(50, 50, 60), accessory = "Towel", walkSpeed = 8,
-		lines = { "Bayan! Bayan! Sakay na!", "Barya lang po sa umaga.", "Traffic na naman sa kanto." } },
+		lines = { "Cubao! Cubao! Sakay na!", "Barya lang po sa umaga.", "Traffic na naman sa EDSA." } },
 	{ id = "AteJoy", name = "Ate Joy", station = "NPC_Kapitbahay", home = Vector3.new(830, 0.3, 26),
 		skin = C(200, 145, 110), shirt = C(60, 90, 160), pants = C(40, 40, 50), accessory = "Towel", walkSpeed = 9,
-		lines = { "Kakagaling ko lang sa night shift...", "Ang mahal ng upa dito sa Sentro!", "Uuwi ako sa probinsya sa Pasko." } },
+		lines = { "Kakagaling ko lang sa night shift...", "Ang mahal ng upa dito sa Makati!", "Uuwi ako sa probinsya sa Pasko." } },
 	{ id = "TatayAmbo", name = "Tatay Ambo", station = "NPC_Lola", home = Vector3.new(1500, 0.3, -28),
 		skin = C(150, 98, 64), shirt = C(235, 235, 225), pants = C(70, 60, 50), accessory = "Salakot", walkSpeed = 5,
-		lines = { "Sana umulan na para sa palay.", "Ang mga anak ko, nasa Maynila na lahat.", "Masarap ang buhay sa bukid, apo." } },
+		lines = { "Sana hindi na bumaha ulit dito sa Marikina.", "Ang mga anak ko, sa Makati na lahat nagtatrabaho.", "Dati puro taniman dito, apo." } },
 }
 
 Config.NPCById = {}
@@ -479,7 +479,7 @@ end
 
 --------------------------------------------------------------------------
 -- IDENTITY — "Dais ng Kapalaran" (Dice of Fortune).
--- Everyone starts as a young adult who just moved to the city ("bagong salta").
+-- Everyone starts as a young adult who just moved out of their parents' house ("bumukod").
 -- Three privilege metrics, each with 3 tiers (1 = low, 2 = middle, 3 = high).
 -- FIRST LOGIN: roll 2d6 per metric; the sum sets the tier (see Config.tierFromSum).
 -- EVERY NEW DAY YOU LOG IN: roll again for ONE metric you choose. If the roll beats
@@ -487,7 +487,7 @@ end
 -- The same daily roll also sets today's luck ("Swerte ng Araw").
 -- None of these are shown to other players. Only AGE is public.
 --------------------------------------------------------------------------
-Config.StartAge = 22 -- adults only: fresh graduate / bagong salta age
+Config.StartAge = 22 -- adults only: fresh graduate who just "bumukod" (moved out)
 Config.DaysPerYear = 7 -- in-game days (while you're online) per year of age
 
 Config.MetricOrder = { "Yaman", "Swerte", "DNA" }
@@ -579,43 +579,36 @@ function Config.xpMultiplier(source: Instance, skill: string?): number
 	return mult
 end
 
--- Where you came from before moving to the city. Flavour for parent texts and pasalubong.
-Config.ProvinceOrder = { "Bicol", "Ilocos", "Pampanga", "Cebu", "Iloilo", "Davao" }
-Config.Provinces = {
-	Bicol = { name = "Bicol", icon = "🌋", pasalubong = "pili nuts", dish = "Bicol Express" },
-	Ilocos = { name = "Ilocos", icon = "🏛️", pasalubong = "chichacorn", dish = "bagnet" },
-	Pampanga = { name = "Pampanga", icon = "🍳", pasalubong = "tocino", dish = "sisig" },
-	Cebu = { name = "Cebu", icon = "🐷", pasalubong = "danggit", dish = "lechon" },
-	Iloilo = { name = "Iloilo", icon = "🍜", pasalubong = "biscocho", dish = "La Paz batchoy" },
-	Davao = { name = "Davao", icon = "🍈", pasalubong = "durian candy", dish = "kinilaw" },
-}
-
 -- Adults start with schooling that already happened (based on starting Yaman).
 -- Night school at the Pamantasan can raise it later.
 Config.StartEducationByYaman = { "highschool", "vocational", "college" }
 
 --------------------------------------------------------------------------
--- ONE CITY, THREE DISTRICTS. Everyone can go anywhere; you choose where you live.
--- (Kept under the name Config.Cities so older code paths still work.)
+-- ONE CITY (Kalakhang Maynila), THREE DISTRICTS on EDSA. Everyone can go anywhere;
+-- you choose where you live. Internal ids stay BaybayAlon / Sentro / SanBukid so
+-- older saves keep working; players see the names below.
 --------------------------------------------------------------------------
 Config.CityOrder = { "BaybayAlon", "Sentro", "SanBukid" }
 Config.Cities = {
 	BaybayAlon = {
-		name = "Baybay Alon", icon = "🌊", kind = "Distrito sa tabing-dagat",
-		desc = "Dagat, pangingisda, at plaza ng barangay. Sakto ang upa.",
-		costMult = 1.0, payMult = 1.0, house = "Kubo", rent = 80,
+		name = "Maynila", icon = "⛪", kind = "Lumang Maynila · Manila Bay",
+		desc = "Baywalk, simbahan, palengke at plaza ng barangay. Sakto ang upa.",
+		color = C(214, 120, 90),
+		costMult = 1.0, payMult = 1.0, house = "Bungalow", rent = 80,
 		origin = Vector3.new(0, 0, 0), spawn = Vector3.new(-2, 3, -22),
 	},
 	Sentro = {
-		name = "Sentro", icon = "🏙️", kind = "Downtown",
-		desc = "BPO, ospital, mall at LTO. Mahal ang upa pero malapit sa trabaho.",
+		name = "Makati", icon = "🏙️", kind = "CBD",
+		desc = "BPO, ospital, mall, LTO at Casa. Mahal ang upa pero malapit sa trabaho.",
+		color = C(90, 120, 200),
 		costMult = 1.3, payMult = 1.25, house = "Bungalow", rent = 160,
 		origin = Vector3.new(800, 0, 0), spawn = Vector3.new(800, 3, -20),
 	},
 	SanBukid = {
-		name = "San Bukid", icon = "🌾", kind = "Distrito sa bukid",
-		desc = "Palayan at kalabaw. Pinakamura ang upa, malayo sa Sentro.",
-		costMult = 0.85, payMult = 0.9, house = "Kubo", rent = 50,
+		name = "Marikina", icon = "👟", kind = "Riverside · may taniman pa",
+		desc = "Malinis at tahimik, may taniman sa gilid ng lungsod. Pinakamura ang upa, malayo sa Makati.",
+		color = C(110, 170, 90),
+		costMult = 0.85, payMult = 0.9, house = "Bungalow", rent = 50,
 		origin = Vector3.new(1600, 0, 0), spawn = Vector3.new(1600, 3, -20),
 	},
 }
@@ -665,18 +658,18 @@ Config.Professions = {
 	Doktor = { label = "Doktor", english = "Doctor", icon = "🥼", education = "medicine", job = "Manggamot", cities = { "Sentro" } },
 }
 
--- Parents' jobs by starting Yaman tier. Parents stay in the province and are never
--- shown as characters, only through text messages.
+-- Parents' jobs by starting Yaman tier. Parents live in another part of the city
+-- and are never shown as characters, only through text messages.
 Config.ParentJobs = { { "Mangingisda", "Magsasaka", "Tindero" }, { "Guro", "Drayber", "Karpintero" }, { "Seaman", "Nars", "Doktor" } }
 
 Config.ParentIntro = {
-	"📱 Mama: Anak, kahit mahirap ang buhay natin, nandito lang kami. Kayod lang sa lungsod!",
-	"📱 Papa: Ingat ka palagi diyan sa lungsod, anak. Tumawag ka kung may kailangan ka.",
+	"📱 Mama: Anak, kahit mahirap ang buhay natin, nandito lang kami. Kayod lang!",
+	"📱 Papa: Ingat ka palagi sa biyahe, anak. Tumawag ka kung may kailangan ka.",
 	"📱 Mama: Anak, huwag mong sasayangin ang mga oportunidad mo, ha? Proud kami sa'yo.",
 }
 
 --------------------------------------------------------------------------
--- JEEPNEY STOPS — cheap fast travel between districts (for players without a car).
+-- JEEPNEY STOPS on EDSA — cheap fast travel between districts (for players without a car).
 -- A ride may bring a surprise event, weighted by Swerte and today's luck.
 --------------------------------------------------------------------------
 Config.JeepFarePerHop = 13 -- per district crossed
@@ -695,12 +688,12 @@ Config.TripEvents = {
 	{ id = "Idlip", good = true, weight = 15, effects = { Energy = 15 }, text = "😴 Nakaidlip ka sa biyahe. Ang sarap!" },
 	{ id = "Dukot", good = false, weight = 10, pesos = { -80, -20 }, text = "😱 Nadukutan ka! Nawala ang %s. Ingat sa gamit!" },
 	{ id = "Flat", good = false, weight = 12, effects = { Fun = -10 }, text = "🛞 Na-flat ang gulong ng jeep. Ang tagal maghintay..." },
-	{ id = "Traffic", good = false, weight = 15, effects = { Energy = -10, Fun = -5 }, text = "🚗 Grabe ang traffic sa Dakila Avenue..." },
+	{ id = "Traffic", good = false, weight = 15, effects = { Energy = -10, Fun = -5 }, text = "🚗 Grabe ang traffic sa EDSA..." },
 	{ id = "Sukli", good = false, weight = 10, effects = { Fun = -8 }, text = "😤 Nakalimutan ng drayber ang sukli mo. Nahiya ka nang maningil..." },
 }
 
 --------------------------------------------------------------------------
--- CARS — buy at the Casa in Sentro (needs a driver's license from the LTO).
+-- CARS — buy at the Casa in Makati (needs a driver's license from the LTO).
 -- Spawn your car with the 🚗 button. Only you can drive it; friends can ride along.
 --------------------------------------------------------------------------
 Config.CarOrder = { "Kakarag", "Multicab", "OwnerJeep", "SUV" }
@@ -737,7 +730,7 @@ Config.Challenges = {
 	UnangKotse = { title = "Unang Kotse", icon = "🚗", desc = "Bumili ng sariling sasakyan sa Casa.", event = "car", goal = 1, reward = 500 },
 	BayadLahat = { title = "Walang Utang", icon = "🧾", desc = "Mabayaran nang buo ang upa at bills 3 umaga nang sunod-sunod.", event = "billStreak", goal = 3, reward = 300 },
 	Ipon = { title = "Ipon Challenge", icon = "🐷", desc = "Magkaroon ng ₱5,000 na ipon nang sabay.", event = "savings", goal = 5000, reward = 0, perk = "Matipid" },
-	Padala = { title = "Padala sa Pamilya", icon = "💌", desc = "Magpadala ng pera sa pamilya mo sa probinsya, 2 beses.", event = "padala", goal = 2, reward = 0, perk = "Pagpapala" },
+	Padala = { title = "Tulong sa Pamilya", icon = "💌", desc = "Magpadala ng pera sa pamilya mo, 2 beses.", event = "padala", goal = 2, reward = 0, perk = "Pagpapala" },
 	Kusinero = { title = "Marunong Nang Magluto", icon = "🍳", desc = "Magluto ng 5 ulam sa sariling kalan.", event = "cook", goal = 5, reward = 150 },
 	Kapitbahay = { title = "Mabuting Kapitbahay", icon = "🤝", desc = "Maging Kaibigan ng 2 kapitbahay.", event = "friends", goal = 2, reward = 200 },
 	Masipag = { title = "Masipag", icon = "💪", desc = "Tapusin ang 10 shift sa trabaho.", event = "shift", goal = 10, reward = 400, perk = "Masipag" },
@@ -749,6 +742,60 @@ Config.GovIds = {
 	PhilHealth = "PhilHealth",
 	PagIBIG = "Pag-IBIG",
 	TIN = "TIN (BIR)",
+}
+
+--------------------------------------------------------------------------
+-- MAP (🗺️ Mapa button). World positions (X, Z) of places, kept in sync by hand
+-- with WorldBuilder. The map screen draws these over a Metro Manila-style layout.
+-- +X is east, +Z is north.
+--------------------------------------------------------------------------
+Config.MapBounds = { minX = -380, maxX = 1960, minZ = -560, maxZ = 360 }
+Config.MapAreas = {
+	-- water and landmarks drawn on the map (and built in the world)
+	ManilaBay = { label = "Manila Bay", minX = -380, maxX = -140, minZ = -560, maxZ = 360 },
+	PasigRiver = { label = "Ilog Pasig", x = 440, width = 50 },
+	LagunaDeBay = { label = "Laguna de Bay", minX = 1380, maxX = 1960, minZ = -560, maxZ = -300 },
+	EDSA = { label = "EDSA", fromX = 150, toX = 1835, z = 0 },
+	MRT = { label = "MRT", fromX = 150, toX = 1835, z = -34 },
+}
+Config.DistrictBounds = {
+	BaybayAlon = { minX = -140, maxX = 310, minZ = -300, maxZ = 300 },
+	Sentro = { minX = 565, maxX = 1035, minZ = -300, maxZ = 300 },
+	SanBukid = { minX = 1365, maxX = 1835, minZ = -300, maxZ = 300 },
+}
+Config.MapPlaces = {
+	-- Maynila
+	{ district = "BaybayAlon", icon = "⛪", name = "Simbahan", x = 126, z = 52 },
+	{ district = "BaybayAlon", icon = "🏀", name = "Plaza at Basketball Court", x = 10, z = 0 },
+	{ district = "BaybayAlon", icon = "🧺", name = "Palengke", x = 115, z = -30 },
+	{ district = "BaybayAlon", icon = "🏪", name = "Sari-sari ni Aling Nena", x = -38, z = -36 },
+	{ district = "BaybayAlon", icon = "🍛", name = "Karinderya", x = -38, z = 36 },
+	{ district = "BaybayAlon", icon = "🌴", name = "Baywalk", x = -128, z = 0 },
+	{ district = "BaybayAlon", icon = "⚓", name = "Pantalan", x = -150, z = -90 },
+	{ district = "BaybayAlon", icon = "💼", name = "PESO Office", x = 112, z = -62 },
+	{ district = "BaybayAlon", icon = "🏛️", name = "Barangay Hall", x = 125, z = -88 },
+	{ district = "BaybayAlon", icon = "💌", name = "Padala Center", x = 230, z = 32 },
+	{ district = "BaybayAlon", icon = "🚙", name = "Sakayan ng Jeep", x = 195, z = 20 },
+	-- Makati
+	{ district = "Sentro", icon = "🏥", name = "Ospital", x = 650, z = 48 },
+	{ district = "Sentro", icon = "🪪", name = "LTO", x = 710, z = 48 },
+	{ district = "Sentro", icon = "🛍️", name = "Metro Mall", x = 770, z = 48 },
+	{ district = "Sentro", icon = "🎧", name = "BPO Tower", x = 830, z = 48 },
+	{ district = "Sentro", icon = "🏢", name = "Government Center", x = 872, z = 48 },
+	{ district = "Sentro", icon = "🎓", name = "Pamantasan (Night School)", x = 920, z = 48 },
+	{ district = "Sentro", icon = "🚗", name = "Casa · Dakila Motors", x = 1000, z = 55 },
+	{ district = "Sentro", icon = "💼", name = "PESO Office", x = 650, z = -48 },
+	{ district = "Sentro", icon = "💌", name = "Padala Center", x = 705, z = -45 },
+	{ district = "Sentro", icon = "🏛️", name = "City Hall", x = 1015, z = -48 },
+	{ district = "Sentro", icon = "🚙", name = "Sakayan ng Jeep", x = 595, z = -20 },
+	-- Marikina
+	{ district = "SanBukid", icon = "⛪", name = "Simbahan", x = 1440, z = 40 },
+	{ district = "SanBukid", icon = "🏛️", name = "Barangay Hall", x = 1500, z = 45 },
+	{ district = "SanBukid", icon = "🏫", name = "Paaralan", x = 1630, z = 48 },
+	{ district = "SanBukid", icon = "💼", name = "PESO Office", x = 1720, z = 45 },
+	{ district = "SanBukid", icon = "🌾", name = "Taniman", x = 1470, z = -50 },
+	{ district = "SanBukid", icon = "🧺", name = "Palengke", x = 1575, z = -42 },
+	{ district = "SanBukid", icon = "🚙", name = "Sakayan ng Jeep", x = 1395, z = -20 },
 }
 
 return Config
@@ -2863,7 +2910,7 @@ local function runDoneHook(player: Player, state: ActiveAction)
 		if math.random() < math.clamp(chance, 0.2, 0.97) then
 			player:SetAttribute("HasLicense", true)
 			ChallengeService.record(player, "license")
-			Remotes.notify(player, "🪪 PASADO ka! May driver's license ka na. Pumunta sa Casa sa Sentro para bumili ng kotse.", "good")
+			Remotes.notify(player, "🪪 PASADO ka! May driver's license ka na. Pumunta sa Casa sa Makati para bumili ng kotse.", "good")
 		else
 			Remotes.notify(player, "📝 Bumagsak ka sa exam... Kinabahan ka sa parallel parking. Subukan ulit!", "bad")
 		end
@@ -2885,9 +2932,7 @@ local function runDoneHook(player: Player, state: ActiveAction)
 		end
 	elseif def.doneHook == "Padala" then
 		ChallengeService.record(player, "padala")
-		local province = Config.Provinces[player:GetAttribute("Province")]
-		local treat = province and province.pasalubong or "pasalubong"
-		Remotes.notify(player, string.format("📱 Mama: Salamat, anak! Ipapadala ko sa'yo ang %s sa susunod na uwi. Mahal ka namin!", treat), "good")
+		Remotes.notify(player, "📱 Mama: Salamat, anak! Ipagluluto kita ng sinigang pag-uwi mo sa Linggo. Mahal ka namin!", "good")
 	end
 end
 
@@ -3678,8 +3723,8 @@ return DataService
 	IdentityService — "Dais ng Kapalaran" (Dice of Fortune).
 
 	FIRST LOGIN: the server rolls 2d6 for each metric (Yaman, Swerte, Galing/DNA).
-	The sum sets the tier. It also picks a natural talent, the province you came
-	from, and your parents' jobs (they stay in the province, seen only through texts).
+	The sum sets the tier. It also picks a natural talent and your parents' jobs
+	(they live elsewhere in the city and are seen only through texts).
 
 	EVERY NEW (real) DAY YOU LOG IN: you pick ONE metric and roll 2d6 again
 	(+ bonuses from your login streak and the Pinagpala perk). If the roll lands in a
@@ -3731,7 +3776,6 @@ function IdentityService.roll()
 		table.insert(shown, table.concat(dice, ","))
 	end
 	identity.Talent = Config.SkillOrder[rng:NextInteger(1, #Config.SkillOrder)]
-	identity.Province = Config.ProvinceOrder[rng:NextInteger(1, #Config.ProvinceOrder)]
 	local jobs = Config.ParentJobs[identity.Yaman]
 	local a = rng:NextInteger(1, #jobs)
 	local b = (a % #jobs) + 1
@@ -3755,10 +3799,6 @@ function IdentityService.sanitize(data: any)
 	if not Config.Skills[data.Talent] or not Config.Professions[data.Papa] or not Config.Professions[data.Mama] then
 		return nil
 	end
-	if not Config.Provinces[data.Province] then
-		-- saves from before the beta had a hometown instead of a province
-		data.Province = Config.ProvinceOrder[rng:NextInteger(1, #Config.ProvinceOrder)]
-	end
 	return data
 end
 
@@ -3767,7 +3807,6 @@ function IdentityService.apply(player: Player, identity)
 		player:SetAttribute(metric, identity[metric])
 	end
 	player:SetAttribute("Talent", identity.Talent)
-	player:SetAttribute("Province", identity.Province)
 	player:SetAttribute("Papa", identity.Papa)
 	player:SetAttribute("Mama", identity.Mama)
 	player:SetAttribute("FirstDice", identity.FirstDice)
@@ -3779,7 +3818,6 @@ function IdentityService.collect(player: Player)
 		identity[metric] = player:GetAttribute(metric)
 	end
 	identity.Talent = player:GetAttribute("Talent")
-	identity.Province = player:GetAttribute("Province")
 	identity.Papa = player:GetAttribute("Papa")
 	identity.Mama = player:GetAttribute("Mama")
 	identity.FirstDice = player:GetAttribute("FirstDice")
@@ -3871,12 +3909,10 @@ end
 -- Story messages from the (unseen) parents right after the first roll.
 local function introStory(player: Player)
 	local yaman = player:GetAttribute("Yaman") or 2
-	local province = Config.Provinces[player:GetAttribute("Province")]
 	local papa = Config.Professions[player:GetAttribute("Papa")]
 	local mama = Config.Professions[player:GetAttribute("Mama")]
-	Remotes.notify(player, string.format("%s Lumuwas ka galing %s para mag-adulting sa %s. Si Papa ay %s, si Mama ay %s.",
-		province and province.icon or "🧳", province and province.name or "probinsya", Config.CityName,
-		papa.label:lower(), mama.label:lower()), "info")
+	Remotes.notify(player, string.format("🧳 Bumukod ka na! Simula na ng adulting mo sa %s. Si Papa ay %s, si Mama ay %s.",
+		Config.CityName, papa.label:lower(), mama.label:lower()), "info")
 	task.wait(3)
 	Remotes.notify(player, Config.ParentIntro[yaman], "info")
 	task.wait(3)
@@ -3915,7 +3951,7 @@ return IdentityService
 ]]></ProtectedString></Properties></Item>
 <Item class="ModuleScript" referent="RBX14"><Properties><string name="Name">LotService</string><ProtectedString name="Source"><![CDATA[--[[
 	LotService — residential lots in each of the city's three districts.
-	Baybay Alon and San Bukid lots have a bahay kubo; Sentro lots have a concrete bungalow.
+	Each district sets its house style in Config.Cities[..].house (all bungalows for the Metro Manila beta).
 	Players choose their district (first time: free; later: at the Barangay Hall).
 	If that district is full on this server, they get any free lot instead.
 
@@ -4017,6 +4053,9 @@ local function claim(lot: Lot, player: Player)
 	lot.model:SetAttribute("OwnerUserId", player.UserId)
 	player:SetAttribute("LotIndex", lot.index)
 	player:SetAttribute("HomeCity", lot.city)
+	-- for the 🗺️ map's "Bahay mo" pin (the client can't see far-away lots while streaming)
+	player:SetAttribute("HomeX", math.floor(lot.origin.Position.X))
+	player:SetAttribute("HomeZ", math.floor(lot.origin.Position.Z))
 	setSign(lot, "Bahay ni " .. player.DisplayName)
 end
 
@@ -4785,7 +4824,7 @@ return TimeService
 
 	CARS (sariling sasakyan)
 	  • Get a driver's license at the LTO (ActionService "LicenseExam"), then buy a car
-	    at the Casa in Sentro. Owned cars are saved.
+	    at the Casa in Makati. Owned cars are saved.
 	  • The 🚗 button brings your car out next to you (press again to put it away).
 	  • Only the owner can drive. Friends can hop in the passenger seats.
 	  • While you drive, your client simulates the car (network ownership), see client/CarDrive.
@@ -4980,7 +5019,7 @@ local function spawnCar(player: Player, carId: any)
 	end
 	local list = VehicleService.owned(player)
 	if #list == 0 then
-		Remotes.notify(player, "🚗 Wala ka pang kotse. Kumuha muna ng lisensya sa LTO, tapos bumili sa Casa sa Sentro.", "warn")
+		Remotes.notify(player, "🚗 Wala ka pang kotse. Kumuha muna ng lisensya sa LTO, tapos bumili sa Casa sa Makati.", "warn")
 		return
 	end
 	local id = if type(carId) == "string" and owns(player, carId) then carId
@@ -5143,12 +5182,17 @@ end
 return VehicleService
 ]]></ProtectedString></Properties></Item>
 <Item class="ModuleScript" referent="RBX22"><Properties><string name="Name">WorldBuilder</string><ProtectedString name="Source"><![CDATA[--[[
-	WorldBuilder — builds the world at server start: ONE city, Lungsod ng Dakila,
-	with three districts along Dakila Avenue. Everyone can drive or walk anywhere.
+	WorldBuilder — builds the world at server start: ONE city, Kalakhang Maynila
+	(a Metro Manila-style map), with three districts along EDSA. The MRT runs above
+	EDSA, the Pasig River crosses it, Manila Bay is to the west and Laguna de Bay to
+	the south-east. Everyone can drive or walk anywhere.
 
-	   Baybay Alon (x≈0) ══ Dakila Avenue ══ Sentro (x≈800) ══ Dakila Avenue ══ San Bukid (x≈1600)
+	   Manila Bay | Maynila (x≈0) ══ EDSA ═╪═ Ilog Pasig ══ Makati (x≈800) ══ EDSA ══ Marikina (x≈1600)
+	                                                                          Laguna de Bay ↘
 
-	Baybay Alon close-up (top view, +X east, +Z north):
+	Positions of the main places are repeated in Config.MapPlaces for the 🗺️ map.
+
+	Maynila close-up (top view, +X east, +Z north):
 
 	              [Lot1]   [Lot2]   [Lot3]                [Simbahan]
 	   beach  ─────────── ring road ───────────
@@ -5245,8 +5289,9 @@ local function buildGround()
 	-- beach & sea
 	part({ Name = "Buhangin", Size = V(62, 1.6, 600), CFrame = CF(-131, -0.6, 0), Color = C(236, 214, 160), Material = MAT.Sand })
 	local terrain = workspace.Terrain
-	terrain:FillBlock(CF(-245, -10, 0), V(190, 4, 600), Enum.Material.Sand)
-	terrain:FillBlock(CF(-245, -4, 0), V(190, 8, 600), Enum.Material.Water)
+	-- Manila Bay
+	terrain:FillBlock(CF(-260, -10, -100), V(240, 4, 920), Enum.Material.Sand)
+	terrain:FillBlock(CF(-260, -4, -100), V(240, 8, 920), Enum.Material.Water)
 	terrain.WaterColor = C(40, 150, 170)
 	terrain.WaterTransparency = 0.6
 	terrain.WaterWaveSize = 0.12
@@ -5367,8 +5412,8 @@ end
 local function buildEastSide()
 	-- Jeepney terminal
 	place("Shed", Util.facing(V(115, 0.2, 16), V(115, 0.2, 0)))
-	place("Jeepney", CF(112, 0.2, 5) * CFrame.Angles(0, math.pi / 2, 0), "BAYAN - PALENGKE")
-	place("Jeepney", CF(138, 0.2, 5) * CFrame.Angles(0, math.pi / 2, 0), "BARANGAY - BAYBAY")
+	place("Jeepney", CF(112, 0.2, 5) * CFrame.Angles(0, math.pi / 2, 0), "QUIAPO - DIVISORIA")
+	place("Jeepney", CF(138, 0.2, 5) * CFrame.Angles(0, math.pi / 2, 0), "CUBAO - QUIAPO")
 
 	-- Palengke (wet & dry market)
 	part({ Size = V(42, 0.2, 18), CFrame = CF(115, 0.1, -30), Color = C(170, 165, 155), Material = MAT.Concrete })
@@ -5376,7 +5421,7 @@ local function buildEastSide()
 		place("Palengke", CF(x, 0.2, -28), i)
 	end
 	local signPost = part({ Size = V(16, 2.4, 0.4), CFrame = CF(115, 10.5, -19), Color = C(30, 110, 60) })
-	Util.surfaceText(signPost, Enum.NormalId.Back, "PALENGKE NG BAYAN", C(255, 240, 200))
+	Util.surfaceText(signPost, Enum.NormalId.Back, "PALENGKE NG MAYNILA", C(255, 240, 200))
 	for _, x in { 108, 122 } do
 		part({ Size = V(0.4, 10, 0.4), CFrame = CF(x, 5.2, -19), Color = Models.Palette.metal, Material = MAT.Metal })
 	end
@@ -5488,46 +5533,152 @@ local function jeepStop(cf: CFrame, text: string)
 end
 
 local function buildBaybayExtras()
-	jeepStop(facingRoad(V(195, 0.2, 20), 0), "SAKAYAN NG JEEP · BAYBAY ALON")
+	jeepStop(facingRoad(V(195, 0.2, 20), 0), "SAKAYAN NG JEEP · MAYNILA")
 	place("Building", facingRoad(V(230, 0.2, 32), 0), 14, 10, 7, C(255, 220, 120), "PADALA CENTER", "PadalaCenter")
 	place("Building", Util.facing(V(112, 0.2, -62), V(112, 0.2, 0)), 18, 12, 8, C(220, 230, 240), "PESO OFFICE", "PESO")
 	place("Building", facingRoad(V(95, 0.2, 32), 0), 16, 12, 7, C(245, 245, 245), "RURAL HEALTH UNIT", "RHU")
-	place("Building", facingRoad(V(145, 0.2, 30), 0), 18, 12, 8, C(250, 230, 150), "PAARALANG BAYBAY ALON", "Paaralan")
+	place("Building", facingRoad(V(145, 0.2, 30), 0), 18, 12, 8, C(250, 230, 150), "PAARALANG ELEMENTARYA NG MAYNILA", "Paaralan")
 	place("ConstructionSite", facingRoad(V(170, 0.2, -40), 0))
 	place("Palayan", facingRoad(V(225, 0.2, -45), 0), 11)
 	place("Kalabaw", CF(240, 0.2, -66) * CFrame.Angles(0, 0.8, 0))
 	place("Pantalan", CF(-150, 0.2, -90) * CFrame.Angles(0, math.pi / 2, 0))
-	arch(V(260, 0.2, 0), "DISTRITO NG BAYBAY ALON", C(40, 110, 170))
+	arch(V(260, 0.2, 0), "LUNGSOD NG MAYNILA", C(40, 110, 170))
 end
 
 --------------------------------------------------------------------------
 -- Dakila Avenue: the stretches of road and open land between districts
 --------------------------------------------------------------------------
 local AVENUE_GAPS = {
-	{ from = 150, to = 565, groundFrom = 310 }, -- Baybay Alon → Sentro
-	{ from = 1035, to = 1365, groundFrom = 1035 }, -- Sentro → San Bukid
+	{ from = 150, to = 565, groundFrom = 310 }, -- Maynila → Makati (crosses the Pasig)
+	{ from = 1035, to = 1365, groundFrom = 1035 }, -- Makati → Marikina
 }
+local RIVER = Config.MapAreas.PasigRiver
+local MRT_Z = Config.MapAreas.MRT.z
+local MRT_Y = 26
+
+local BILLBOARDS = {
+	"BAWAL UMIHI DITO",
+	"BAWAL TUMAWID · NAKAMAMATAY",
+	"SALE! 50% OFF SA METRO MALL",
+	"WALANG PASOK BUKAS? ABANGAN!",
+	"MAG-INGAT SA PAGMAMANEHO",
+	"IPON MUNA BAGO LUHO",
+}
+
+local function billboard(pos: Vector3, text: string, color: Color3)
+	for _, dx in { -7, 7 } do
+		part({ Size = V(0.8, 16, 0.8), CFrame = CF(pos + V(dx, 8, 0)), Color = Models.Palette.metal, Material = MAT.Metal })
+	end
+	local board = part({ Size = V(22, 8, 0.6), CFrame = CF(pos + V(0, 19, 0)), Color = color, Material = MAT.SmoothPlastic })
+	-- readable from both directions of traffic
+	Util.surfaceText(board, Enum.NormalId.Front, text, C(255, 255, 255))
+	Util.surfaceText(board, Enum.NormalId.Back, text, C(255, 255, 255))
+end
+
+-- MRT: an elevated line on concrete pillars above EDSA, with a parked train.
+local function buildMRT()
+	local fromX, toX = 245, 1400
+	local len = toX - fromX
+	local midX = (fromX + toX) / 2
+	local concrete = C(185, 180, 170)
+	part({ Name = "MRT", Size = V(len, 2, 14), CFrame = CF(midX, MRT_Y, MRT_Z), Color = concrete, Material = MAT.Concrete })
+	for _, dz in { -4.5, 4.5 } do
+		part({ Size = V(len, 0.4, 0.4), CFrame = CF(midX, MRT_Y + 1.2, MRT_Z + dz - 1.5), Color = Models.Palette.metal, Material = MAT.Metal, CanCollide = false })
+		part({ Size = V(len, 0.4, 0.4), CFrame = CF(midX, MRT_Y + 1.2, MRT_Z + dz + 1.5), Color = Models.Palette.metal, Material = MAT.Metal, CanCollide = false })
+	end
+	-- pillars only where the ground is free (gaps, plus clear spots in Makati)
+	local pillars = { 600, 735, 865, 1030 }
+	for x = 260, 555, 40 do
+		if math.abs(x - RIVER.x) > RIVER.width / 2 + 4 then
+			table.insert(pillars, x)
+		end
+	end
+	for x = 1045, 1360, 40 do
+		table.insert(pillars, x)
+	end
+	for _, x in pillars do
+		part({ Size = V(3, MRT_Y - 1, 3), CFrame = CF(x, (MRT_Y - 1) / 2, MRT_Z), Color = concrete, Material = MAT.Concrete })
+		part({ Size = V(3, 2, 14), CFrame = CF(x, MRT_Y - 2, MRT_Z), Color = concrete, Material = MAT.Concrete })
+	end
+	-- stations (roofed platforms) at each district's edge
+	for _, spec in { { 270, "MRT · MAYNILA" }, { 590, "MRT · MAKATI" }, { 1010, "MRT · AYALA" }, { 1385, "MRT · MARIKINA" } } do
+		local x = spec[1]
+		part({ Size = V(40, 1, 22), CFrame = CF(x, MRT_Y + 0.5, MRT_Z), Color = C(160, 160, 160), Material = MAT.Concrete })
+		part({ Size = V(42, 0.6, 24), CFrame = CF(x, MRT_Y + 9, MRT_Z), Color = C(40, 90, 160), Material = MAT.CorrodedMetal })
+		local sign = part({ Size = V(16, 2.4, 0.4), CFrame = CF(x, MRT_Y + 7, MRT_Z + 12.2), Color = C(30, 30, 30) })
+		Util.surfaceText(sign, Enum.NormalId.Front, spec[2], C(255, 210, 60))
+		Util.surfaceText(sign, Enum.NormalId.Back, spec[2], C(255, 210, 60))
+	end
+	-- a parked 3-car train
+	for i = 0, 2 do
+		local x = 470 + i * 21
+		local car = part({ Size = V(20, 7, 8), CFrame = CF(x, MRT_Y + 5, MRT_Z - 3), Color = C(235, 235, 240), Material = MAT.SmoothPlastic })
+		part({ Size = V(20.1, 1.2, 8.1), CFrame = CF(x, MRT_Y + 3, MRT_Z - 3), Color = C(30, 80, 170), Material = MAT.SmoothPlastic, CanCollide = false })
+		part({ Size = V(16, 2, 8.2), CFrame = CF(x, MRT_Y + 6, MRT_Z - 3), Color = C(120, 170, 200), Material = MAT.Glass, Transparency = 0.4, CanCollide = false })
+		car.Name = "MRTTren"
+	end
+end
+
+-- Ilog Pasig: a river crossing EDSA between Maynila and Makati, with a bridge.
+local function buildRiver()
+	local terrain = workspace.Terrain
+	terrain:FillBlock(CF(RIVER.x, -9, 0), V(RIVER.width, 4, 600), Enum.Material.Mud)
+	terrain:FillBlock(CF(RIVER.x, -4, 0), V(RIVER.width, 7, 600), Enum.Material.Water)
+	for _, z in { -12, 12 } do
+		part({ Size = V(RIVER.width + 10, 2.5, 1), CFrame = CF(RIVER.x, 1.45, z), Color = C(200, 195, 185), Material = MAT.Concrete })
+	end
+	part({ Size = V(RIVER.width + 10, 6, 24), CFrame = CF(RIVER.x, -2.8, 0), Color = C(170, 165, 155), Material = MAT.Concrete })
+	local sign = part({ Size = V(14, 2.4, 0.4), CFrame = CF(RIVER.x, 4.5, 12.6), Color = C(20, 90, 60) })
+	Util.surfaceText(sign, Enum.NormalId.Front, "ILOG PASIG", C(255, 255, 255))
+	Util.surfaceText(sign, Enum.NormalId.Back, "ILOG PASIG", C(255, 255, 255))
+end
 
 local function buildAvenue()
 	local grass = C(98, 160, 72)
 	local rng = Random.new(5)
 	for _, gap in AVENUE_GAPS do
-		local len = gap.to - gap.groundFrom
-		part({ Name = "Lupa", Size = V(len, 2, 600), CFrame = CF((gap.groundFrom + gap.to) / 2, -1, 0), Color = grass, Material = MAT.Grass })
-		roadPath({ V(gap.from, 0.2, 0), V(gap.to, 0.2, 0) }, 22, 40, grass)
+		-- ground, leaving a channel for the river
+		local a, b = gap.groundFrom, gap.to
+		local riverL, riverR = RIVER.x - RIVER.width / 2, RIVER.x + RIVER.width / 2
+		local pieces = if a < riverL and b > riverR then { { a, riverL }, { riverR, b } } else { { a, b } }
+		for _, piece in pieces do
+			local len = piece[2] - piece[1]
+			part({ Name = "Lupa", Size = V(len, 2, 600), CFrame = CF((piece[1] + piece[2]) / 2, -1, 0), Color = grass, Material = MAT.Grass })
+		end
+		roadPath({ V(gap.from, 0.2, 0), V(gap.to, 0.2, 0) }, 26, 30, C(150, 150, 145))
 		for x = gap.from + 40, gap.to - 30, 60 do
-			place("StreetLamp", facingRoad(V(x, 0.2, if (x // 60) % 2 == 0 then 14 else -14), 0))
-			local sz = if rng:NextNumber() < 0.5 then -1 else 1
-			place("CoconutTree", CF(x + rng:NextNumber(-15, 15), 0.2, sz * rng:NextNumber(30, 120)), rng:NextInteger(1, 9999))
+			if math.abs(x - RIVER.x) > RIVER.width then
+				place("StreetLamp", facingRoad(V(x, 0.2, if (x // 60) % 2 == 0 then 16 else -16), 0))
+			end
+		end
+		-- Ortigas/Mandaluyong-style towers along EDSA
+		for x = gap.from + 70, gap.to - 50, 90 do
+			if math.abs(x - RIVER.x) > RIVER.width + 20 then
+				local sz = if rng:NextNumber() < 0.5 then -1 else 1
+				place("Tower", facingRoad(V(x, 0.2, sz * rng:NextNumber(110, 220)), 0), rng:NextInteger(20, 30), rng:NextInteger(18, 26), rng:NextInteger(8, 24),
+					Color3.fromHSV(rng:NextNumber(0.5, 0.65), rng:NextNumber(0.05, 0.25), rng:NextNumber(0.55, 0.85)))
+			end
 		end
 	end
-	for i, x in { 420, 1200 } do
-		place("Bundok", CF(x, 0, if i % 2 == 0 then 360 else -360), V(260, 70, 160), C(80, 140, 70))
+	local colors = { C(206, 17, 38), C(0, 56, 168), C(230, 140, 20), C(40, 150, 80), C(120, 60, 160), C(30, 30, 30) }
+	for i, x in { 340, 520, 1080, 1180, 1280, 380 } do
+		billboard(V(x, 0.2, if i % 2 == 0 then 44 else 60), BILLBOARDS[i], colors[i])
 	end
+	buildRiver()
+	buildMRT()
+
+	-- Laguna de Bay to the south-east, and the Sierra Madre on the eastern horizon
+	local lake = Config.MapAreas.LagunaDeBay
+	local terrain = workspace.Terrain
+	local cx, cz = (lake.minX + lake.maxX) / 2, (lake.minZ + lake.maxZ) / 2
+	local size = V(lake.maxX - lake.minX, 0, lake.maxZ - lake.minZ)
+	terrain:FillBlock(CF(cx, -10, cz), V(size.X, 4, size.Z), Enum.Material.Sand)
+	terrain:FillBlock(CF(cx, -4, cz), V(size.X, 8, size.Z), Enum.Material.Water)
+	place("Bundok", CF(2060, 0, 0), V(240, 130, 640), C(70, 130, 65))
 end
 
 --------------------------------------------------------------------------
--- Sentro (downtown)
+-- Makati (CBD)
 --------------------------------------------------------------------------
 -- Car on display at the Casa: a real car model, but anchored.
 local function displayCar(cf: CFrame, carId: string)
@@ -5551,9 +5702,9 @@ local function buildMetro()
 	end
 	part({ Name = "Semento", Size = V(470, 2, 600), CFrame = CF(at(0, -1, 0)), Color = C(150, 150, 145), Material = MAT.Pavement })
 	road(CF(at(0, 0.1, 0)), V(470, 0.2, 24), false)
-	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA SENTRO", C(170, 40, 50))
+	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA MAKATI", C(170, 40, 50))
 
-	jeepStop(facingRoad(at(-205, 0.2, -20), O.Z), "SAKAYAN NG JEEP · SENTRO")
+	jeepStop(facingRoad(at(-205, 0.2, -20), O.Z), "SAKAYAN NG JEEP · MAKATI")
 
 	-- adulting errands: LTO, Government Center, Padala, City Hall, Casa
 	place("Building", facingRoad(at(-90, 0.2, 48), O.Z), 20, 14, 9, C(230, 235, 245), "LTO", "LTO")
@@ -5565,17 +5716,17 @@ local function buildMetro()
 	displayCar(CF(at(214, 0.2, 34)) * CFrame.Angles(0, math.rad(-35), 0), "SUV")
 
 	-- north side (face the avenue)
-	place("Building", facingRoad(at(-150, 0.2, 48), O.Z), 30, 20, 16, C(245, 245, 245), "DAKILA GENERAL HOSPITAL", "Ospital")
-	place("Building", facingRoad(at(-30, 0.2, 48), O.Z), 26, 22, 14, C(230, 200, 160), "DAKILA MALL")
+	place("Building", facingRoad(at(-150, 0.2, 48), O.Z), 30, 20, 16, C(245, 245, 245), "OSPITAL NG LUNGSOD", "Ospital")
+	place("Building", facingRoad(at(-30, 0.2, 48), O.Z), 26, 22, 14, C(230, 200, 160), "METRO MALL")
 	place("Tower", facingRoad(at(30, 0.2, 48), O.Z), 24, 20, 12, C(90, 100, 120), "BPO", "DAKILATECH SOLUTIONS")
-	place("Building", facingRoad(at(120, 0.2, 48), O.Z), 36, 22, 14, C(200, 170, 130), "PAMANTASAN NG DAKILA · NIGHT SCHOOL", "Pamantasan")
+	place("Building", facingRoad(at(120, 0.2, 48), O.Z), 36, 22, 14, C(200, 170, 130), "PAMANTASAN NG LUNGSOD · NIGHT SCHOOL", "Pamantasan")
 	-- south side
 	place("Building", facingRoad(at(-150, 0.2, -48), O.Z), 20, 14, 9, C(220, 230, 240), "PESO OFFICE", "PESO")
 	place("ConstructionSite", facingRoad(at(-30, 0.2, -48), O.Z))
 	place("Palengke", facingRoad(at(30, 0.2, -40), O.Z), 7)
 	place("SariSari", facingRoad(at(100, 0.2, -45), O.Z))
 	place("Karinderya", facingRoad(at(168, 0.2, -42), O.Z))
-	place("Jeepney", CF(at(-100, 0.2, -18)) * CFrame.Angles(0, math.pi / 2, 0), "AVENIDA - PALENGKE")
+	place("Jeepney", CF(at(-100, 0.2, -18)) * CFrame.Angles(0, math.pi / 2, 0), "AYALA - GUADALUPE")
 
 	-- skyline
 	local rng = Random.new(21)
@@ -5592,7 +5743,7 @@ local function buildMetro()
 end
 
 --------------------------------------------------------------------------
--- San Bukid (farm district)
+-- Marikina (riverside, with farmland at the city's edge)
 --------------------------------------------------------------------------
 local function buildBukid()
 	local O = Config.Cities.SanBukid.origin
@@ -5601,14 +5752,14 @@ local function buildBukid()
 	end
 	part({ Name = "Lupa", Size = V(470, 2, 600), CFrame = CF(at(0, -1, 0)), Color = C(104, 165, 70), Material = MAT.Grass })
 	road(CF(at(0, 0.1, 0)), V(470, 0.2, 16), false)
-	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA SAN BUKID", C(60, 120, 60))
-	jeepStop(facingRoad(at(-205, 0.2, -20), O.Z), "SAKAYAN NG JEEP · SAN BUKID")
+	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA MARIKINA", C(60, 120, 60))
+	jeepStop(facingRoad(at(-205, 0.2, -20), O.Z), "SAKAYAN NG JEEP · MARIKINA")
 	place("Building", facingRoad(at(-100, 0.2, 45), O.Z), 16, 12, 8, C(235, 225, 200), "BARANGAY HALL", "BarangayHall")
 
 	-- north side
 	place("Simbahan", facingRoad(at(-160, 0, 40), O.Z))
 	place("Building", facingRoad(at(-40, 0.2, 45), O.Z), 16, 12, 7, C(245, 245, 245), "RURAL HEALTH UNIT", "RHU")
-	place("Building", facingRoad(at(30, 0.2, 48), O.Z), 26, 16, 8, C(250, 230, 150), "PAARALANG SAN BUKID", "Paaralan")
+	place("Building", facingRoad(at(30, 0.2, 48), O.Z), 26, 16, 8, C(250, 230, 150), "PAARALANG ELEMENTARYA NG MARIKINA", "Paaralan")
 	place("Building", facingRoad(at(120, 0.2, 45), O.Z), 16, 12, 7, C(220, 230, 240), "PESO OFFICE", "PESO")
 	place("SariSari", facingRoad(at(180, 0.2, 42), O.Z))
 	-- south side: rice fields and work
@@ -5617,7 +5768,7 @@ local function buildBukid()
 	end
 	place("Palengke", facingRoad(at(-25, 0.2, -42), O.Z), 3)
 	place("ConstructionSite", facingRoad(at(35, 0.2, -50), O.Z))
-	place("Jeepney", CF(at(-80, 0.2, 12)) * CFrame.Angles(0, math.pi / 2, 0), "SAN BUKID - BAYAN")
+	place("Jeepney", CF(at(-80, 0.2, 12)) * CFrame.Angles(0, math.pi / 2, 0), "MARIKINA - CUBAO")
 	place("Kalabaw", CF(at(-130, 0, -76)) * CFrame.Angles(0, 0.4, 0))
 	place("Kalabaw", CF(at(125, 0, -78)) * CFrame.Angles(0, -1.1, 0))
 
@@ -5674,7 +5825,7 @@ return WorldBuilder
 </Item>
 </Item>
 </Item>
-<Item class="StarterPlayer" referent="RBX36"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX35"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="Folder" referent="RBX34"><Properties><string name="Name">Client</string></Properties><Item class="ModuleScript" referent="RBX26"><Properties><string name="Name">BuildMode</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="StarterPlayer" referent="RBX37"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX36"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="Folder" referent="RBX35"><Properties><string name="Name">Client</string></Properties><Item class="ModuleScript" referent="RBX26"><Properties><string name="Name">BuildMode</string><ProtectedString name="Source"><![CDATA[--[[
 	BuildMode — "Gawa" mode for buying and arranging furniture on your lot.
 
 	  Click a catalog card → a ghost preview follows your mouse (green = OK, red = not allowed)
@@ -6133,6 +6284,7 @@ local Menus = require(script.Parent.UI.Menus)
 local BuildMode = require(script.Parent:WaitForChild("BuildMode"))
 local DiceRoll = require(script.Parent.UI:WaitForChild("DiceRoll"))
 local CarDrive = require(script.Parent:WaitForChild("CarDrive"))
+local MapView = require(script.Parent.UI:WaitForChild("MapView"))
 
 -- wait for the server to finish loading our save
 if not player:GetAttribute("Loaded") then
@@ -6155,6 +6307,7 @@ HUD.init(gui, cancelAction)
 Menus.init(gui)
 BuildMode.init(gui, HUD.notify)
 CarDrive.init()
+MapView.init(gui)
 
 Remotes.Notify.OnClientEvent:Connect(function(text, kind)
 	HUD.notify(text, kind)
@@ -6166,32 +6319,32 @@ end)
 local buttons = Theme.create("Frame", {
 	Name = "Buttons",
 	BackgroundTransparency = 1,
-	Size = UDim2.fromOffset(90, 7 * 66),
+	Size = UDim2.fromOffset(90, 8 * 58),
 	AnchorPoint = Vector2.new(1, 0.5),
 	Position = UDim2.new(1, -12, 0.5, 0),
 	Parent = gui,
 }, {
-	Theme.create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+	Theme.create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
 })
 
 local function sideButton(order: number, icon: string, text: string, onClick: () -> ())
 	local button = Theme.button({
 		Text = "",
 		LayoutOrder = order,
-		Size = UDim2.fromOffset(90, 58),
+		Size = UDim2.fromOffset(90, 52),
 		BackgroundColor3 = Theme.bg,
 		BackgroundTransparency = Theme.panelTransparency,
 		Parent = buttons,
 	})
 	Theme.stroke().Parent = button
-	Theme.label({ Text = icon, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 32), Parent = button })
+	Theme.label({ Text = icon, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 30), Parent = button })
 	Theme.label({
 		Text = text,
 		Font = Theme.fontBold,
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		Size = UDim2.new(1, 0, 0, 20),
-		Position = UDim2.fromOffset(0, 34),
+		Position = UDim2.fromOffset(0, 30),
 		Parent = button,
 	})
 	button.Activated:Connect(onClick)
@@ -6216,6 +6369,7 @@ end)
 sideButton(7, "🚗", "Kotse", function()
 	Remotes.SpawnCar:FireServer()
 end)
+sideButton(8, "🗺️", "Mapa (M)", MapView.toggle)
 
 -- First time here? Roll the Dais ng Kapalaran, then choose where to live.
 -- Coming back on a new day? Roll the daily dice.
@@ -6269,12 +6423,15 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then
 		return
 	end
-	if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.Backspace then
+	if input.KeyCode == Enum.KeyCode.M then
+		MapView.toggle()
+	elseif input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.Backspace then
 		Menus.closeAll()
+		MapView.close()
 	end
 end)
 ]]></ProtectedString></Properties></Item>
-<Item class="Folder" referent="RBX33"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX29"><Properties><string name="Name">DiceRoll</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="Folder" referent="RBX34"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX29"><Properties><string name="Name">DiceRoll</string><ProtectedString name="Source"><![CDATA[--[[
 	DiceRoll — "Dais ng Kapalaran", the dice screens.
 
 	DiceRoll.first(gui, onDone)  — the very first login. The server has already rolled
@@ -6433,7 +6590,7 @@ function DiceRoll.first(gui: ScreenGui, onDone: () -> ())
 		Position = UDim2.fromOffset(0, 14),
 	})
 	text(panel, {
-		Text = "Bagong salta ka sa " .. Config.CityName .. ". Hindi mo pinipili ang simula mo, pero araw-araw may pagkakataon kang sumwerte.",
+		Text = "Bumukod ka na! Simula na ng adulting mo sa " .. Config.CityName .. ". Hindi mo pinipili ang simula mo, pero araw-araw may pagkakataon kang sumwerte.",
 		TextSize = 15,
 		TextColor3 = Theme.textDim,
 		TextWrapped = true,
@@ -6526,13 +6683,11 @@ function DiceRoll.first(gui: ScreenGui, onDone: () -> ())
 				end)
 			end
 			task.wait(3.6)
-			local province = Config.Provinces[player:GetAttribute("Province")]
 			local papa = Config.Professions[player:GetAttribute("Papa")]
 			local mama = Config.Professions[player:GetAttribute("Mama")]
 			local talent = Config.Skills[player:GetAttribute("Talent")]
 			summary.Text = string.format(
-				"Lumuwas ka galing %s. Si Papa ay %s at si Mama ay %s. Likas kang magaling sa %s.",
-				province and province.name or "probinsya",
+				"Bumukod ka na sa bahay nina Papa at Mama. Si Papa ay %s at si Mama ay %s. Likas kang magaling sa %s.",
 				papa and papa.label:lower() or "?",
 				mama and mama.label:lower() or "?",
 				talent and talent.label:lower() or "?"
@@ -6941,7 +7096,345 @@ end
 
 return HUD
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX31"><Properties><string name="Name">Menus</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX31"><Properties><string name="Name">MapView</string><ProtectedString name="Source"><![CDATA[--[[
+	MapView — the 🗺️ Mapa screen (button or M key).
+
+	Draws a Metro Manila-style map of the city from Config: Manila Bay on the west,
+	the three districts along EDSA, the MRT line, Ilog Pasig, and Laguna de Bay to the
+	south-east. Shows the main places as pins, your house, and where you are now.
+	Tap a district (or a pin) to read about it below the map.
+
+	Everything comes from Config.MapBounds / MapAreas / DistrictBounds / MapPlaces,
+	because with StreamingEnabled the client can't see far-away buildings.
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Util = require(ReplicatedStorage.Shared.Util)
+local Theme = require(script.Parent.Theme)
+
+local create = Theme.create
+local player = Players.LocalPlayer
+
+local MapView = {}
+
+local PANEL_W, MAP_W, MAP_H = 920, 896, 352
+local PANEL_H = 52 + MAP_H + 132
+
+local gui: ScreenGui
+local overlay: Frame? = nil
+local follow: RBXScriptConnection? = nil
+
+local B = Config.MapBounds
+local function toMap(x: number, z: number): UDim2
+	local px = (x - B.minX) / (B.maxX - B.minX) * MAP_W
+	local py = (B.maxZ - z) / (B.maxZ - B.minZ) * MAP_H
+	return UDim2.fromOffset(px, py)
+end
+local function rectSize(minX, maxX, minZ, maxZ): UDim2
+	return UDim2.fromOffset((maxX - minX) / (B.maxX - B.minX) * MAP_W, (maxZ - minZ) / (B.maxZ - B.minZ) * MAP_H)
+end
+
+local function districtAt(x: number): string?
+	for id, d in Config.DistrictBounds do
+		if x >= d.minX and x <= d.maxX then
+			return id
+		end
+	end
+	return nil
+end
+
+function MapView.close()
+	if follow then
+		follow:Disconnect()
+		follow = nil
+	end
+	if overlay then
+		overlay:Destroy()
+		overlay = nil
+	end
+end
+
+function MapView.isOpen(): boolean
+	return overlay ~= nil
+end
+
+function MapView.open()
+	MapView.close()
+	local root = create("Frame", {
+		Name = "MapView",
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.35,
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 40,
+		Parent = gui,
+	})
+	overlay = root
+	local panel = Theme.panel({
+		Size = UDim2.fromOffset(PANEL_W, PANEL_H),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		ZIndex = 41,
+		Parent = root,
+	})
+	local uiScale = create("UIScale", {})
+	uiScale.Parent = panel
+	local view = workspace.CurrentCamera.ViewportSize
+	uiScale.Scale = math.clamp(math.min((view.X - 16) / PANEL_W, (view.Y - 16) / PANEL_H), 0.35, 1)
+
+	local function label(props)
+		props.ZIndex = props.ZIndex or 43
+		return Theme.label(props)
+	end
+
+	label({
+		Text = "🗺️ Mapa ng " .. Config.CityName,
+		Font = Theme.fontTitle,
+		TextSize = 22,
+		TextColor3 = Theme.yellow,
+		Size = UDim2.new(1, -150, 0, 30),
+		Position = UDim2.fromOffset(12, 10),
+		Parent = panel,
+	})
+	local close = Theme.button({
+		Text = "Isara (M)",
+		Size = UDim2.fromOffset(110, 32),
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 10),
+		ZIndex = 43,
+		Parent = panel,
+	})
+	close.Activated:Connect(MapView.close)
+
+	-- the map canvas: land first, then water, districts, roads, pins
+	local map = create("Frame", {
+		Name = "Map",
+		BackgroundColor3 = Color3.fromRGB(196, 186, 150),
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		Size = UDim2.fromOffset(MAP_W, MAP_H),
+		Position = UDim2.fromOffset(12, 48),
+		ZIndex = 41,
+		Parent = panel,
+	}, { Theme.corner(10) })
+
+	local water = Color3.fromRGB(70, 150, 200)
+	local function area(a, color: Color3, z: number, transparency: number?)
+		return create("Frame", {
+			BackgroundColor3 = color,
+			BackgroundTransparency = transparency or 0,
+			BorderSizePixel = 0,
+			Position = toMap(a.minX, a.maxZ),
+			Size = rectSize(a.minX, a.maxX, a.minZ, a.maxZ),
+			ZIndex = z,
+			Parent = map,
+		})
+	end
+	local function waterLabel(text: string, x: number, z: number, rotation: number?)
+		label({
+			Text = text,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 14,
+			TextColor3 = Color3.fromRGB(225, 240, 255),
+			TextXAlignment = Enum.TextXAlignment.Center,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = toMap(x, z),
+			Size = UDim2.fromOffset(160, 20),
+			Rotation = rotation or 0,
+			ZIndex = 44,
+			Parent = map,
+		})
+	end
+
+	local bay = Config.MapAreas.ManilaBay
+	area(bay, water, 42)
+	waterLabel("Manila Bay", (bay.minX + bay.maxX) / 2, -150, -90)
+	local lake = Config.MapAreas.LagunaDeBay
+	local lakeFrame = area(lake, water, 42)
+	create("UICorner", { CornerRadius = UDim.new(0, 30) }).Parent = lakeFrame
+	waterLabel("Laguna de Bay", (lake.minX + lake.maxX) / 2, (lake.minZ + lake.maxZ) / 2)
+
+	-- districts (tap to read about them)
+	local info: TextLabel
+	local function showDistrict(id: string, highlight: string?)
+		local city = Config.Cities[id]
+		local names = {}
+		for _, place in Config.MapPlaces do
+			if place.district == id then
+				table.insert(names, place.icon .. " " .. place.name)
+			end
+		end
+		local home = if player:GetAttribute("District") == id then "  ·  🏠 Dito ka nakatira" else ""
+		info.Text = string.format("%s %s · %s%s\n%s  Upa: %s/araw.\n%s%s",
+			city.icon, city.name, city.kind, home, city.desc, Util.formatPesos(city.rent),
+			if highlight then "📍 " .. highlight .. "\n" else "",
+			table.concat(names, "   "))
+	end
+	for _, id in Config.CityOrder do
+		local d = Config.DistrictBounds[id]
+		local city = Config.Cities[id]
+		local button = create("TextButton", {
+			Text = "",
+			AutoButtonColor = true,
+			BackgroundColor3 = city.color or Theme.bgLight,
+			BackgroundTransparency = 0.25,
+			BorderSizePixel = 0,
+			Position = toMap(d.minX, d.maxZ),
+			Size = rectSize(d.minX, d.maxX, d.minZ, d.maxZ),
+			ZIndex = 43,
+			Parent = map,
+		}, { Theme.corner(14) })
+		label({
+			Text = city.icon .. " " .. city.name:upper(),
+			Font = Theme.fontTitle,
+			TextSize = 18,
+			TextColor3 = Color3.new(1, 1, 1),
+			TextXAlignment = Enum.TextXAlignment.Center,
+			Size = UDim2.new(1, 0, 0, 22),
+			Position = UDim2.fromOffset(0, 8),
+			ZIndex = 45,
+			Parent = button,
+		})
+		button.Activated:Connect(function()
+			showDistrict(id)
+		end)
+	end
+
+	-- Ilog Pasig, EDSA, MRT
+	local river = Config.MapAreas.PasigRiver
+	area({ minX = river.x - river.width / 2, maxX = river.x + river.width / 2, minZ = -300, maxZ = 300 }, water, 44)
+	waterLabel("Ilog Pasig", river.x, 150, -90)
+	local edsa = Config.MapAreas.EDSA
+	local edsaLine = area({ minX = edsa.fromX, maxX = edsa.toX, minZ = edsa.z - 9, maxZ = edsa.z + 9 }, Color3.fromRGB(70, 70, 75), 46)
+	edsaLine.Size = UDim2.new(edsaLine.Size.X, UDim.new(0, 6))
+	label({
+		Text = "EDSA",
+		Font = Theme.fontBold,
+		TextSize = 12,
+		TextColor3 = Color3.fromRGB(40, 40, 45),
+		Position = toMap(330, 30),
+		Size = UDim2.fromOffset(60, 14),
+		ZIndex = 47,
+		Parent = map,
+	})
+	local mrt = Config.MapAreas.MRT
+	local mrtLine = area({ minX = 245, maxX = 1400, minZ = mrt.z - 4, maxZ = mrt.z + 4 }, Color3.fromRGB(150, 70, 190), 46)
+	mrtLine.Size = UDim2.new(mrtLine.Size.X, UDim.new(0, 3))
+	label({
+		Text = "MRT",
+		Font = Theme.fontBold,
+		TextSize = 12,
+		TextColor3 = Color3.fromRGB(110, 40, 150),
+		Position = toMap(1110, -50),
+		Size = UDim2.fromOffset(40, 14),
+		ZIndex = 47,
+		Parent = map,
+	})
+
+	-- place pins
+	local function pin(icon: string, x: number, z: number, size: number, onClick: (() -> ())?)
+		local p = create("TextButton", {
+			Text = icon,
+			TextSize = size,
+			Font = Theme.font,
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = toMap(x, z),
+			Size = UDim2.fromOffset(size + 6, size + 6),
+			ZIndex = 48,
+			Parent = map,
+		})
+		if onClick then
+			p.Activated:Connect(onClick)
+		end
+		return p
+	end
+	for _, place in Config.MapPlaces do
+		pin(place.icon, place.x, place.z, 15, function()
+			showDistrict(place.district, place.icon .. " " .. place.name)
+		end)
+	end
+	local homeX, homeZ = player:GetAttribute("HomeX"), player:GetAttribute("HomeZ")
+	if homeX and homeZ then
+		pin("🏠", homeX, homeZ, 20, function()
+			showDistrict(districtAt(homeX) or "BaybayAlon", "🏠 Bahay mo")
+		end)
+	end
+	local me = create("Frame", {
+		BackgroundColor3 = Theme.red,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromOffset(14, 14),
+		ZIndex = 49,
+		Parent = map,
+	}, { create("UICorner", { CornerRadius = UDim.new(1, 0) }), Theme.stroke(Color3.new(1, 1, 1), 2) })
+	label({
+		Text = "Ikaw",
+		Font = Theme.fontBold,
+		TextSize = 12,
+		TextColor3 = Theme.red,
+		Position = UDim2.fromOffset(16, -4),
+		Size = UDim2.fromOffset(40, 14),
+		ZIndex = 49,
+		Parent = me,
+	})
+	label({
+		Text = "N ↑",
+		Font = Theme.fontBold,
+		TextSize = 14,
+		TextColor3 = Color3.fromRGB(60, 50, 40),
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -10, 0, 8),
+		Size = UDim2.fromOffset(40, 18),
+		ZIndex = 49,
+		Parent = map,
+	})
+
+	info = label({
+		Text = "",
+		TextSize = 13,
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Size = UDim2.new(1, -24, 0, 120),
+		Position = UDim2.fromOffset(12, 48 + MAP_H + 8),
+		Parent = panel,
+	})
+
+	local function myPosition(): Vector3?
+		local character = player.Character
+		local hrp = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		return hrp and hrp.Position
+	end
+	local start = myPosition()
+	showDistrict((start and districtAt(start.X)) or player:GetAttribute("District") or "BaybayAlon")
+
+	follow = RunService.RenderStepped:Connect(function()
+		local pos = myPosition()
+		me.Visible = pos ~= nil
+		if pos then
+			me.Position = toMap(math.clamp(pos.X, B.minX, B.maxX), math.clamp(pos.Z, B.minZ, B.maxZ))
+		end
+	end)
+end
+
+function MapView.toggle()
+	if MapView.isOpen() then
+		MapView.close()
+	else
+		MapView.open()
+	end
+end
+
+function MapView.init(screenGui: ScreenGui)
+	gui = screenGui
+end
+
+return MapView
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX32"><Properties><string name="Name">Menus</string><ProtectedString name="Source"><![CDATA[--[[
 	Menus — the station choice menu ("Ano ang gagawin mo?"), the PESO job board,
 	the district picker, the Casa car dealer, jeepney destinations, and the
 	Kasanayan / Relasyon / Ako / Hamon side panels.
@@ -7175,7 +7668,6 @@ end
 -- "Ako" — your own private identity. Nobody else can see this (only your age is public).
 local function renderIdentity()
 	local rows = {
-		{ "🧳 Probinsya", (Config.Provinces[player:GetAttribute("Province")] or { name = "?" }).name },
 		{ "🏠 Tirahan", if player:GetAttribute("District") then Config.city(player:GetAttribute("District")).name else "Wala pa" },
 		{ "🎂 Edad", tostring(player:GetAttribute("Age") or "?") .. " taong gulang" },
 	}
@@ -7562,7 +8054,7 @@ function Menus.openCars()
 		"🚗 Casa · Dakila Motors",
 		if licensed
 			then "Pumili ng sasakyan. May dagdag na " .. Util.formatPesos(Config.CarUpkeepPerDay) .. "/araw bawat kotse para sa gasolina at rehistro."
-			else "🪪 Kailangan mo muna ng driver's license. Mag-exam sa LTO dito sa Sentro (8AM–5PM).",
+			else "🪪 Kailangan mo muna ng driver's license. Mag-exam sa LTO dito sa Makati (8AM–5PM).",
 		rows
 	)
 end
@@ -7628,7 +8120,7 @@ end
 
 return Menus
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX32"><Properties><string name="Name">Theme</string><ProtectedString name="Source"><![CDATA[--[[
+<Item class="ModuleScript" referent="RBX33"><Properties><string name="Name">Theme</string><ProtectedString name="Source"><![CDATA[--[[
 	Theme — colours, fonts and a tiny `create` helper for building UI in code.
 	Palette borrows from the Philippine flag (blue, red, sun-yellow) over warm wood tones.
 ]]

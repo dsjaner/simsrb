@@ -1,6 +1,6 @@
 --[[
 	LotService — residential lots in each of the city's three districts.
-	Baybay Alon and San Bukid lots have a bahay kubo; Sentro lots have a concrete bungalow.
+	Each district sets its house style in Config.Cities[..].house (all bungalows for the Metro Manila beta).
 	Players choose their district (first time: free; later: at the Barangay Hall).
 	If that district is full on this server, they get any free lot instead.
 
@@ -102,6 +102,9 @@ local function claim(lot: Lot, player: Player)
 	lot.model:SetAttribute("OwnerUserId", player.UserId)
 	player:SetAttribute("LotIndex", lot.index)
 	player:SetAttribute("HomeCity", lot.city)
+	-- for the 🗺️ map's "Bahay mo" pin (the client can't see far-away lots while streaming)
+	player:SetAttribute("HomeX", math.floor(lot.origin.Position.X))
+	player:SetAttribute("HomeZ", math.floor(lot.origin.Position.Z))
 	setSign(lot, "Bahay ni " .. player.DisplayName)
 end
 

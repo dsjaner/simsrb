@@ -232,7 +232,6 @@ end
 -- "Ako" — your own private identity. Nobody else can see this (only your age is public).
 local function renderIdentity()
 	local rows = {
-		{ "🧳 Probinsya", (Config.Provinces[player:GetAttribute("Province")] or { name = "?" }).name },
 		{ "🏠 Tirahan", if player:GetAttribute("District") then Config.city(player:GetAttribute("District")).name else "Wala pa" },
 		{ "🎂 Edad", tostring(player:GetAttribute("Age") or "?") .. " taong gulang" },
 	}
@@ -619,7 +618,7 @@ function Menus.openCars()
 		"🚗 Casa · Dakila Motors",
 		if licensed
 			then "Pumili ng sasakyan. May dagdag na " .. Util.formatPesos(Config.CarUpkeepPerDay) .. "/araw bawat kotse para sa gasolina at rehistro."
-			else "🪪 Kailangan mo muna ng driver's license. Mag-exam sa LTO dito sa Sentro (8AM–5PM).",
+			else "🪪 Kailangan mo muna ng driver's license. Mag-exam sa LTO dito sa Makati (8AM–5PM).",
 		rows
 	)
 end

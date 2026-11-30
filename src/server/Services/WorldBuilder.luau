@@ -1,10 +1,15 @@
 --[[
-	WorldBuilder — builds the world at server start: ONE city, Lungsod ng Dakila,
-	with three districts along Dakila Avenue. Everyone can drive or walk anywhere.
+	WorldBuilder — builds the world at server start: ONE city, Kalakhang Maynila
+	(a Metro Manila-style map), with three districts along EDSA. The MRT runs above
+	EDSA, the Pasig River crosses it, Manila Bay is to the west and Laguna de Bay to
+	the south-east. Everyone can drive or walk anywhere.
 
-	   Baybay Alon (x≈0) ══ Dakila Avenue ══ Sentro (x≈800) ══ Dakila Avenue ══ San Bukid (x≈1600)
+	   Manila Bay | Maynila (x≈0) ══ EDSA ═╪═ Ilog Pasig ══ Makati (x≈800) ══ EDSA ══ Marikina (x≈1600)
+	                                                                          Laguna de Bay ↘
 
-	Baybay Alon close-up (top view, +X east, +Z north):
+	Positions of the main places are repeated in Config.MapPlaces for the 🗺️ map.
+
+	Maynila close-up (top view, +X east, +Z north):
 
 	              [Lot1]   [Lot2]   [Lot3]                [Simbahan]
 	   beach  ─────────── ring road ───────────
@@ -101,8 +106,9 @@ local function buildGround()
 	-- beach & sea
 	part({ Name = "Buhangin", Size = V(62, 1.6, 600), CFrame = CF(-131, -0.6, 0), Color = C(236, 214, 160), Material = MAT.Sand })
 	local terrain = workspace.Terrain
-	terrain:FillBlock(CF(-245, -10, 0), V(190, 4, 600), Enum.Material.Sand)
-	terrain:FillBlock(CF(-245, -4, 0), V(190, 8, 600), Enum.Material.Water)
+	-- Manila Bay
+	terrain:FillBlock(CF(-260, -10, -100), V(240, 4, 920), Enum.Material.Sand)
+	terrain:FillBlock(CF(-260, -4, -100), V(240, 8, 920), Enum.Material.Water)
 	terrain.WaterColor = C(40, 150, 170)
 	terrain.WaterTransparency = 0.6
 	terrain.WaterWaveSize = 0.12
@@ -223,8 +229,8 @@ end
 local function buildEastSide()
 	-- Jeepney terminal
 	place("Shed", Util.facing(V(115, 0.2, 16), V(115, 0.2, 0)))
-	place("Jeepney", CF(112, 0.2, 5) * CFrame.Angles(0, math.pi / 2, 0), "BAYAN - PALENGKE")
-	place("Jeepney", CF(138, 0.2, 5) * CFrame.Angles(0, math.pi / 2, 0), "BARANGAY - BAYBAY")
+	place("Jeepney", CF(112, 0.2, 5) * CFrame.Angles(0, math.pi / 2, 0), "QUIAPO - DIVISORIA")
+	place("Jeepney", CF(138, 0.2, 5) * CFrame.Angles(0, math.pi / 2, 0), "CUBAO - QUIAPO")
 
 	-- Palengke (wet & dry market)
 	part({ Size = V(42, 0.2, 18), CFrame = CF(115, 0.1, -30), Color = C(170, 165, 155), Material = MAT.Concrete })
@@ -232,7 +238,7 @@ local function buildEastSide()
 		place("Palengke", CF(x, 0.2, -28), i)
 	end
 	local signPost = part({ Size = V(16, 2.4, 0.4), CFrame = CF(115, 10.5, -19), Color = C(30, 110, 60) })
-	Util.surfaceText(signPost, Enum.NormalId.Back, "PALENGKE NG BAYAN", C(255, 240, 200))
+	Util.surfaceText(signPost, Enum.NormalId.Back, "PALENGKE NG MAYNILA", C(255, 240, 200))
 	for _, x in { 108, 122 } do
 		part({ Size = V(0.4, 10, 0.4), CFrame = CF(x, 5.2, -19), Color = Models.Palette.metal, Material = MAT.Metal })
 	end
@@ -344,46 +350,152 @@ local function jeepStop(cf: CFrame, text: string)
 end
 
 local function buildBaybayExtras()
-	jeepStop(facingRoad(V(195, 0.2, 20), 0), "SAKAYAN NG JEEP · BAYBAY ALON")
+	jeepStop(facingRoad(V(195, 0.2, 20), 0), "SAKAYAN NG JEEP · MAYNILA")
 	place("Building", facingRoad(V(230, 0.2, 32), 0), 14, 10, 7, C(255, 220, 120), "PADALA CENTER", "PadalaCenter")
 	place("Building", Util.facing(V(112, 0.2, -62), V(112, 0.2, 0)), 18, 12, 8, C(220, 230, 240), "PESO OFFICE", "PESO")
 	place("Building", facingRoad(V(95, 0.2, 32), 0), 16, 12, 7, C(245, 245, 245), "RURAL HEALTH UNIT", "RHU")
-	place("Building", facingRoad(V(145, 0.2, 30), 0), 18, 12, 8, C(250, 230, 150), "PAARALANG BAYBAY ALON", "Paaralan")
+	place("Building", facingRoad(V(145, 0.2, 30), 0), 18, 12, 8, C(250, 230, 150), "PAARALANG ELEMENTARYA NG MAYNILA", "Paaralan")
 	place("ConstructionSite", facingRoad(V(170, 0.2, -40), 0))
 	place("Palayan", facingRoad(V(225, 0.2, -45), 0), 11)
 	place("Kalabaw", CF(240, 0.2, -66) * CFrame.Angles(0, 0.8, 0))
 	place("Pantalan", CF(-150, 0.2, -90) * CFrame.Angles(0, math.pi / 2, 0))
-	arch(V(260, 0.2, 0), "DISTRITO NG BAYBAY ALON", C(40, 110, 170))
+	arch(V(260, 0.2, 0), "LUNGSOD NG MAYNILA", C(40, 110, 170))
 end
 
 --------------------------------------------------------------------------
 -- Dakila Avenue: the stretches of road and open land between districts
 --------------------------------------------------------------------------
 local AVENUE_GAPS = {
-	{ from = 150, to = 565, groundFrom = 310 }, -- Baybay Alon → Sentro
-	{ from = 1035, to = 1365, groundFrom = 1035 }, -- Sentro → San Bukid
+	{ from = 150, to = 565, groundFrom = 310 }, -- Maynila → Makati (crosses the Pasig)
+	{ from = 1035, to = 1365, groundFrom = 1035 }, -- Makati → Marikina
 }
+local RIVER = Config.MapAreas.PasigRiver
+local MRT_Z = Config.MapAreas.MRT.z
+local MRT_Y = 26
+
+local BILLBOARDS = {
+	"BAWAL UMIHI DITO",
+	"BAWAL TUMAWID · NAKAMAMATAY",
+	"SALE! 50% OFF SA METRO MALL",
+	"WALANG PASOK BUKAS? ABANGAN!",
+	"MAG-INGAT SA PAGMAMANEHO",
+	"IPON MUNA BAGO LUHO",
+}
+
+local function billboard(pos: Vector3, text: string, color: Color3)
+	for _, dx in { -7, 7 } do
+		part({ Size = V(0.8, 16, 0.8), CFrame = CF(pos + V(dx, 8, 0)), Color = Models.Palette.metal, Material = MAT.Metal })
+	end
+	local board = part({ Size = V(22, 8, 0.6), CFrame = CF(pos + V(0, 19, 0)), Color = color, Material = MAT.SmoothPlastic })
+	-- readable from both directions of traffic
+	Util.surfaceText(board, Enum.NormalId.Front, text, C(255, 255, 255))
+	Util.surfaceText(board, Enum.NormalId.Back, text, C(255, 255, 255))
+end
+
+-- MRT: an elevated line on concrete pillars above EDSA, with a parked train.
+local function buildMRT()
+	local fromX, toX = 245, 1400
+	local len = toX - fromX
+	local midX = (fromX + toX) / 2
+	local concrete = C(185, 180, 170)
+	part({ Name = "MRT", Size = V(len, 2, 14), CFrame = CF(midX, MRT_Y, MRT_Z), Color = concrete, Material = MAT.Concrete })
+	for _, dz in { -4.5, 4.5 } do
+		part({ Size = V(len, 0.4, 0.4), CFrame = CF(midX, MRT_Y + 1.2, MRT_Z + dz - 1.5), Color = Models.Palette.metal, Material = MAT.Metal, CanCollide = false })
+		part({ Size = V(len, 0.4, 0.4), CFrame = CF(midX, MRT_Y + 1.2, MRT_Z + dz + 1.5), Color = Models.Palette.metal, Material = MAT.Metal, CanCollide = false })
+	end
+	-- pillars only where the ground is free (gaps, plus clear spots in Makati)
+	local pillars = { 600, 735, 865, 1030 }
+	for x = 260, 555, 40 do
+		if math.abs(x - RIVER.x) > RIVER.width / 2 + 4 then
+			table.insert(pillars, x)
+		end
+	end
+	for x = 1045, 1360, 40 do
+		table.insert(pillars, x)
+	end
+	for _, x in pillars do
+		part({ Size = V(3, MRT_Y - 1, 3), CFrame = CF(x, (MRT_Y - 1) / 2, MRT_Z), Color = concrete, Material = MAT.Concrete })
+		part({ Size = V(3, 2, 14), CFrame = CF(x, MRT_Y - 2, MRT_Z), Color = concrete, Material = MAT.Concrete })
+	end
+	-- stations (roofed platforms) at each district's edge
+	for _, spec in { { 270, "MRT · MAYNILA" }, { 590, "MRT · MAKATI" }, { 1010, "MRT · AYALA" }, { 1385, "MRT · MARIKINA" } } do
+		local x = spec[1]
+		part({ Size = V(40, 1, 22), CFrame = CF(x, MRT_Y + 0.5, MRT_Z), Color = C(160, 160, 160), Material = MAT.Concrete })
+		part({ Size = V(42, 0.6, 24), CFrame = CF(x, MRT_Y + 9, MRT_Z), Color = C(40, 90, 160), Material = MAT.CorrodedMetal })
+		local sign = part({ Size = V(16, 2.4, 0.4), CFrame = CF(x, MRT_Y + 7, MRT_Z + 12.2), Color = C(30, 30, 30) })
+		Util.surfaceText(sign, Enum.NormalId.Front, spec[2], C(255, 210, 60))
+		Util.surfaceText(sign, Enum.NormalId.Back, spec[2], C(255, 210, 60))
+	end
+	-- a parked 3-car train
+	for i = 0, 2 do
+		local x = 470 + i * 21
+		local car = part({ Size = V(20, 7, 8), CFrame = CF(x, MRT_Y + 5, MRT_Z - 3), Color = C(235, 235, 240), Material = MAT.SmoothPlastic })
+		part({ Size = V(20.1, 1.2, 8.1), CFrame = CF(x, MRT_Y + 3, MRT_Z - 3), Color = C(30, 80, 170), Material = MAT.SmoothPlastic, CanCollide = false })
+		part({ Size = V(16, 2, 8.2), CFrame = CF(x, MRT_Y + 6, MRT_Z - 3), Color = C(120, 170, 200), Material = MAT.Glass, Transparency = 0.4, CanCollide = false })
+		car.Name = "MRTTren"
+	end
+end
+
+-- Ilog Pasig: a river crossing EDSA between Maynila and Makati, with a bridge.
+local function buildRiver()
+	local terrain = workspace.Terrain
+	terrain:FillBlock(CF(RIVER.x, -9, 0), V(RIVER.width, 4, 600), Enum.Material.Mud)
+	terrain:FillBlock(CF(RIVER.x, -4, 0), V(RIVER.width, 7, 600), Enum.Material.Water)
+	for _, z in { -12, 12 } do
+		part({ Size = V(RIVER.width + 10, 2.5, 1), CFrame = CF(RIVER.x, 1.45, z), Color = C(200, 195, 185), Material = MAT.Concrete })
+	end
+	part({ Size = V(RIVER.width + 10, 6, 24), CFrame = CF(RIVER.x, -2.8, 0), Color = C(170, 165, 155), Material = MAT.Concrete })
+	local sign = part({ Size = V(14, 2.4, 0.4), CFrame = CF(RIVER.x, 4.5, 12.6), Color = C(20, 90, 60) })
+	Util.surfaceText(sign, Enum.NormalId.Front, "ILOG PASIG", C(255, 255, 255))
+	Util.surfaceText(sign, Enum.NormalId.Back, "ILOG PASIG", C(255, 255, 255))
+end
 
 local function buildAvenue()
 	local grass = C(98, 160, 72)
 	local rng = Random.new(5)
 	for _, gap in AVENUE_GAPS do
-		local len = gap.to - gap.groundFrom
-		part({ Name = "Lupa", Size = V(len, 2, 600), CFrame = CF((gap.groundFrom + gap.to) / 2, -1, 0), Color = grass, Material = MAT.Grass })
-		roadPath({ V(gap.from, 0.2, 0), V(gap.to, 0.2, 0) }, 22, 40, grass)
+		-- ground, leaving a channel for the river
+		local a, b = gap.groundFrom, gap.to
+		local riverL, riverR = RIVER.x - RIVER.width / 2, RIVER.x + RIVER.width / 2
+		local pieces = if a < riverL and b > riverR then { { a, riverL }, { riverR, b } } else { { a, b } }
+		for _, piece in pieces do
+			local len = piece[2] - piece[1]
+			part({ Name = "Lupa", Size = V(len, 2, 600), CFrame = CF((piece[1] + piece[2]) / 2, -1, 0), Color = grass, Material = MAT.Grass })
+		end
+		roadPath({ V(gap.from, 0.2, 0), V(gap.to, 0.2, 0) }, 26, 30, C(150, 150, 145))
 		for x = gap.from + 40, gap.to - 30, 60 do
-			place("StreetLamp", facingRoad(V(x, 0.2, if (x // 60) % 2 == 0 then 14 else -14), 0))
-			local sz = if rng:NextNumber() < 0.5 then -1 else 1
-			place("CoconutTree", CF(x + rng:NextNumber(-15, 15), 0.2, sz * rng:NextNumber(30, 120)), rng:NextInteger(1, 9999))
+			if math.abs(x - RIVER.x) > RIVER.width then
+				place("StreetLamp", facingRoad(V(x, 0.2, if (x // 60) % 2 == 0 then 16 else -16), 0))
+			end
+		end
+		-- Ortigas/Mandaluyong-style towers along EDSA
+		for x = gap.from + 70, gap.to - 50, 90 do
+			if math.abs(x - RIVER.x) > RIVER.width + 20 then
+				local sz = if rng:NextNumber() < 0.5 then -1 else 1
+				place("Tower", facingRoad(V(x, 0.2, sz * rng:NextNumber(110, 220)), 0), rng:NextInteger(20, 30), rng:NextInteger(18, 26), rng:NextInteger(8, 24),
+					Color3.fromHSV(rng:NextNumber(0.5, 0.65), rng:NextNumber(0.05, 0.25), rng:NextNumber(0.55, 0.85)))
+			end
 		end
 	end
-	for i, x in { 420, 1200 } do
-		place("Bundok", CF(x, 0, if i % 2 == 0 then 360 else -360), V(260, 70, 160), C(80, 140, 70))
+	local colors = { C(206, 17, 38), C(0, 56, 168), C(230, 140, 20), C(40, 150, 80), C(120, 60, 160), C(30, 30, 30) }
+	for i, x in { 340, 520, 1080, 1180, 1280, 380 } do
+		billboard(V(x, 0.2, if i % 2 == 0 then 44 else 60), BILLBOARDS[i], colors[i])
 	end
+	buildRiver()
+	buildMRT()
+
+	-- Laguna de Bay to the south-east, and the Sierra Madre on the eastern horizon
+	local lake = Config.MapAreas.LagunaDeBay
+	local terrain = workspace.Terrain
+	local cx, cz = (lake.minX + lake.maxX) / 2, (lake.minZ + lake.maxZ) / 2
+	local size = V(lake.maxX - lake.minX, 0, lake.maxZ - lake.minZ)
+	terrain:FillBlock(CF(cx, -10, cz), V(size.X, 4, size.Z), Enum.Material.Sand)
+	terrain:FillBlock(CF(cx, -4, cz), V(size.X, 8, size.Z), Enum.Material.Water)
+	place("Bundok", CF(2060, 0, 0), V(240, 130, 640), C(70, 130, 65))
 end
 
 --------------------------------------------------------------------------
--- Sentro (downtown)
+-- Makati (CBD)
 --------------------------------------------------------------------------
 -- Car on display at the Casa: a real car model, but anchored.
 local function displayCar(cf: CFrame, carId: string)
@@ -407,9 +519,9 @@ local function buildMetro()
 	end
 	part({ Name = "Semento", Size = V(470, 2, 600), CFrame = CF(at(0, -1, 0)), Color = C(150, 150, 145), Material = MAT.Pavement })
 	road(CF(at(0, 0.1, 0)), V(470, 0.2, 24), false)
-	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA SENTRO", C(170, 40, 50))
+	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA MAKATI", C(170, 40, 50))
 
-	jeepStop(facingRoad(at(-205, 0.2, -20), O.Z), "SAKAYAN NG JEEP · SENTRO")
+	jeepStop(facingRoad(at(-205, 0.2, -20), O.Z), "SAKAYAN NG JEEP · MAKATI")
 
 	-- adulting errands: LTO, Government Center, Padala, City Hall, Casa
 	place("Building", facingRoad(at(-90, 0.2, 48), O.Z), 20, 14, 9, C(230, 235, 245), "LTO", "LTO")
@@ -421,17 +533,17 @@ local function buildMetro()
 	displayCar(CF(at(214, 0.2, 34)) * CFrame.Angles(0, math.rad(-35), 0), "SUV")
 
 	-- north side (face the avenue)
-	place("Building", facingRoad(at(-150, 0.2, 48), O.Z), 30, 20, 16, C(245, 245, 245), "DAKILA GENERAL HOSPITAL", "Ospital")
-	place("Building", facingRoad(at(-30, 0.2, 48), O.Z), 26, 22, 14, C(230, 200, 160), "DAKILA MALL")
+	place("Building", facingRoad(at(-150, 0.2, 48), O.Z), 30, 20, 16, C(245, 245, 245), "OSPITAL NG LUNGSOD", "Ospital")
+	place("Building", facingRoad(at(-30, 0.2, 48), O.Z), 26, 22, 14, C(230, 200, 160), "METRO MALL")
 	place("Tower", facingRoad(at(30, 0.2, 48), O.Z), 24, 20, 12, C(90, 100, 120), "BPO", "DAKILATECH SOLUTIONS")
-	place("Building", facingRoad(at(120, 0.2, 48), O.Z), 36, 22, 14, C(200, 170, 130), "PAMANTASAN NG DAKILA · NIGHT SCHOOL", "Pamantasan")
+	place("Building", facingRoad(at(120, 0.2, 48), O.Z), 36, 22, 14, C(200, 170, 130), "PAMANTASAN NG LUNGSOD · NIGHT SCHOOL", "Pamantasan")
 	-- south side
 	place("Building", facingRoad(at(-150, 0.2, -48), O.Z), 20, 14, 9, C(220, 230, 240), "PESO OFFICE", "PESO")
 	place("ConstructionSite", facingRoad(at(-30, 0.2, -48), O.Z))
 	place("Palengke", facingRoad(at(30, 0.2, -40), O.Z), 7)
 	place("SariSari", facingRoad(at(100, 0.2, -45), O.Z))
 	place("Karinderya", facingRoad(at(168, 0.2, -42), O.Z))
-	place("Jeepney", CF(at(-100, 0.2, -18)) * CFrame.Angles(0, math.pi / 2, 0), "AVENIDA - PALENGKE")
+	place("Jeepney", CF(at(-100, 0.2, -18)) * CFrame.Angles(0, math.pi / 2, 0), "AYALA - GUADALUPE")
 
 	-- skyline
 	local rng = Random.new(21)
@@ -448,7 +560,7 @@ local function buildMetro()
 end
 
 --------------------------------------------------------------------------
--- San Bukid (farm district)
+-- Marikina (riverside, with farmland at the city's edge)
 --------------------------------------------------------------------------
 local function buildBukid()
 	local O = Config.Cities.SanBukid.origin
@@ -457,14 +569,14 @@ local function buildBukid()
 	end
 	part({ Name = "Lupa", Size = V(470, 2, 600), CFrame = CF(at(0, -1, 0)), Color = C(104, 165, 70), Material = MAT.Grass })
 	road(CF(at(0, 0.1, 0)), V(470, 0.2, 16), false)
-	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA SAN BUKID", C(60, 120, 60))
-	jeepStop(facingRoad(at(-205, 0.2, -20), O.Z), "SAKAYAN NG JEEP · SAN BUKID")
+	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA MARIKINA", C(60, 120, 60))
+	jeepStop(facingRoad(at(-205, 0.2, -20), O.Z), "SAKAYAN NG JEEP · MARIKINA")
 	place("Building", facingRoad(at(-100, 0.2, 45), O.Z), 16, 12, 8, C(235, 225, 200), "BARANGAY HALL", "BarangayHall")
 
 	-- north side
 	place("Simbahan", facingRoad(at(-160, 0, 40), O.Z))
 	place("Building", facingRoad(at(-40, 0.2, 45), O.Z), 16, 12, 7, C(245, 245, 245), "RURAL HEALTH UNIT", "RHU")
-	place("Building", facingRoad(at(30, 0.2, 48), O.Z), 26, 16, 8, C(250, 230, 150), "PAARALANG SAN BUKID", "Paaralan")
+	place("Building", facingRoad(at(30, 0.2, 48), O.Z), 26, 16, 8, C(250, 230, 150), "PAARALANG ELEMENTARYA NG MARIKINA", "Paaralan")
 	place("Building", facingRoad(at(120, 0.2, 45), O.Z), 16, 12, 7, C(220, 230, 240), "PESO OFFICE", "PESO")
 	place("SariSari", facingRoad(at(180, 0.2, 42), O.Z))
 	-- south side: rice fields and work
@@ -473,7 +585,7 @@ local function buildBukid()
 	end
 	place("Palengke", facingRoad(at(-25, 0.2, -42), O.Z), 3)
 	place("ConstructionSite", facingRoad(at(35, 0.2, -50), O.Z))
-	place("Jeepney", CF(at(-80, 0.2, 12)) * CFrame.Angles(0, math.pi / 2, 0), "SAN BUKID - BAYAN")
+	place("Jeepney", CF(at(-80, 0.2, 12)) * CFrame.Angles(0, math.pi / 2, 0), "MARIKINA - CUBAO")
 	place("Kalabaw", CF(at(-130, 0, -76)) * CFrame.Angles(0, 0.4, 0))
 	place("Kalabaw", CF(at(125, 0, -78)) * CFrame.Angles(0, -1.1, 0))
 

@@ -11,7 +11,7 @@ local Config = {}
 
 Config.GameName = "Bahay Buhay"
 Config.Version = "0.2.0-beta"
-Config.CityName = "Lungsod ng Dakila" -- the one big city; its districts are in Config.Cities
+Config.CityName = "Kalakhang Maynila" -- Metro Manila: the one big city; its districts are in Config.Cities
 
 Config.StartingPesos = 1000 -- "puhunan" for new players
 Config.DayLengthMinutes = 14 -- real-time minutes per in-game day
@@ -461,13 +461,13 @@ Config.NPCs = {
 		lines = { "Apo, nagsimba ka na ba?", "Mag-ingat ka sa daan.", "Kumain ka nang marami, ang payat mo!" } },
 	{ id = "KuyaJun", name = "Kuya Jun", station = "NPC_Kapitbahay", home = Vector3.new(100, 0.2, 16),
 		skin = C(150, 100, 68), shirt = C(240, 200, 60), pants = C(50, 50, 60), accessory = "Towel", walkSpeed = 8,
-		lines = { "Bayan! Bayan! Sakay na!", "Barya lang po sa umaga.", "Traffic na naman sa kanto." } },
+		lines = { "Cubao! Cubao! Sakay na!", "Barya lang po sa umaga.", "Traffic na naman sa EDSA." } },
 	{ id = "AteJoy", name = "Ate Joy", station = "NPC_Kapitbahay", home = Vector3.new(830, 0.3, 26),
 		skin = C(200, 145, 110), shirt = C(60, 90, 160), pants = C(40, 40, 50), accessory = "Towel", walkSpeed = 9,
-		lines = { "Kakagaling ko lang sa night shift...", "Ang mahal ng upa dito sa Sentro!", "Uuwi ako sa probinsya sa Pasko." } },
+		lines = { "Kakagaling ko lang sa night shift...", "Ang mahal ng upa dito sa Makati!", "Uuwi ako sa probinsya sa Pasko." } },
 	{ id = "TatayAmbo", name = "Tatay Ambo", station = "NPC_Lola", home = Vector3.new(1500, 0.3, -28),
 		skin = C(150, 98, 64), shirt = C(235, 235, 225), pants = C(70, 60, 50), accessory = "Salakot", walkSpeed = 5,
-		lines = { "Sana umulan na para sa palay.", "Ang mga anak ko, nasa Maynila na lahat.", "Masarap ang buhay sa bukid, apo." } },
+		lines = { "Sana hindi na bumaha ulit dito sa Marikina.", "Ang mga anak ko, sa Makati na lahat nagtatrabaho.", "Dati puro taniman dito, apo." } },
 }
 
 Config.NPCById = {}
@@ -477,7 +477,7 @@ end
 
 --------------------------------------------------------------------------
 -- IDENTITY — "Dais ng Kapalaran" (Dice of Fortune).
--- Everyone starts as a young adult who just moved to the city ("bagong salta").
+-- Everyone starts as a young adult who just moved out of their parents' house ("bumukod").
 -- Three privilege metrics, each with 3 tiers (1 = low, 2 = middle, 3 = high).
 -- FIRST LOGIN: roll 2d6 per metric; the sum sets the tier (see Config.tierFromSum).
 -- EVERY NEW DAY YOU LOG IN: roll again for ONE metric you choose. If the roll beats
@@ -485,7 +485,7 @@ end
 -- The same daily roll also sets today's luck ("Swerte ng Araw").
 -- None of these are shown to other players. Only AGE is public.
 --------------------------------------------------------------------------
-Config.StartAge = 22 -- adults only: fresh graduate / bagong salta age
+Config.StartAge = 22 -- adults only: fresh graduate who just "bumukod" (moved out)
 Config.DaysPerYear = 7 -- in-game days (while you're online) per year of age
 
 Config.MetricOrder = { "Yaman", "Swerte", "DNA" }
@@ -577,43 +577,36 @@ function Config.xpMultiplier(source: Instance, skill: string?): number
 	return mult
 end
 
--- Where you came from before moving to the city. Flavour for parent texts and pasalubong.
-Config.ProvinceOrder = { "Bicol", "Ilocos", "Pampanga", "Cebu", "Iloilo", "Davao" }
-Config.Provinces = {
-	Bicol = { name = "Bicol", icon = "🌋", pasalubong = "pili nuts", dish = "Bicol Express" },
-	Ilocos = { name = "Ilocos", icon = "🏛️", pasalubong = "chichacorn", dish = "bagnet" },
-	Pampanga = { name = "Pampanga", icon = "🍳", pasalubong = "tocino", dish = "sisig" },
-	Cebu = { name = "Cebu", icon = "🐷", pasalubong = "danggit", dish = "lechon" },
-	Iloilo = { name = "Iloilo", icon = "🍜", pasalubong = "biscocho", dish = "La Paz batchoy" },
-	Davao = { name = "Davao", icon = "🍈", pasalubong = "durian candy", dish = "kinilaw" },
-}
-
 -- Adults start with schooling that already happened (based on starting Yaman).
 -- Night school at the Pamantasan can raise it later.
 Config.StartEducationByYaman = { "highschool", "vocational", "college" }
 
 --------------------------------------------------------------------------
--- ONE CITY, THREE DISTRICTS. Everyone can go anywhere; you choose where you live.
--- (Kept under the name Config.Cities so older code paths still work.)
+-- ONE CITY (Kalakhang Maynila), THREE DISTRICTS on EDSA. Everyone can go anywhere;
+-- you choose where you live. Internal ids stay BaybayAlon / Sentro / SanBukid so
+-- older saves keep working; players see the names below.
 --------------------------------------------------------------------------
 Config.CityOrder = { "BaybayAlon", "Sentro", "SanBukid" }
 Config.Cities = {
 	BaybayAlon = {
-		name = "Baybay Alon", icon = "🌊", kind = "Distrito sa tabing-dagat",
-		desc = "Dagat, pangingisda, at plaza ng barangay. Sakto ang upa.",
-		costMult = 1.0, payMult = 1.0, house = "Kubo", rent = 80,
+		name = "Maynila", icon = "⛪", kind = "Lumang Maynila · Manila Bay",
+		desc = "Baywalk, simbahan, palengke at plaza ng barangay. Sakto ang upa.",
+		color = C(214, 120, 90),
+		costMult = 1.0, payMult = 1.0, house = "Bungalow", rent = 80,
 		origin = Vector3.new(0, 0, 0), spawn = Vector3.new(-2, 3, -22),
 	},
 	Sentro = {
-		name = "Sentro", icon = "🏙️", kind = "Downtown",
-		desc = "BPO, ospital, mall at LTO. Mahal ang upa pero malapit sa trabaho.",
+		name = "Makati", icon = "🏙️", kind = "CBD",
+		desc = "BPO, ospital, mall, LTO at Casa. Mahal ang upa pero malapit sa trabaho.",
+		color = C(90, 120, 200),
 		costMult = 1.3, payMult = 1.25, house = "Bungalow", rent = 160,
 		origin = Vector3.new(800, 0, 0), spawn = Vector3.new(800, 3, -20),
 	},
 	SanBukid = {
-		name = "San Bukid", icon = "🌾", kind = "Distrito sa bukid",
-		desc = "Palayan at kalabaw. Pinakamura ang upa, malayo sa Sentro.",
-		costMult = 0.85, payMult = 0.9, house = "Kubo", rent = 50,
+		name = "Marikina", icon = "👟", kind = "Riverside · may taniman pa",
+		desc = "Malinis at tahimik, may taniman sa gilid ng lungsod. Pinakamura ang upa, malayo sa Makati.",
+		color = C(110, 170, 90),
+		costMult = 0.85, payMult = 0.9, house = "Bungalow", rent = 50,
 		origin = Vector3.new(1600, 0, 0), spawn = Vector3.new(1600, 3, -20),
 	},
 }
@@ -663,18 +656,18 @@ Config.Professions = {
 	Doktor = { label = "Doktor", english = "Doctor", icon = "🥼", education = "medicine", job = "Manggamot", cities = { "Sentro" } },
 }
 
--- Parents' jobs by starting Yaman tier. Parents stay in the province and are never
--- shown as characters, only through text messages.
+-- Parents' jobs by starting Yaman tier. Parents live in another part of the city
+-- and are never shown as characters, only through text messages.
 Config.ParentJobs = { { "Mangingisda", "Magsasaka", "Tindero" }, { "Guro", "Drayber", "Karpintero" }, { "Seaman", "Nars", "Doktor" } }
 
 Config.ParentIntro = {
-	"📱 Mama: Anak, kahit mahirap ang buhay natin, nandito lang kami. Kayod lang sa lungsod!",
-	"📱 Papa: Ingat ka palagi diyan sa lungsod, anak. Tumawag ka kung may kailangan ka.",
+	"📱 Mama: Anak, kahit mahirap ang buhay natin, nandito lang kami. Kayod lang!",
+	"📱 Papa: Ingat ka palagi sa biyahe, anak. Tumawag ka kung may kailangan ka.",
 	"📱 Mama: Anak, huwag mong sasayangin ang mga oportunidad mo, ha? Proud kami sa'yo.",
 }
 
 --------------------------------------------------------------------------
--- JEEPNEY STOPS — cheap fast travel between districts (for players without a car).
+-- JEEPNEY STOPS on EDSA — cheap fast travel between districts (for players without a car).
 -- A ride may bring a surprise event, weighted by Swerte and today's luck.
 --------------------------------------------------------------------------
 Config.JeepFarePerHop = 13 -- per district crossed
@@ -693,12 +686,12 @@ Config.TripEvents = {
 	{ id = "Idlip", good = true, weight = 15, effects = { Energy = 15 }, text = "😴 Nakaidlip ka sa biyahe. Ang sarap!" },
 	{ id = "Dukot", good = false, weight = 10, pesos = { -80, -20 }, text = "😱 Nadukutan ka! Nawala ang %s. Ingat sa gamit!" },
 	{ id = "Flat", good = false, weight = 12, effects = { Fun = -10 }, text = "🛞 Na-flat ang gulong ng jeep. Ang tagal maghintay..." },
-	{ id = "Traffic", good = false, weight = 15, effects = { Energy = -10, Fun = -5 }, text = "🚗 Grabe ang traffic sa Dakila Avenue..." },
+	{ id = "Traffic", good = false, weight = 15, effects = { Energy = -10, Fun = -5 }, text = "🚗 Grabe ang traffic sa EDSA..." },
 	{ id = "Sukli", good = false, weight = 10, effects = { Fun = -8 }, text = "😤 Nakalimutan ng drayber ang sukli mo. Nahiya ka nang maningil..." },
 }
 
 --------------------------------------------------------------------------
--- CARS — buy at the Casa in Sentro (needs a driver's license from the LTO).
+-- CARS — buy at the Casa in Makati (needs a driver's license from the LTO).
 -- Spawn your car with the 🚗 button. Only you can drive it; friends can ride along.
 --------------------------------------------------------------------------
 Config.CarOrder = { "Kakarag", "Multicab", "OwnerJeep", "SUV" }
@@ -735,7 +728,7 @@ Config.Challenges = {
 	UnangKotse = { title = "Unang Kotse", icon = "🚗", desc = "Bumili ng sariling sasakyan sa Casa.", event = "car", goal = 1, reward = 500 },
 	BayadLahat = { title = "Walang Utang", icon = "🧾", desc = "Mabayaran nang buo ang upa at bills 3 umaga nang sunod-sunod.", event = "billStreak", goal = 3, reward = 300 },
 	Ipon = { title = "Ipon Challenge", icon = "🐷", desc = "Magkaroon ng ₱5,000 na ipon nang sabay.", event = "savings", goal = 5000, reward = 0, perk = "Matipid" },
-	Padala = { title = "Padala sa Pamilya", icon = "💌", desc = "Magpadala ng pera sa pamilya mo sa probinsya, 2 beses.", event = "padala", goal = 2, reward = 0, perk = "Pagpapala" },
+	Padala = { title = "Tulong sa Pamilya", icon = "💌", desc = "Magpadala ng pera sa pamilya mo, 2 beses.", event = "padala", goal = 2, reward = 0, perk = "Pagpapala" },
 	Kusinero = { title = "Marunong Nang Magluto", icon = "🍳", desc = "Magluto ng 5 ulam sa sariling kalan.", event = "cook", goal = 5, reward = 150 },
 	Kapitbahay = { title = "Mabuting Kapitbahay", icon = "🤝", desc = "Maging Kaibigan ng 2 kapitbahay.", event = "friends", goal = 2, reward = 200 },
 	Masipag = { title = "Masipag", icon = "💪", desc = "Tapusin ang 10 shift sa trabaho.", event = "shift", goal = 10, reward = 400, perk = "Masipag" },
@@ -747,6 +740,60 @@ Config.GovIds = {
 	PhilHealth = "PhilHealth",
 	PagIBIG = "Pag-IBIG",
 	TIN = "TIN (BIR)",
+}
+
+--------------------------------------------------------------------------
+-- MAP (🗺️ Mapa button). World positions (X, Z) of places, kept in sync by hand
+-- with WorldBuilder. The map screen draws these over a Metro Manila-style layout.
+-- +X is east, +Z is north.
+--------------------------------------------------------------------------
+Config.MapBounds = { minX = -380, maxX = 1960, minZ = -560, maxZ = 360 }
+Config.MapAreas = {
+	-- water and landmarks drawn on the map (and built in the world)
+	ManilaBay = { label = "Manila Bay", minX = -380, maxX = -140, minZ = -560, maxZ = 360 },
+	PasigRiver = { label = "Ilog Pasig", x = 440, width = 50 },
+	LagunaDeBay = { label = "Laguna de Bay", minX = 1380, maxX = 1960, minZ = -560, maxZ = -300 },
+	EDSA = { label = "EDSA", fromX = 150, toX = 1835, z = 0 },
+	MRT = { label = "MRT", fromX = 150, toX = 1835, z = -34 },
+}
+Config.DistrictBounds = {
+	BaybayAlon = { minX = -140, maxX = 310, minZ = -300, maxZ = 300 },
+	Sentro = { minX = 565, maxX = 1035, minZ = -300, maxZ = 300 },
+	SanBukid = { minX = 1365, maxX = 1835, minZ = -300, maxZ = 300 },
+}
+Config.MapPlaces = {
+	-- Maynila
+	{ district = "BaybayAlon", icon = "⛪", name = "Simbahan", x = 126, z = 52 },
+	{ district = "BaybayAlon", icon = "🏀", name = "Plaza at Basketball Court", x = 10, z = 0 },
+	{ district = "BaybayAlon", icon = "🧺", name = "Palengke", x = 115, z = -30 },
+	{ district = "BaybayAlon", icon = "🏪", name = "Sari-sari ni Aling Nena", x = -38, z = -36 },
+	{ district = "BaybayAlon", icon = "🍛", name = "Karinderya", x = -38, z = 36 },
+	{ district = "BaybayAlon", icon = "🌴", name = "Baywalk", x = -128, z = 0 },
+	{ district = "BaybayAlon", icon = "⚓", name = "Pantalan", x = -150, z = -90 },
+	{ district = "BaybayAlon", icon = "💼", name = "PESO Office", x = 112, z = -62 },
+	{ district = "BaybayAlon", icon = "🏛️", name = "Barangay Hall", x = 125, z = -88 },
+	{ district = "BaybayAlon", icon = "💌", name = "Padala Center", x = 230, z = 32 },
+	{ district = "BaybayAlon", icon = "🚙", name = "Sakayan ng Jeep", x = 195, z = 20 },
+	-- Makati
+	{ district = "Sentro", icon = "🏥", name = "Ospital", x = 650, z = 48 },
+	{ district = "Sentro", icon = "🪪", name = "LTO", x = 710, z = 48 },
+	{ district = "Sentro", icon = "🛍️", name = "Metro Mall", x = 770, z = 48 },
+	{ district = "Sentro", icon = "🎧", name = "BPO Tower", x = 830, z = 48 },
+	{ district = "Sentro", icon = "🏢", name = "Government Center", x = 872, z = 48 },
+	{ district = "Sentro", icon = "🎓", name = "Pamantasan (Night School)", x = 920, z = 48 },
+	{ district = "Sentro", icon = "🚗", name = "Casa · Dakila Motors", x = 1000, z = 55 },
+	{ district = "Sentro", icon = "💼", name = "PESO Office", x = 650, z = -48 },
+	{ district = "Sentro", icon = "💌", name = "Padala Center", x = 705, z = -45 },
+	{ district = "Sentro", icon = "🏛️", name = "City Hall", x = 1015, z = -48 },
+	{ district = "Sentro", icon = "🚙", name = "Sakayan ng Jeep", x = 595, z = -20 },
+	-- Marikina
+	{ district = "SanBukid", icon = "⛪", name = "Simbahan", x = 1440, z = 40 },
+	{ district = "SanBukid", icon = "🏛️", name = "Barangay Hall", x = 1500, z = 45 },
+	{ district = "SanBukid", icon = "🏫", name = "Paaralan", x = 1630, z = 48 },
+	{ district = "SanBukid", icon = "💼", name = "PESO Office", x = 1720, z = 45 },
+	{ district = "SanBukid", icon = "🌾", name = "Taniman", x = 1470, z = -50 },
+	{ district = "SanBukid", icon = "🧺", name = "Palengke", x = 1575, z = -42 },
+	{ district = "SanBukid", icon = "🚙", name = "Sakayan ng Jeep", x = 1395, z = -20 },
 }
 
 return Config

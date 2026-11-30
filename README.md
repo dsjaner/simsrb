@@ -1,37 +1,40 @@
 # Bahay Buhay 🏠🇵🇭
 
-A Filipino-themed adulting life-sim for Roblox, inspired by Sims-style games but simpler: you start as a young adult in a Philippine city.
+A Filipino-themed adulting life-sim for Roblox, inspired by Sims-style games but simpler: you start as a young adult in a Metro Manila-style city.
 
-Pick your district, get your own house, look after your needs, earn pesos, get your government IDs and driver's license, buy a car, make friends with the *kapitbahay*, and send padala home.
+Pick your district, get your own house, look after your needs, earn pesos, get your government IDs and driver's license, buy a car, make friends with the *kapitbahay*, and help your family.
 
 Everything (world, buildings, furniture, UI) is made in code from parts, so you don't need to upload any meshes, decals or sounds to start.
 
 ---
 
-## Beta (v0.2) — Adulting sa Lungsod
+## Beta (v0.2) — Adulting sa Metro Manila
 
-You start as a **22-year-old bagong salta**: you just moved from the province to **Lungsod ng Dakila**, one big open city. No childhood stages. The game is about *adulting*: getting your requirements, your first sahod, paying upa, getting a license, buying a car, and sending padala home.
+You start as a **22-year-old who just *bumukod*** (moved out of your parents' house) in **Kalakhang Maynila**, a Metro Manila-style city. No childhood stages. The game is about *adulting*: getting your requirements, your first sahod, paying upa, getting a license, buying a car, and sending help to your family.
 
 ### One city, three districts
-Everyone can go anywhere. You **choose which district you live in** (the first choice is free; later moves cost ₱500 at any Barangay Hall / City Hall, and your furniture comes with you).
+Everyone can go anywhere. You **choose which district you live in**. The first choice is free. Later moves cost ₱500 at any Barangay Hall or City Hall, and your furniture comes with you.
 
-| District | Feel | Upa/day | Prices | Pay | House |
-|---|---|---|---|---|---|
-| 🌊 **Baybay Alon** | Coastal barangay: plaza, beach, fishing, pier | ₱80 | ×1.0 | ×1.0 | Bahay kubo |
-| 🏙️ **Sentro** | Downtown: BPO, hospital, mall, LTO, Government Center, Casa, Pamantasan | ₱160 | ×1.3 | ×1.25 | Bungalow |
-| 🌾 **San Bukid** | Farm district: palayan, kalabaw | ₱50 | ×0.85 | ×0.9 | Bahay kubo |
+| District | Feel | Upa/day | Prices | Pay |
+|---|---|---|---|---|
+| ⛪ **Maynila** | Old Manila by Manila Bay: Baywalk, simbahan, palengke, plaza, pier | ₱80 | ×1.0 | ×1.0 |
+| 🏙️ **Makati** | CBD: BPO, hospital, Metro Mall, LTO, Government Center, Casa, Pamantasan | ₱160 | ×1.3 | ×1.25 |
+| 👟 **Marikina** | Quiet riverside city with farmland at its edge | ₱50 | ×0.85 | ×0.9 |
 
-The districts are joined by **Dakila Avenue** (about 1,700 studs end to end).
+The districts are joined by **EDSA**, about 1,700 studs end to end. The **MRT** runs above it on pillars, with stations at each district. EDSA crosses **Ilog Pasig** on a bridge and is lined with towers and *BAWAL UMIHI DITO*-style billboards. **Manila Bay** lies to the west and **Laguna de Bay** to the south-east.
+
+### 🗺️ Mapa
+Press **M** or the 🗺️ button to open a Metro Manila-style map. It shows Manila Bay, the three districts, EDSA, the MRT, Ilog Pasig, Laguna de Bay, pins for the main places, your house 🏠, and a live dot for where you are. Tap a district or pin to read about it.
 
 ### Dais ng Kapalaran (dice of fortune)
-- **First login:** the server rolls **2d6** for each of 💰 **Yaman** (wealth), 🍀 **Swerte** (luck) and 🧬 **Galing** (talent). A sum of 2–5 is the low tier (28%), 6–8 the middle (44%), 9–12 the high tier (28%). It also picks your **probinsya** (Bicol, Ilocos, Pampanga, Cebu, Iloilo, Davao), a natural talent skill, and your parents' jobs. Your starting Yaman sets your pesos, your daily padala from home, and your schooling (high school / TESDA / college).
+- **First login:** the server rolls **2d6** for each of 💰 **Yaman** (wealth), 🍀 **Swerte** (luck) and 🧬 **Galing** (talent). A sum of 2–5 is the low tier (28%), 6–8 the middle (44%), 9–12 the high tier (28%). It also picks a natural talent skill and your parents' jobs (they live elsewhere in the city and only text you). Your starting Yaman sets your pesos, your daily padala from home, and your schooling (high school / TESDA / college).
 - **Every new day you log in:** pick **one** metric and roll again. If the roll lands in a higher tier, that metric goes **up one tier**. It never goes down, so nothing resets.
   - A **login streak** adds +1 to the roll from day 3 and +2 from day 7. The *Pinagpala* perk adds +1.
   - The same roll sets **today's luck**: 🌧️ Malas na Araw (≤4), ⛅ Karaniwan (5–9), 🌈 Swerteng Araw (10–11), 🎰 JACKPOT (12+, plus ₱500). Today's luck changes jeepney-ride events and your LTO exam chances.
 - Only your **age** is visible to other players. Everything else is in your private 🪪 **Ako** panel.
 
 ### Getting around
-- **Your own car.** Pass the driving exam at the **LTO** in Sentro (₱600 before district pricing, 8AM–5PM; your chance goes up with Pagmamaneho skill and today's luck). Then buy a car at the **Casa · Dakila Motors**:
+- **Your own car.** Pass the driving exam at the **LTO** in Makati (₱600 before district pricing, 8AM–5PM; your chance goes up with Pagmamaneho skill and today's luck). Then buy a car at the **Casa · Dakila Motors**:
   - Segunda-manong Kotse ₱6,000 · Multicab ₱12,000 · Owner-Type Jeep ₱20,000 · SUV ₱45,000
   - Press **🚗 Kotse** to bring it out beside you (press again to park it). Walk up and press **E** to drive. **W/S** = gas/reverse, **A/D** = steer, **Space** = get out. On phones, the thumbstick drives.
   - Only you can drive your car. Friends can press **E** to ride in the passenger seats.
@@ -47,14 +50,14 @@ The districts are joined by **Dakila Avenue** (about 1,700 studs end to end).
 | 🚗 Unang Kotse | Buy a car | ₱500 |
 | 🧾 Walang Utang | Pay upa and bills in full 3 mornings in a row | ₱300 |
 | 🐷 Ipon Challenge | Have ₱5,000 at once | **Matipid** perk (−10% bills) |
-| 💌 Padala sa Pamilya | Send ₱500 home twice at a Padala Center | **Pinagpala** perk (+1 daily dice) |
+| 💌 Tulong sa Pamilya | Send ₱500 to your family twice at a Padala Center | **Pinagpala** perk (+1 daily dice) |
 | 🍳 Marunong Nang Magluto | Cook 5 ulam | ₱150 |
 | 🤝 Mabuting Kapitbahay | Become Kaibigan with 2 neighbours | ₱200 |
 | 💪 Masipag | Finish 10 work shifts | ₱400 + **Masipag** perk (+5% pay) |
 | 🎓 Graduate na! | Finish 5 night classes at the Pamantasan | ₱500, and you're a college graduate |
 
 ### Careers
-The **PESO Office** (one in every district) lists 10 professions: Mangingisda, Magsasaka, Tindero, Drayber, Karpintero, Guro, Nars, Call Center Agent, Seaman, Doktor. Some jobs can only be done in certain districts. Guro, Nars and Seaman need college; Doktor needs 12 night classes in total. **Night school** runs 5PM–10PM at the Pamantasan in Sentro.
+The **PESO Office** (one in every district) lists 10 professions: Mangingisda, Magsasaka, Tindero, Drayber, Karpintero, Guro, Nars, Call Center Agent, Seaman, Doktor. Some jobs can only be done in certain districts. Guro, Nars and Seaman need college; Doktor needs 12 night classes in total. **Night school** runs 5PM–10PM at the Pamantasan in Makati.
 
 ### Daily bills
 Every 6AM: **upa** (by district) + **kuryente at tubig** (by furniture) + **car upkeep**, minus the Matipid perk. Pay them in full to keep your Walang Utang streak.
@@ -76,11 +79,11 @@ Every 6AM: **upa** (by district) + **kuryente at tubig** (by furniture) + **car 
 | **Saving** | DataStore saves pesos, needs, skills, relationships and your full furniture layout. |
 | **Multiplayer** | 18 lots (6 per district), one per player. Videoke and basketball give extra Pakikisama when another player is nearby. Friends can ride in your car. |
 
-### The barangay
+### Maynila's barangay
 - **Plaza:** basketball court, Aling Nena's sari-sari store (with hanging *tingi* sachets), karinderya (*turo-turo*), videoke pavilion with monobloc chairs, poso (water pump), monument, and banderitas strung between lamp posts.
 - **East:** jeepney terminal (2 jeepneys), palengke (3 stalls), simbahan with a bell tower, barangay hall.
-- **West:** beach with coconut trees, a cottage, and bangkas with *katig* (outriggers).
-- **Residential:** 6 lots, each with a bahay kubo on stilts (nipa roof, sawali walls, window shutters propped open with *tukod*), a bamboo fence, a name sign, and coconut trees.
+- **West:** Baywalk on Manila Bay with coconut trees, a cottage, and bangkas with *katig* (outriggers).
+- **Residential:** 6 lots, each with a concrete bungalow (window grills, red GI roof, porch), a fence, a name sign, and coconut trees. The bahay kubo model is still in the code (`Config.HouseTypes.Kubo`) if you want it back for a district.
 
 ### Things to buy and do
 | Furniture | Price | Action |
@@ -144,7 +147,8 @@ Make these objects and paste each file's contents in:
 | **R** / **X** / **Q** | Rotate / sell / deselect (in build mode) |
 | **Esc** | Close menus |
 | **W/S/A/D** (in your car) | Gas / reverse / steer. **Space** gets out |
-| Side buttons | 🏠 Bahay (go home) · 🔨 Gawa · 📊 Kasanayan · ❤️ Relasyon · 🪪 Ako · 📋 Hamon · 🚗 Kotse |
+| **M** | Open/close the 🗺️ map |
+| Side buttons | 🏠 Bahay (go home) · 🔨 Gawa · 📊 Kasanayan · ❤️ Relasyon · 🪪 Ako · 📋 Hamon · 🚗 Kotse · 🗺️ Mapa |
 
 ---
 
@@ -158,7 +162,7 @@ src/
   server/                 (ServerScriptService.Server)
     Main.server.luau      bootstrap, player join/leave, autosave, daily bills
     Services/
-      WorldBuilder        lighting, terrain, the three districts and Dakila Avenue
+      WorldBuilder        lighting, terrain, the three districts, EDSA, MRT, Pasig, bays
       LotService          18 lots (6 per district), assignment, moving, signs
       IdentityService     Dais ng Kapalaran: first roll, daily roll, today's luck
       VehicleService      cars (buy, spawn, ownership) and jeepney fast travel
@@ -179,6 +183,7 @@ src/
     CarDrive.luau         drives your car while you're in its DriveSeat (client-owned physics)
     UI/Theme, HUD, Menus  UI building blocks, HUD, station/PESO/district/Casa/jeep menus, side panels
     UI/DiceRoll           first-login and daily dice screens
+    UI/MapView            the 🗺️ Metro Manila map
 ```
 
 State replicates through **player attributes** (`Pesos`, `Need_*`, `Skill_*`, `Rel_*`, `CurrentAction`, `ActionProgress`, `Mood`), so the UI just listens for changes. The server is authoritative for money, needs and placement.

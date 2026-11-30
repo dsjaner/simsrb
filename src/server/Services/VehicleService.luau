@@ -3,7 +3,7 @@
 
 	CARS (sariling sasakyan)
 	  • Get a driver's license at the LTO (ActionService "LicenseExam"), then buy a car
-	    at the Casa in Sentro. Owned cars are saved.
+	    at the Casa in Makati. Owned cars are saved.
 	  • The 🚗 button brings your car out next to you (press again to put it away).
 	  • Only the owner can drive. Friends can hop in the passenger seats.
 	  • While you drive, your client simulates the car (network ownership), see client/CarDrive.
@@ -198,7 +198,7 @@ local function spawnCar(player: Player, carId: any)
 	end
 	local list = VehicleService.owned(player)
 	if #list == 0 then
-		Remotes.notify(player, "🚗 Wala ka pang kotse. Kumuha muna ng lisensya sa LTO, tapos bumili sa Casa sa Sentro.", "warn")
+		Remotes.notify(player, "🚗 Wala ka pang kotse. Kumuha muna ng lisensya sa LTO, tapos bumili sa Casa sa Makati.", "warn")
 		return
 	end
 	local id = if type(carId) == "string" and owns(player, carId) then carId

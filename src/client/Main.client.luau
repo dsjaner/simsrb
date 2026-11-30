@@ -18,6 +18,7 @@ local Menus = require(script.Parent.UI.Menus)
 local BuildMode = require(script.Parent:WaitForChild("BuildMode"))
 local DiceRoll = require(script.Parent.UI:WaitForChild("DiceRoll"))
 local CarDrive = require(script.Parent:WaitForChild("CarDrive"))
+local MapView = require(script.Parent.UI:WaitForChild("MapView"))
 
 -- wait for the server to finish loading our save
 if not player:GetAttribute("Loaded") then
@@ -40,6 +41,7 @@ HUD.init(gui, cancelAction)
 Menus.init(gui)
 BuildMode.init(gui, HUD.notify)
 CarDrive.init()
+MapView.init(gui)
 
 Remotes.Notify.OnClientEvent:Connect(function(text, kind)
 	HUD.notify(text, kind)
@@ -51,32 +53,32 @@ end)
 local buttons = Theme.create("Frame", {
 	Name = "Buttons",
 	BackgroundTransparency = 1,
-	Size = UDim2.fromOffset(90, 7 * 66),
+	Size = UDim2.fromOffset(90, 8 * 58),
 	AnchorPoint = Vector2.new(1, 0.5),
 	Position = UDim2.new(1, -12, 0.5, 0),
 	Parent = gui,
 }, {
-	Theme.create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+	Theme.create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
 })
 
 local function sideButton(order: number, icon: string, text: string, onClick: () -> ())
 	local button = Theme.button({
 		Text = "",
 		LayoutOrder = order,
-		Size = UDim2.fromOffset(90, 58),
+		Size = UDim2.fromOffset(90, 52),
 		BackgroundColor3 = Theme.bg,
 		BackgroundTransparency = Theme.panelTransparency,
 		Parent = buttons,
 	})
 	Theme.stroke().Parent = button
-	Theme.label({ Text = icon, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 32), Parent = button })
+	Theme.label({ Text = icon, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 30), Parent = button })
 	Theme.label({
 		Text = text,
 		Font = Theme.fontBold,
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		Size = UDim2.new(1, 0, 0, 20),
-		Position = UDim2.fromOffset(0, 34),
+		Position = UDim2.fromOffset(0, 30),
 		Parent = button,
 	})
 	button.Activated:Connect(onClick)
@@ -101,6 +103,7 @@ end)
 sideButton(7, "🚗", "Kotse", function()
 	Remotes.SpawnCar:FireServer()
 end)
+sideButton(8, "🗺️", "Mapa (M)", MapView.toggle)
 
 -- First time here? Roll the Dais ng Kapalaran, then choose where to live.
 -- Coming back on a new day? Roll the daily dice.
@@ -154,7 +157,10 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then
 		return
 	end
-	if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.Backspace then
+	if input.KeyCode == Enum.KeyCode.M then
+		MapView.toggle()
+	elseif input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.Backspace then
 		Menus.closeAll()
+		MapView.close()
 	end
 end)

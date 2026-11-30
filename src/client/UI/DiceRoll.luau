@@ -157,7 +157,7 @@ function DiceRoll.first(gui: ScreenGui, onDone: () -> ())
 		Position = UDim2.fromOffset(0, 14),
 	})
 	text(panel, {
-		Text = "Bagong salta ka sa " .. Config.CityName .. ". Hindi mo pinipili ang simula mo, pero araw-araw may pagkakataon kang sumwerte.",
+		Text = "Bumukod ka na! Simula na ng adulting mo sa " .. Config.CityName .. ". Hindi mo pinipili ang simula mo, pero araw-araw may pagkakataon kang sumwerte.",
 		TextSize = 15,
 		TextColor3 = Theme.textDim,
 		TextWrapped = true,
@@ -250,13 +250,11 @@ function DiceRoll.first(gui: ScreenGui, onDone: () -> ())
 				end)
 			end
 			task.wait(3.6)
-			local province = Config.Provinces[player:GetAttribute("Province")]
 			local papa = Config.Professions[player:GetAttribute("Papa")]
 			local mama = Config.Professions[player:GetAttribute("Mama")]
 			local talent = Config.Skills[player:GetAttribute("Talent")]
 			summary.Text = string.format(
-				"Lumuwas ka galing %s. Si Papa ay %s at si Mama ay %s. Likas kang magaling sa %s.",
-				province and province.name or "probinsya",
+				"Bumukod ka na sa bahay nina Papa at Mama. Si Papa ay %s at si Mama ay %s. Likas kang magaling sa %s.",
 				papa and papa.label:lower() or "?",
 				mama and mama.label:lower() or "?",
 				talent and talent.label:lower() or "?"
