@@ -21,22 +21,27 @@ local DataService = require(Services.DataService)
 local TimeService = require(Services.TimeService)
 local NPCService = require(Services.NPCService)
 local WorldBuilder = require(Services.WorldBuilder)
-local TravelService = require(Services.TravelService)
+local VehicleService = require(Services.VehicleService)
 local IdentityService = require(Services.IdentityService)
 local CareerService = require(Services.CareerService)
+local ChallengeService = require(Services.ChallengeService)
+local WorkService = require(Services.WorkService)
+local TrashService = require(Services.TrashService)
 
 NeedsService.bind(ActionService)
 
--- 1) World (three cities in one shared map)
+-- 1) World (one city, three districts)
 StationService.init()
+VehicleService.init()
 WorldBuilder.build()
+TrashService.init()
 LotService.init()
 NPCService.init()
 TimeService.init()
-TravelService.init()
 
 -- 2) Systems
 ActionService.init()
+WorkService.init()
 NeedsService.start()
 BuildService.init()
 IdentityService.init()
@@ -45,6 +50,8 @@ CareerService.init()
 --------------------------------------------------------------------------
 -- Players
 --------------------------------------------------------------------------
+local pendingFurniture: { [Player]: any } = {}
+
 local function teleportHome(player: Player)
 	local character = player.Character
 	if not character then
@@ -53,7 +60,7 @@ local function teleportHome(player: Player)
 	local lot = LotService.get(player)
 	local target = if lot
 		then LotService.spawnCFrame(lot)
-		else CFrame.new(Config.city(player:GetAttribute("Hometown")).spawn)
+		else CFrame.new(Config.city(player:GetAttribute("District")).spawn)
 	ActionService.stop(player, "cancel")
 	-- with StreamingEnabled, load the destination for this player before moving them there
 	pcall(function()
@@ -84,28 +91,33 @@ local function onPlayerAdded(player: Player)
 		return -- left while loading
 	end
 
-	-- Ikot ng Kapalaran: roll a starting life once, the first time we see this player
+	-- Dais ng Kapalaran: roll a starting life once, the first time we see this player
 	local identity = IdentityService.sanitize(profile.Identity)
 	if not identity then
 		identity = IdentityService.roll()
 		profile.IdentitySeen = false
 		if isNew then
 			profile.Pesos = Config.YamanEffects.startingPesos[identity.Yaman]
+			profile.Education = Config.StartEducationByYaman[identity.Yaman]
 		end
 	end
 	DataService.apply(player, profile)
 	IdentityService.apply(player, identity)
+	ChallengeService.apply(player, profile.Challenges)
+	IdentityService.checkDaily(player)
 	player:GetAttributeChangedSignal("Age"):Connect(function()
 		Overhead.setAge(player, player:GetAttribute("Age"))
 	end)
 
-	local lot = LotService.assign(player, identity.Hometown)
-	if not lot then
-		player:SetAttribute("HomeCity", identity.Hometown)
+	-- your home: only once you've chosen a district (new players pick after the dice)
+	local lot = nil
+	if profile.District then
+		lot = LotService.assign(player, profile.District)
+		if lot then
+			BuildService.load(player, profile.Furniture)
+		end
 	end
-	if lot then
-		BuildService.load(player, profile.Furniture)
-	end
+	pendingFurniture[player] = if lot then nil else profile.Furniture
 
 	player:SetAttribute("Loaded", true)
 
@@ -123,16 +135,56 @@ local function onPlayerAdded(player: Player)
 		if player:GetAttribute("IdentitySeen") then
 			Remotes.notify(player, "🏠 Maligayang pagbabalik, " .. player.DisplayName .. "!", "good")
 		end
-		if not lot then
-			Remotes.notify(player, "Puno na ang mga lote sa server na ito. Makikitira ka muna sa bayan mo (boarding house: darating sa Phase 1).", "warn")
-		elseif lot.city ~= identity.Hometown then
-			Remotes.notify(player, "🏠 Puno na ang lote sa bayan mo, kaya sa " .. Config.city(lot.city).name .. " ka muna nakatira.", "info")
+		if profile.District and not lot then
+			Remotes.notify(player, "Puno na ang mga lote sa server na ito. Makikitira ka muna (subukan ang ibang server).", "warn")
+		elseif lot and lot.city ~= profile.District then
+			Remotes.notify(player, "🏠 Puno ang " .. Config.city(profile.District).name .. " sa server na ito, kaya sa " .. Config.city(lot.city).name .. " ka muna.", "info")
 		end
 	end)
 end
 
+-- Choosing (or changing) the district you live in. The first choice is free.
+local function chooseDistrict(player: Player, districtId: any)
+	if type(districtId) ~= "string" or not Config.Cities[districtId] or not player:GetAttribute("Loaded") then
+		return
+	end
+	local current = LotService.get(player)
+	if current and current.city == districtId then
+		Remotes.notify(player, "Dito ka na nakatira.", "info")
+		return
+	end
+	if LotService.freeIn(districtId) == 0 then
+		Remotes.notify(player, "Puno na ang " .. Config.city(districtId).name .. " sa server na ito. Pumili ng iba.", "warn")
+		return
+	end
+	local firstTime = player:GetAttribute("District") == nil
+	if not firstTime then
+		local pesos = player:GetAttribute("Pesos") or 0
+		if pesos < Config.MoveFee then
+			Remotes.notify(player, "💸 Kailangan mo ng " .. Util.formatPesos(Config.MoveFee) .. " para sa lipat-bahay.", "bad")
+			return
+		end
+		player:SetAttribute("Pesos", pesos - Config.MoveFee)
+	end
+	-- bring your furniture with you
+	local furniture = if current then BuildService.serialize(player) else pendingFurniture[player]
+	pendingFurniture[player] = nil
+	if current then
+		LotService.release(player)
+	end
+	player:SetAttribute("District", districtId)
+	local lot = LotService.assign(player, districtId)
+	if lot then
+		BuildService.load(player, furniture)
+		teleportHome(player)
+	end
+	local city = Config.city(districtId)
+	Remotes.notify(player, string.format("%s Bagong tahanan sa %s! Upa: %s kada araw.", city.icon, city.name, Util.formatPesos(city.rent)), "good")
+end
+
 local function savePlayer(player: Player)
-	DataService.save(player, BuildService.serialize(player), IdentityService.collect(player))
+	local furniture = if LotService.get(player) then BuildService.serialize(player) else pendingFurniture[player]
+	DataService.save(player, furniture, IdentityService.collect(player), ChallengeService.collect(player))
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -145,13 +197,16 @@ Players.PlayerRemoving:Connect(function(player)
 	savePlayer(player) -- must happen before the lot is cleared
 	LotService.release(player)
 	DataService.release(player)
+	pendingFurniture[player] = nil
 end)
+
+Remotes.ChooseDistrict.OnServerEvent:Connect(chooseDistrict)
 
 Remotes.GoHome.OnServerEvent:Connect(function(player)
 	if LotService.get(player) then
 		teleportHome(player)
 	else
-		Remotes.notify(player, "Wala kang sariling lote.", "warn")
+		Remotes.notify(player, "Wala ka pang tirahan. Pumunta sa Barangay Hall o City Hall para pumili ng distrito.", "warn")
 	end
 end)
 
@@ -203,20 +258,31 @@ TimeService.onMorning(function(day)
 		end
 		player:SetAttribute("AgeDays", ageDays)
 
+		-- adulting bills: upa (rent) + kuryente at tubig + car upkeep, minus the Matipid perk
 		local lot = LotService.get(player)
-		local costMult = Config.city(lot and lot.city).costMult
-		local bill = math.floor((Config.BillBase + Config.BillPerFurniture * BuildService.count(player)) * costMult + 0.5)
+		local city = Config.city(lot and lot.city)
+		local utilities = (Config.BillBase + Config.BillPerFurniture * BuildService.count(player)) * city.costMult
+		local rent = if lot then city.rent else 0
+		local carUpkeep = Config.CarUpkeepPerDay * VehicleService.ownedCount(player)
+		local bill = math.floor((utilities + rent + carUpkeep) * ChallengeService.perkMult(player, "billMult") + 0.5)
 		local pesos = player:GetAttribute("Pesos") or 0
 		local paid = math.min(bill, pesos)
 		player:SetAttribute("Pesos", pesos - paid)
 
 		Remotes.notify(player, string.format("☀️ Magandang umaga! Araw %d na.", day), "info")
 		if paid < bill then
-			Remotes.notify(player, "⚠️ Kulang ang pambayad sa kuryente at tubig! Magtrabaho ka na.", "bad")
+			Remotes.notify(player, "⚠️ Kulang ang pambayad sa upa at bills! Magtrabaho ka na.", "bad")
 			NeedsService.add(player, "Fun", -15)
+			player:SetAttribute("BillStreak", 0)
+			ChallengeService.set(player, "billStreak", 0)
 		else
-			Remotes.notify(player, "🧾 Bayad na ang kuryente at tubig: " .. Util.formatPesos(bill), "info")
+			local streak = (player:GetAttribute("BillStreak") or 0) + 1
+			player:SetAttribute("BillStreak", streak)
+			ChallengeService.setAtLeast(player, "billStreak", streak)
+			Remotes.notify(player, string.format("🧾 Bayad na ang upa at bills: %s (upa %s, kuryente't tubig, %s)",
+				Util.formatPesos(bill), Util.formatPesos(rent), if carUpkeep > 0 then "gasolina " .. Util.formatPesos(carUpkeep) else "walang kotse"), "info")
 		end
+		ChallengeService.setAtLeast(player, "savings", player:GetAttribute("Pesos") or 0)
 
 		for _, npc in Config.NPCs do
 			local key = "Rel_" .. npc.id
@@ -225,4 +291,16 @@ TimeService.onMorning(function(day)
 	end
 end)
 
-print(string.format("[%s v%s] Handa na ang barangay!", Config.GameName, Config.Version))
+-- Ipon Challenge: check savings every so often, not only in the morning
+task.spawn(function()
+	while true do
+		task.wait(10)
+		for _, player in Players:GetPlayers() do
+			if player:GetAttribute("Loaded") then
+				ChallengeService.setAtLeast(player, "savings", player:GetAttribute("Pesos") or 0)
+			end
+		end
+	end
+end)
+
+print(string.format("[%s v%s] Handa na ang %s!", Config.GameName, Config.Version, Config.CityName))

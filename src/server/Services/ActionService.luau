@@ -19,6 +19,8 @@ local Util = require(ReplicatedStorage.Shared.Util)
 local Remotes = require(script.Parent.Remotes)
 local Overhead = require(script.Parent.Overhead)
 local NeedsService = require(script.Parent.NeedsService)
+local ChallengeService = require(script.Parent.ChallengeService)
+local IdentityService = require(script.Parent.IdentityService)
 
 local ActionService = {}
 
@@ -34,6 +36,8 @@ type ActiveAction = {
 	lying: boolean,
 	effectMult: number,
 	payMult: number,
+	duration: number,
+	shift: any?, -- job shifts only: the WorkGame task state (see WorkService)
 }
 
 local active: { [Player]: ActiveAction } = {}
@@ -85,6 +89,17 @@ local function addRelationship(player: Player, npcId: string, amount: number)
 	if npc and oldLabel ~= newLabel and after > before then
 		Remotes.notify(player, string.format("❤️ %s mo na si %s!", newLabel, npc.name), "good")
 	end
+end
+
+-- How many neighbours are at least "Kaibigan" (for the Mabuting Kapitbahay challenge).
+local function countFriends(player: Player): number
+	local n = 0
+	for _, npc in Config.NPCs do
+		if (player:GetAttribute("Rel_" .. npc.id) or 0) >= 30 then
+			n += 1
+		end
+	end
+	return n
 end
 
 local function otherPlayerNearby(player: Player, position: Vector3, radius: number): boolean
@@ -189,6 +204,48 @@ local function runDoneHook(player: Player, state: ActiveAction)
 	elseif def.doneHook == "Fishing" then
 		local fish = FISH[math.random(1, #FISH)]
 		Remotes.notify(player, "🐟 Nakahuli ka ng " .. fish .. "! Naibenta mo sa palengke.", "good")
+	elseif def.doneHook == "GovID" then
+		local key = "GovID_" .. def.govId
+		if player:GetAttribute(key) then
+			Remotes.notify(player, "🪪 May " .. Config.GovIds[def.govId] .. " ka na pala. Sayang ang pila!", "info")
+		else
+			player:SetAttribute(key, true)
+			ChallengeService.record(player, "govid")
+			Remotes.notify(player, "🪪 Sa wakas! May " .. Config.GovIds[def.govId] .. " ka na.", "good")
+		end
+	elseif def.doneHook == "LicenseExam" then
+		if player:GetAttribute("HasLicense") then
+			Remotes.notify(player, "🪪 May lisensya ka na. Hindi mo na kailangang mag-exam ulit.", "info")
+			return
+		end
+		local luck = IdentityService.luck(player)
+		local chance = 0.55 + skillLevel(player, "Pagmamaneho") * 0.08 + (luck.goodMult - 1) * 0.3
+		if math.random() < math.clamp(chance, 0.2, 0.97) then
+			player:SetAttribute("HasLicense", true)
+			ChallengeService.record(player, "license")
+			Remotes.notify(player, "🪪 PASADO ka! May driver's license ka na. Pumunta sa Casa sa Makati para bumili ng kotse.", "good")
+		else
+			Remotes.notify(player, "📝 Bumagsak ka sa exam... Kinabahan ka sa parallel parking. Subukan ulit!", "bad")
+		end
+	elseif def.doneHook == "Study" then
+		local credits = (player:GetAttribute("StudyCredits") or 0) + 1
+		player:SetAttribute("StudyCredits", credits)
+		local edu = player:GetAttribute("Education") or "none"
+		local rank = (Config.Education[edu] or Config.Education.none).rank
+		if rank < 2 and credits >= Config.StudyCredits.college then
+			player:SetAttribute("Education", "college")
+			ChallengeService.record(player, "graduate")
+			Remotes.notify(player, "🎓 Graduate ka na ng college! Bukas na sa'yo ang trabahong Guro, Nars at Seaman.", "good")
+		elseif rank == 2 and credits >= Config.StudyCredits.medicine then
+			player:SetAttribute("Education", "medicine")
+			Remotes.notify(player, "🥼 Doctor of Medicine ka na! Pwede ka nang maging Doktor.", "good")
+		else
+			local goal = if rank < 2 then Config.StudyCredits.college else Config.StudyCredits.medicine
+			Remotes.notify(player, string.format("📖 Natapos ang klase. %d/%d na klase.", math.min(credits, goal), goal), "info")
+		end
+	elseif def.doneHook == "Padala" then
+		ChallengeService.record(player, "padala")
+		Remotes.notify(player, "📱 Mama: Salamat, anak! Ipagluluto kita ng sinigang pag-uwi mo sa Linggo. Mahal ka namin!", "good")
 	end
 end
 
@@ -225,6 +282,26 @@ function ActionService.stop(player: Player, reason: string?)
 	Overhead.setBubble(player, nil)
 	restoreCharacter(player, state)
 
+	local shift = state.shift
+	local bonus = 0
+	if shift and reason == "done" and shift.answered >= Config.Work.bonusMinTasks
+		and shift.good / shift.answered >= Config.Work.bonusAccuracy then
+		bonus = math.floor(shift.earned * Config.Work.bonusRate)
+		if bonus > 0 then
+			player:SetAttribute("Pesos", (player:GetAttribute("Pesos") or 0) + bonus)
+			player:SetAttribute("EarnedToday", (player:GetAttribute("EarnedToday") or 0) + bonus)
+		end
+	end
+	if shift then
+		Remotes.ShiftEnd:FireClient(player, {
+			finished = reason == "done",
+			earned = shift.earned + bonus,
+			bonus = bonus,
+			answered = shift.answered,
+			good = shift.good,
+		})
+	end
+
 	if reason == "done" then
 		local def = state.def
 		if def.relationship and state.station then
@@ -234,6 +311,15 @@ function ActionService.stop(player: Player, reason: string?)
 			end
 		end
 		runDoneHook(player, state)
+		if def.job then
+			ChallengeService.record(player, "shift")
+		end
+		if def.skill == "Pagluluto" then
+			ChallengeService.record(player, "cook")
+		end
+		if def.relationship then
+			ChallengeService.setAtLeast(player, "friends", countFriends(player))
+		end
 		if def.doneMessages then
 			Remotes.notify(player, def.doneMessages[math.random(1, #def.doneMessages)], "good")
 		end
@@ -296,9 +382,14 @@ local function begin(player: Player, actionId: string, station: Model?): (boolea
 		seat = nil,
 		lying = false,
 		effectMult = if def.skillBoost then 1 + level * Config.SkillEffectBonus else 1,
+		duration = if def.job then Config.Work.shiftSeconds else def.duration,
+		shift = if def.job
+			then { actionId = actionId, profession = def.profession, answered = 0, good = 0, earned = 0, task = nil, issuedAt = 0 }
+			else nil,
 		payMult = NeedsService.getMood(player).payMult
 			* (if def.payBoost then 1 + level * Config.SkillPayBonus else 1)
-			* Config.city(cityId).payMult,
+			* Config.city(cityId).payMult
+			* (if def.job then ChallengeService.perkMult(player, "payMult") else 1),
 		xpMult = Config.xpMultiplier(player, def.skill),
 	}
 	active[player] = state
@@ -310,7 +401,47 @@ local function begin(player: Player, actionId: string, station: Model?): (boolea
 	player:SetAttribute("ActionProgress", 0)
 	Overhead.setBubble(player, def.bubble)
 	positionCharacter(state, humanoid, root)
+	if state.shift then
+		Remotes.ShiftStart:FireClient(player, {
+			actionId = actionId,
+			profession = def.profession,
+			label = def.label,
+			seconds = state.duration,
+			pay = math.floor(def.pay * state.payMult),
+		})
+	end
 	return true, nil
+end
+
+-- WorkService reads the running action (and its shift) through this.
+function ActionService.getState(player: Player): ActiveAction?
+	return active[player]
+end
+
+-- Pay for one finished WorkGame task. score is 0..1. Returns the pesos paid.
+function ActionService.payTask(player: Player, score: number): number
+	local state = active[player]
+	if not state or not state.shift then
+		return 0
+	end
+	local def = state.def
+	state.paidFraction += (def.pay or 0) / Config.Work.paidTasks * score * state.payMult
+	local whole = math.floor(state.paidFraction)
+	if whole > 0 then
+		state.paidFraction -= whole
+		state.shift.earned += whole
+		player:SetAttribute("Pesos", (player:GetAttribute("Pesos") or 0) + whole)
+		player:SetAttribute("EarnedToday", (player:GetAttribute("EarnedToday") or 0) + whole)
+	end
+	if def.skill and def.skillXp then
+		state.xpFraction += def.skillXp * Config.Work.xpPerShift / Config.Work.paidTasks * score * state.xpMult
+		if state.xpFraction >= 1 then
+			local xp = math.floor(state.xpFraction)
+			state.xpFraction -= xp
+			addSkillXp(player, def.skill, xp)
+		end
+	end
+	return whole
 end
 
 function ActionService.start(player: Player, station: Model, actionId: string)
@@ -349,7 +480,7 @@ local function step(player: Player, state: ActiveAction, dt: number)
 	end
 
 	local def = state.def
-	local frac = math.min(dt, def.duration - state.elapsed) / def.duration
+	local frac = math.min(dt, state.duration - state.elapsed) / state.duration
 	state.elapsed += dt
 
 	for needId, amount in def.effects do
@@ -360,7 +491,8 @@ local function step(player: Player, state: ActiveAction, dt: number)
 		NeedsService.add(player, "Social", def.socialNearby * frac)
 	end
 
-	if def.pay then
+	-- job shifts are paid per WorkGame task instead (ActionService.payTask)
+	if def.pay and not state.shift then
 		state.paidFraction += def.pay * frac * state.payMult
 		local whole = math.floor(state.paidFraction)
 		if whole > 0 then
@@ -370,7 +502,7 @@ local function step(player: Player, state: ActiveAction, dt: number)
 		end
 	end
 
-	if def.skill and def.skillXp then
+	if def.skill and def.skillXp and not state.shift then
 		state.xpFraction += def.skillXp * frac * state.xpMult
 		if state.xpFraction >= 1 then
 			local whole = math.floor(state.xpFraction)
@@ -379,8 +511,8 @@ local function step(player: Player, state: ActiveAction, dt: number)
 		end
 	end
 
-	player:SetAttribute("ActionProgress", math.clamp(state.elapsed / def.duration, 0, 1))
-	if state.elapsed >= def.duration then
+	player:SetAttribute("ActionProgress", math.clamp(state.elapsed / state.duration, 0, 1))
+	if state.elapsed >= state.duration then
 		ActionService.stop(player, "done")
 	end
 end

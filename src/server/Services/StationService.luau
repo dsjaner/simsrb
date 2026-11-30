@@ -52,6 +52,12 @@ local function register(model: Instance)
 	prompt.Triggered:Connect(function(player)
 		if cfg.special == "Career" then
 			Remotes.OpenCareer:FireClient(player)
+		elseif cfg.special == "Cars" then
+			Remotes.OpenCars:FireClient(player)
+		elseif cfg.special == "Jeep" then
+			Remotes.OpenJeep:FireClient(player, model)
+		elseif cfg.special == "Move" then
+			Remotes.OpenDistrict:FireClient(player)
 		elseif #cfg.actions == 1 then
 			ActionService.start(player, model, cfg.actions[1])
 		else

@@ -1,7 +1,8 @@
 --[[
-	LotService — residential lots in each of the three cities.
-	Baybay Alon and San Bukid lots have a bahay kubo; Metro Dakila lots have a concrete bungalow.
-	A joining player gets a free lot in their hometown if possible, otherwise any free lot.
+	LotService — residential lots in each of the city's three districts.
+	Each district sets its house style in Config.Cities[..].house (all bungalows for the Metro Manila beta).
+	Players choose their district (first time: free; later: at the Barangay Hall).
+	If that district is full on this server, they get any free lot instead.
 
 	Lot model layout (in workspace.Lots):
 	  <City>Lot<N> (Model, attributes OwnerUserId, City, LotIndex)
@@ -101,6 +102,9 @@ local function claim(lot: Lot, player: Player)
 	lot.model:SetAttribute("OwnerUserId", player.UserId)
 	player:SetAttribute("LotIndex", lot.index)
 	player:SetAttribute("HomeCity", lot.city)
+	-- for the 🗺️ map's "Bahay mo" pin (the client can't see far-away lots while streaming)
+	player:SetAttribute("HomeX", math.floor(lot.origin.Position.X))
+	player:SetAttribute("HomeZ", math.floor(lot.origin.Position.Z))
 	setSign(lot, "Bahay ni " .. player.DisplayName)
 end
 
@@ -119,6 +123,17 @@ function LotService.assign(player: Player, preferredCity: string?): Lot?
 		end
 	end
 	return nil
+end
+
+-- Free count of lots in a district (for the district picker).
+function LotService.freeIn(cityId: string): number
+	local n = 0
+	for _, lot in lots do
+		if lot.owner == nil and lot.city == cityId then
+			n += 1
+		end
+	end
+	return n
 end
 
 function LotService.release(player: Player)

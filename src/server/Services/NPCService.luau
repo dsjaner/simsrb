@@ -55,6 +55,30 @@ local function addAccessory(model: Model, kind: string?)
 	elseif kind == "Apron" and torso then
 		weldTo(torso, Util.part({ Size = Vector3.new(1.6, 1.8, 0.1), Color = C(255, 240, 200), Material = Enum.Material.Fabric }),
 			CFrame.new(0, -0.6, -0.55))
+	elseif kind == "Cap" then
+		weldTo(head, Util.part({ Size = Vector3.new(1.3, 0.4, 1.3), Color = C(30, 60, 140), Material = Enum.Material.Fabric }),
+			CFrame.new(0, 0.65, 0))
+		weldTo(head, Util.part({ Size = Vector3.new(1.1, 0.1, 0.7), Color = C(30, 60, 140), Material = Enum.Material.Fabric }),
+			CFrame.new(0, 0.5, -0.85))
+	elseif kind == "Guard" then
+		weldTo(head, Util.part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.45, 1.5, 1.5), Color = C(25, 30, 60), Material = Enum.Material.Fabric }),
+			CFrame.new(0, 0.7, 0) * CFrame.Angles(0, 0, math.pi / 2))
+		weldTo(head, Util.part({ Size = Vector3.new(1.1, 0.1, 0.6), Color = C(15, 15, 20), Material = Enum.Material.SmoothPlastic }),
+			CFrame.new(0, 0.5, -0.8))
+	elseif kind == "Helmet" then
+		weldTo(head, Util.part({ Shape = Enum.PartType.Ball, Size = Vector3.new(1.6, 1.4, 1.7), Color = C(250, 200, 40), Material = Enum.Material.SmoothPlastic }),
+			CFrame.new(0, 0.35, 0))
+	elseif kind == "Glasses" then
+		weldTo(head, Util.part({ Size = Vector3.new(1.1, 0.25, 0.08), Color = C(20, 20, 25), Material = Enum.Material.SmoothPlastic }),
+			CFrame.new(0, 0.15, -0.62))
+	elseif kind == "Taho" and torso then
+		-- the taho vendor's pole with two buckets, over the shoulder
+		local pole = Util.part({ Size = Vector3.new(0.2, 0.2, 5), Color = C(150, 110, 60), Material = Enum.Material.Wood })
+		weldTo(torso, pole, CFrame.new(0.6, 1.1, 0))
+		for _, z in { -2.2, 2.2 } do
+			weldTo(torso, Util.part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.4, 1.3, 1.3), Color = C(200, 200, 205), Material = Enum.Material.Metal }),
+				CFrame.new(0.6, 0.2, z) * CFrame.Angles(0, 0, math.pi / 2))
+		end
 	end
 end
 
@@ -147,7 +171,7 @@ end
 
 local function wander(model: Model, def, humanoid: Humanoid, root: BasePart, speech)
 	local home = def.home
-	local radius = 14
+	local radius = def.radius or 14
 	local talkingTo = nil
 	while model.Parent do
 		local userId = model:GetAttribute("InUseBy")
@@ -192,6 +216,77 @@ local function wander(model: Model, def, humanoid: Humanoid, root: BasePart, spe
 	end
 end
 
+
+--------------------------------------------------------------------------
+-- Crowd: passers-by who walk up and down a street (not talkable)
+--------------------------------------------------------------------------
+local SKINS = { C(205, 155, 120), C(190, 135, 98), C(170, 115, 80), C(150, 100, 68), C(215, 170, 135) }
+local function crowdWalker(folder: Folder, rng: Random, origin: Vector3, lane)
+	local def = {
+		name = Config.Crowd.names[rng:NextInteger(1, #Config.Crowd.names)],
+		skin = SKINS[rng:NextInteger(1, #SKINS)],
+		shirt = Color3.fromHSV(rng:NextNumber(), rng:NextNumber(0.3, 0.8), rng:NextNumber(0.5, 0.95)),
+		pants = Color3.fromHSV(rng:NextNumber(0.55, 0.7), rng:NextNumber(0.2, 0.6), rng:NextNumber(0.2, 0.5)),
+	}
+	local model = buildRig(def)
+	if not model then
+		return
+	end
+	model.Name = "Dumadaan"
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	humanoid.DisplayName = def.name
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.WalkSpeed = rng:NextNumber(6, 11)
+	local animate = model:FindFirstChild("Animate")
+	if animate then
+		animate:Destroy()
+	end
+	if rng:NextNumber() < 0.4 then
+		addAccessory(model, if rng:NextNumber() < 0.5 then "Cap" else "Glasses")
+	end
+	local z, fromX, toX = origin.Z + lane[1], origin.X + lane[2], origin.X + lane[3]
+	local function laneSpot()
+		return Vector3.new(rng:NextNumber(fromX, toX), 0.3, z + rng:NextNumber(-2, 2))
+	end
+	model:PivotTo(CFrame.new(laneSpot() + Vector3.new(0, 3, 0)))
+	model.Parent = folder
+	pcall(function()
+		root:SetNetworkOwner(nil)
+	end)
+	playAnimations(humanoid)
+	local speech = speechBubble(model)
+	while model.Parent do
+		humanoid:MoveTo(laneSpot())
+		local reached = false
+		local conn = humanoid.MoveToFinished:Connect(function()
+			reached = true
+		end)
+		local t0 = os.clock()
+		while not reached and os.clock() - t0 < 12 do
+			task.wait(0.3)
+		end
+		conn:Disconnect()
+		if rng:NextNumber() < 0.15 then
+			say(speech, Config.Crowd.lines[rng:NextInteger(1, #Config.Crowd.lines)])
+		end
+		task.wait(rng:NextNumber(1, 5))
+	end
+end
+
+local function spawnCrowd(folder: Folder)
+	local rng = Random.new(77)
+	for _, cityId in Config.CityOrder do
+		local lanes = Config.Crowd.lanes[cityId]
+		local origin = Config.Cities[cityId].origin
+		for i = 1, Config.Crowd.perDistrict do
+			local lane = lanes[((i - 1) % #lanes) + 1]
+			local seed = rng:NextInteger(1, 1e6)
+			task.spawn(crowdWalker, folder, Random.new(seed), origin, lane)
+		end
+	end
+end
+
 function NPCService.init()
 	local folder = Instance.new("Folder")
 	folder.Name = "NPCs"
@@ -229,6 +324,7 @@ function NPCService.init()
 			wander(model, def, humanoid, root, speech)
 		end)
 	end
+	spawnCrowd(folder)
 end
 
 return NPCService

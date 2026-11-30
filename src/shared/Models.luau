@@ -1119,53 +1119,162 @@ function Builders.Lot(style: string?)
 end
 
 --------------------------------------------------------------------------
--- PHASE 0 ADDITIONS: travel, work places, metro & farm scenery
+-- Cars, work places, downtown & farm scenery
 --------------------------------------------------------------------------
 
--- Provincial bus. Front is -Z (it drives "forward" along its LookVector). Seats are named "BusSeat".
-function Builders.Bus(color: Color3?, signText: string?)
-	local m = newModel("Bus")
-	local body = color or C(210, 55, 50)
-	local W, L = 7, 24
+-- Player-owned car. Front is -Z (it drives along its LookVector). The driver sits on the left.
+--   style: "Sedan" | "Multicab" | "Owner" | "SUV"
+-- Physics: one invisible, frictionless collision box ("Chassis") carries everything else
+-- (welded, massless, non-colliding). The driver's client moves it with the "Move"
+-- LinearVelocity and "Turn" AngularVelocity constraints (see client/CarDrive).
+function Builders.Car(style: string?, color: Color3?, plate: string?)
+	local m = newModel("Car")
+	style = style or "Sedan"
+	local body = color or C(170, 60, 50)
+	local W = if style == "Multicab" then 5.6 else 6
+	local L = if style == "SUV" then 12 elseif style == "Multicab" then 10 else 11
 	local glass = C(150, 190, 210)
-	P(m, { Name = "Floor", Size = V(W, 0.5, L), CFrame = CF(0, 1.75, 0), Color = C(60, 60, 64), Material = MAT.DiamondPlate })
-	P(m, { Name = "Chassis", Size = V(W - 0.6, 1, L - 1), CFrame = CF(0, 1, 0), Color = C(40, 40, 44), Material = MAT.Metal })
-	-- left wall (solid lower, glass upper)
-	P(m, { Size = V(0.3, 2.4, L), CFrame = CF(-W / 2 + 0.15, 3.2, 0), Color = body, Material = MAT.Metal })
-	P(m, { Size = V(0.2, 2.4, L), CFrame = CF(-W / 2 + 0.15, 5.6, 0), Color = glass, Material = MAT.Glass, Transparency = 0.55 })
-	-- right wall with a door gap at the front
-	P(m, { Size = V(0.3, 2.4, L - 3), CFrame = CF(W / 2 - 0.15, 3.2, 1.5), Color = body, Material = MAT.Metal })
-	P(m, { Size = V(0.2, 2.4, L - 3), CFrame = CF(W / 2 - 0.15, 5.6, 1.5), Color = glass, Material = MAT.Glass, Transparency = 0.55 })
-	-- white stripe both sides
-	for _, sx in { -1, 1 } do
-		P(m, { Size = V(0.35, 0.4, L), CFrame = CF(sx * (W / 2 - 0.1), 4.25, 0), Color = Palette.white, Material = MAT.SmoothPlastic, CanCollide = false })
+
+	local chassis = P(m, {
+		Name = "Chassis",
+		Size = V(W, 1.8, L),
+		CFrame = CF(0, 0.9, 0),
+		Transparency = 1,
+		CustomPhysicalProperties = PhysicalProperties.new(0.7, 0, 0, 100, 1),
+	})
+	local function shell(size, cf, colour, material, extra)
+		local props = { Size = size, CFrame = cf, Color = colour, Material = material or MAT.SmoothPlastic }
+		if extra then
+			for k, v in extra do
+				props[k] = v
+			end
+		end
+		return P(m, props)
 	end
-	-- front and back
-	P(m, { Size = V(W, 2.4, 0.3), CFrame = CF(0, 3.2, -L / 2 + 0.15), Color = body, Material = MAT.Metal })
-	P(m, { Name = "Windshield", Size = V(W - 0.4, 2.6, 0.1), CFrame = CF(0, 5.6, -L / 2 + 0.1), Color = glass, Material = MAT.Glass, Transparency = 0.5 })
-	P(m, { Size = V(W, 5, 0.3), CFrame = CF(0, 4.4, L / 2 - 0.15), Color = body, Material = MAT.Metal })
-	P(m, { Name = "Roof", Size = V(W + 0.2, 0.4, L + 0.2), CFrame = CF(0, 7.1, 0), Color = Palette.white, Material = MAT.Metal })
-	local sign = P(m, { Name = "Ruta", Size = V(5.5, 1, 0.2), CFrame = CF(0, 6.4, -L / 2 + 0.05), Color = C(30, 30, 30), Material = MAT.SmoothPlastic, CanCollide = false })
-	local label = Util.surfaceText(sign, Enum.NormalId.Front, signText or "BIYAHE", C(255, 200, 60), Enum.Font.GothamBold)
-	label.Name = "RouteLabel"
+
+	-- lower body, bumpers, lights
+	local bodyH = if style == "SUV" then 2.2 else 1.6
+	shell(V(W, bodyH, L), CF(0, 1.2 + bodyH / 2, 0), body, if style == "Owner" then MAT.DiamondPlate else MAT.SmoothPlastic)
+	shell(V(W + 0.2, 0.5, 0.4), CF(0, 1.4, -L / 2 - 0.1), Palette.chrome, MAT.Metal)
+	shell(V(W + 0.2, 0.5, 0.4), CF(0, 1.4, L / 2 + 0.1), Palette.chrome, MAT.Metal)
 	for _, sx in { -1, 1 } do
-		P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.15, 0.8, 0.8), CFrame = CF(sx * 2.5, 2.6, -L / 2 - 0.05) * ANG(0, PI / 2, 0), Color = C(255, 250, 220), Material = MAT.Neon })
-		for _, z in { -L / 2 + 4, L / 2 - 4 } do
-			P(m, { Shape = Enum.PartType.Cylinder, Size = V(1, 2.6, 2.6), CFrame = CF(sx * (W / 2 - 0.3), 1.3, z), Color = C(25, 25, 25), Material = MAT.SmoothPlastic })
+		local head = shell(V(1.1, 0.5, 0.15), CF(sx * (W / 2 - 0.9), 1.2 + bodyH - 0.4, -L / 2 - 0.05), C(255, 250, 220), MAT.Neon)
+		head.Name = "Headlight"
+		shell(V(1, 0.4, 0.15), CF(sx * (W / 2 - 0.9), 1.2 + bodyH - 0.4, L / 2 + 0.05), C(220, 30, 30), MAT.Neon)
+	end
+	local top = 1.2 + bodyH
+
+	if style == "Owner" then
+		-- open-top owner-type jeep: windshield frame and roll bar
+		shell(V(W - 0.4, 1.6, 0.15), CF(0, top + 0.8, -L / 2 + 3), glass, MAT.Glass, { Transparency = 0.5 })
+		shell(V(W, 0.2, 0.2), CF(0, top + 1.6, -L / 2 + 3), Palette.chrome, MAT.Metal)
+		for _, sx in { -1, 1 } do
+			shell(V(0.2, 2.6, 0.2), CF(sx * (W / 2 - 0.2), top + 1.3, L / 2 - 3), Palette.chrome, MAT.Metal)
+		end
+		shell(V(W, 0.2, 0.2), CF(0, top + 2.6, L / 2 - 3), Palette.chrome, MAT.Metal)
+		local horse = shell(V(0.4, 0.6, 0.6), CF(0, top + 0.3, -L / 2 + 0.8), Palette.chrome, MAT.Metal)
+		horse.Name = "Palamuti"
+	elseif style == "Multicab" then
+		-- boxy cab at the front, open bed with benches at the back
+		shell(V(W, 2.6, 3.6), CF(0, top + 1.3, -L / 2 + 1.8), body)
+		shell(V(W - 0.4, 1.6, 0.1), CF(0, top + 1.5, -L / 2 - 0.02), glass, MAT.Glass, { Transparency = 0.5 })
+		for _, sx in { -1, 1 } do
+			shell(V(0.3, 1, L - 3.6), CF(sx * (W / 2 - 0.15), top + 0.5, 1.8), body)
+		end
+	else
+		-- closed cabin
+		local cabinL = L * 0.5
+		local cabinH = if style == "SUV" then 2.6 else 2.1
+		local cabinZ = if style == "SUV" then 0.8 else 0.4
+		for _, sx in { -1, 1 } do
+			shell(V(0.15, cabinH, cabinL), CF(sx * (W / 2 - 0.4), top + cabinH / 2, cabinZ), glass, MAT.Glass, { Transparency = 0.5 })
+		end
+		shell(V(W - 0.8, cabinH, 0.15), CF(0, top + cabinH / 2, cabinZ - cabinL / 2), glass, MAT.Glass, { Transparency = 0.5 })
+		shell(V(W - 0.8, cabinH, 0.15), CF(0, top + cabinH / 2, cabinZ + cabinL / 2), glass, MAT.Glass, { Transparency = 0.5 })
+		shell(V(W - 0.6, 0.3, cabinL + 0.2), CF(0, top + cabinH + 0.15, cabinZ), body)
+	end
+
+	-- wheels
+	for _, sx in { -1, 1 } do
+		for _, z in { -L / 2 + 2, L / 2 - 2 } do
+			shell(V(0.9, 2.2, 2.2), CF(sx * (W / 2 - 0.3), 1.1, z), C(25, 25, 25), MAT.SmoothPlastic, { Shape = Enum.PartType.Cylinder })
+			shell(V(0.95, 1, 1), CF(sx * (W / 2 - 0.3), 1.1, z), Palette.chrome, MAT.Metal, { Shape = Enum.PartType.Cylinder })
 		end
 	end
-	-- driver (decor seat + steering wheel)
-	P(m, { Size = V(1.8, 0.3, 1.8), CFrame = CF(-2, 2.6, -L / 2 + 2.5), Color = C(30, 30, 30) })
-	P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.15, 1.3, 1.3), CFrame = CF(-2, 4, -L / 2 + 1.4) * ANG(0, PI / 2, 0), Color = C(20, 20, 20) })
-	-- passenger seats: 7 rows × 2 sides, facing forward (-Z)
-	for row = 0, 6 do
-		local z = -L / 2 + 6 + row * 2.6
-		for _, x in { -2, 2 } do
-			P(m, { ClassName = "Seat", Name = "BusSeat", Size = V(2.4, 0.3, 1.6), CFrame = CF(x, 2.6, z), Color = C(40, 80, 150), Material = MAT.Fabric })
-			P(m, { Size = V(2.4, 1.8, 0.25), CFrame = CF(x, 3.5, z + 0.9), Color = C(40, 80, 150), Material = MAT.Fabric })
+
+	-- plate
+	local plateBack = shell(V(2.4, 0.7, 0.1), CF(0, 1.9, L / 2 + 0.32), Palette.white)
+	Util.surfaceText(plateBack, Enum.NormalId.Back, plate or "BB 2026", C(20, 60, 140), Enum.Font.GothamBold)
+
+	-- seats: driver (left, VehicleSeat) + passengers (Seats). Seats face -Z.
+	local seatY = top - 0.3
+	local frontZ = if style == "Multicab" then -L / 2 + 2 else -0.8
+	local drive = P(m, {
+		ClassName = "VehicleSeat",
+		Name = "DriveSeat",
+		Size = V(1.8, 0.3, 1.8),
+		CFrame = CF(-1.3, seatY, frontZ),
+		Color = C(40, 40, 44),
+		Material = MAT.Fabric,
+	})
+	drive.MaxSpeed = 0
+	drive.Torque = 0
+	drive.HeadsUpDisplay = false
+	local passengerSpots = { V(1.3, seatY, frontZ) }
+	if style == "Multicab" then
+		for _, z in { 0.5, 2.8 } do
+			table.insert(passengerSpots, V(-1.3, seatY, z))
+			table.insert(passengerSpots, V(1.3, seatY, z))
+		end
+	else
+		table.insert(passengerSpots, V(-1.3, seatY, frontZ + 2.8))
+		table.insert(passengerSpots, V(1.3, seatY, frontZ + 2.8))
+	end
+	for _, pos in passengerSpots do
+		P(m, { ClassName = "Seat", Name = "PassengerSeat", Size = V(1.8, 0.3, 1.8), CFrame = CF(pos), Color = C(40, 40, 44), Material = MAT.Fabric })
+	end
+	P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.15, 1.2, 1.2), CFrame = CF(-1.3, seatY + 1.4, frontZ - 1.3) * ANG(0, PI / 2, 0), Color = C(20, 20, 20) })
+	promptPart(m, CF(-W / 2 - 0.6, 2.5, frontZ))
+
+	-- physics: weld everything to the chassis, then unanchor
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "Drive"
+	attachment.Parent = chassis
+	local move = Instance.new("LinearVelocity")
+	move.Name = "Move"
+	move.Attachment0 = attachment
+	move.RelativeTo = Enum.ActuatorRelativeTo.World
+	move.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	move.PrimaryTangentAxis = Vector3.xAxis
+	move.SecondaryTangentAxis = Vector3.zAxis
+	move.PlaneVelocity = Vector2.zero
+	move.MaxForce = 150000
+	move.Parent = chassis
+	local turn = Instance.new("AngularVelocity")
+	turn.Name = "Turn"
+	turn.Attachment0 = attachment
+	turn.RelativeTo = Enum.ActuatorRelativeTo.World
+	turn.AngularVelocity = Vector3.zero
+	turn.MaxTorque = 1000000
+	turn.Parent = chassis
+
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") and d ~= chassis then
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = chassis
+			weld.Part1 = d
+			weld.Parent = d
+			d.Massless = true
+			if not d:IsA("Seat") and not d:IsA("VehicleSeat") then
+				d.CanCollide = false
+			end
 		end
 	end
-	promptPart(m, CF(W / 2 + 0.8, 3, -L / 2 + 1.5))
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = false
+		end
+	end
 	return m
 end
 
@@ -1182,6 +1291,15 @@ function Builders.BusTerminal(text: string?)
 	bench(m, CF(4, 0.4, -1.5), 6)
 	local sign = P(m, { Size = V(14, 1.6, 0.2), CFrame = CF(0, 6.9, 3.6), Color = Palette.flagYellow })
 	Util.surfaceText(sign, Enum.NormalId.Back, text or "TERMINAL", Palette.flagBlue)
+	return m
+end
+
+-- Jeepney stop: a terminal shed that opens the "Saan ka bababa?" menu.
+function Builders.JeepStop(text: string?)
+	local m = Builders.BusTerminal(text or "SAKAYAN NG JEEP")
+	m.Name = "JeepStop"
+	m:SetAttribute("StationId", "JeepStop")
+	promptPart(m, CF(0, 3, 3))
 	return m
 end
 
@@ -1319,6 +1437,177 @@ function Builders.Bundok(size: Vector3, color: Color3?)
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType = Enum.MeshType.Sphere
 	mesh.Parent = hill
+	return m
+end
+
+--------------------------------------------------------------------------
+-- City fill: apartments, shophouses (for dense, lived-in blocks)
+--------------------------------------------------------------------------
+local CLOTHES = { C(230, 70, 80), C(70, 130, 220), C(250, 210, 60), C(245, 245, 245), C(120, 200, 120), C(240, 140, 190) }
+
+-- Sampayan: a clothesline with a few clothes, along local X.
+local function sampayan(m, cf: CFrame, length: number, rng: Random)
+	P(m, { Size = V(length, 0.08, 0.08), CFrame = cf, Color = Palette.dark, CanCollide = false })
+	local n = math.max(2, math.floor(length / 2.2))
+	for i = 1, n do
+		local x = -length / 2 + (i - 0.5) * length / n
+		P(m, {
+			Size = V(1.3, rng:NextNumber(1.2, 1.9), 0.08),
+			CFrame = cf * CF(x, -0.8, 0),
+			Color = CLOTHES[rng:NextInteger(1, #CLOTHES)],
+			Material = MAT.Fabric,
+			CanCollide = false,
+		})
+	end
+end
+
+-- Low/mid-rise apartment (paupahan / condo). Front is +Z.
+function Builders.Apartment(width: number, depth: number, floors: number, color: Color3, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Apartment")
+	local floorH = 3.6
+	local height = floors * floorH
+	P(m, { Name = "Body", Size = V(width, height, depth), CFrame = CF(0, height / 2, 0), Color = color, Material = MAT.Concrete })
+	P(m, { Size = V(width + 0.6, 0.5, depth + 0.6), CFrame = CF(0, height + 0.25, 0), Color = C(150, 145, 140), Material = MAT.Concrete })
+	-- door
+	P(m, { Size = V(3, 6, 0.2), CFrame = CF(0, 3, depth / 2 + 0.1), Color = C(90, 60, 40), Material = MAT.WoodPlanks })
+	for f = 1, floors do
+		local y = (f - 1) * floorH
+		if f > 1 then
+			-- window band and a little balcony
+			P(m, { Size = V(width - 2, 1.6, 0.15), CFrame = CF(0, y + 1.9, depth / 2 + 0.08), Color = C(140, 180, 210), Material = MAT.Glass, Transparency = 0.1 })
+			if rng:NextNumber() < 0.6 then
+				local bw = math.min(width - 4, rng:NextInteger(6, 10))
+				local bx = rng:NextNumber(-(width - bw) / 2 + 1, (width - bw) / 2 - 1)
+				P(m, { Size = V(bw, 0.4, 2.2), CFrame = CF(bx, y + 0.2, depth / 2 + 1.1), Color = C(170, 165, 160), Material = MAT.Concrete })
+				P(m, { Size = V(bw, 1.2, 0.15), CFrame = CF(bx, y + 1, depth / 2 + 2.15), Color = Palette.metal, Material = MAT.Metal, Transparency = 0.3 })
+				if rng:NextNumber() < 0.6 then
+					sampayan(m, CF(bx, y + 3, depth / 2 + 1.6), bw - 1, rng)
+				end
+			end
+		else
+			P(m, { Size = V(width - 6, 2, 0.15), CFrame = CF(0, y + 3.8, depth / 2 + 0.08), Color = C(140, 180, 210), Material = MAT.Glass, Transparency = 0.1 })
+		end
+		if rng:NextNumber() < 0.45 then
+			-- window-type aircon
+			P(m, { Size = V(1.6, 1, 1), CFrame = CF(rng:NextNumber(-width / 2 + 1.5, width / 2 - 1.5), y + 2.6, depth / 2 + 0.5), Color = C(225, 225, 220), Material = MAT.SmoothPlastic })
+		end
+	end
+	-- water tank on the roof
+	vcyl(m, rng:NextNumber(-width / 4, width / 4), height + 0.5, rng:NextNumber(-depth / 4, depth / 4), 3, 2.6, C(40, 90, 170), MAT.SmoothPlastic)
+	return m
+end
+
+-- Shophouse: a store on the ground floor, a home above. Front is +Z.
+function Builders.Shophouse(width: number, depth: number, floors: number, color: Color3, signText: string, awningColor: Color3, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Tindahan")
+	local floorH = 3.6
+	local groundH = 4.4
+	local height = groundH + (floors - 1) * floorH
+	P(m, { Name = "Body", Size = V(width, height, depth), CFrame = CF(0, height / 2, 0), Color = color, Material = MAT.Concrete })
+	-- shop front: dark interior, half-open roll-up shutter, counter
+	P(m, { Size = V(width - 2, 3.4, 0.2), CFrame = CF(0, 1.9, depth / 2 + 0.05), Color = C(45, 40, 38), Material = MAT.SmoothPlastic })
+	P(m, { Size = V(width - 2, 1.1, 0.25), CFrame = CF(0, 3.05, depth / 2 + 0.18), Color = C(170, 170, 175), Material = MAT.DiamondPlate })
+	P(m, { Size = V(width - 3, 1.1, 1), CFrame = CF(0, 0.55, depth / 2 + 0.6), Color = C(120, 90, 60), Material = MAT.Wood })
+	-- awning
+	P(m, { Size = V(width + 0.4, 0.2, 3), CFrame = CF(0, groundH - 0.3, depth / 2 + 1.4) * ANG(math.rad(-15), 0, 0), Color = awningColor, Material = MAT.Fabric })
+	-- sign
+	local sign = P(m, { Size = V(width - 1, 1.6, 0.3), CFrame = CF(0, groundH + 0.6, depth / 2 + 0.2), Color = Palette.white })
+	Util.surfaceText(sign, Enum.NormalId.Back, signText, awningColor)
+	for f = 2, floors do
+		local y = groundH + (f - 2) * floorH
+		P(m, { Size = V(width - 3, 1.6, 0.15), CFrame = CF(0, y + 1.9, depth / 2 + 0.08), Color = C(140, 180, 210), Material = MAT.Glass, Transparency = 0.1 })
+		if rng:NextNumber() < 0.5 then
+			sampayan(m, CF(0, y + 3.2, depth / 2 + 0.8), width - 3, rng)
+		end
+	end
+	-- GI sheet roof
+	P(m, { Size = V(width + 0.8, 0.3, depth + 1), CFrame = CF(0, height + 0.6, 0) * ANG(math.rad(6), 0, 0), Color = C(150, 70, 50), Material = MAT.CorrodedMetal })
+	return m
+end
+
+--------------------------------------------------------------------------
+-- Street clutter (just for looks) and collectible trash ("kalat")
+--------------------------------------------------------------------------
+function Builders.Clutter(kind: string, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Kalat_" .. kind)
+	if kind == "Gulong" then
+		-- a stack of old tyres
+		for i = 0, rng:NextInteger(1, 3) do
+			P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.9, 2.6, 2.6), CFrame = CF(rng:NextNumber(-0.2, 0.2), 0.45 + i * 0.9, 0) * ANG(0, 0, PI / 2), Color = C(30, 30, 32), Material = MAT.Rubber })
+		end
+	elseif kind == "Sako" then
+		for i = 0, rng:NextInteger(1, 2) do
+			P(m, { Size = V(2.2, 1.2, 1.4), CFrame = CF(i * 0.6, 0.6 + i * 1.1, rng:NextNumber(-0.3, 0.3)) * ANG(0, rng:NextNumber(-0.4, 0.4), 0), Color = C(215, 200, 160), Material = MAT.Fabric })
+		end
+	elseif kind == "Kahon" then
+		for i = 0, rng:NextInteger(1, 3) do
+			P(m, { Size = V(1.8, 1.2, 1.4), CFrame = CF(rng:NextNumber(-0.3, 0.3), 0.6 + i * 1.2, 0) * ANG(0, rng:NextNumber(-0.3, 0.3), 0), Color = C(150, 110, 70), Material = MAT.WoodPlanks })
+		end
+	elseif kind == "LPG" then
+		vcyl(m, 0, 0, 0, 2.2, 1.4, C(230, 120, 30), MAT.Metal)
+		vcyl(m, 1.6, 0, 0.3, 2.2, 1.4, C(40, 110, 200), MAT.Metal)
+	elseif kind == "Paso" then
+		for i = 0, 2 do
+			local x = (i - 1) * 1.6
+			vcyl(m, x, 0, 0, 1, 1.2, C(170, 90, 60), MAT.Slate)
+			ball(m, CF(x, 1.6, 0), 1.6, Palette.leaf, MAT.Grass)
+		end
+	elseif kind == "Basurahan" then
+		local bin = vcyl(m, 0, 0, 0, 3, 2, C(40, 120, 60), MAT.SmoothPlastic)
+		local sign = P(m, { Size = V(1.6, 0.8, 0.1), CFrame = CF(0, 2, 1.05), Color = Palette.white })
+		Util.surfaceText(sign, Enum.NormalId.Back, "BASURA", C(40, 120, 60))
+		bin.Name = "Basurahan"
+	else -- Kariton (push cart)
+		P(m, { Size = V(4, 0.3, 2.4), CFrame = CF(0, 2, 0), Color = Palette.wood, Material = MAT.WoodPlanks })
+		P(m, { Size = V(4, 1.2, 0.2), CFrame = CF(0, 2.7, 1.1), Color = Palette.wood, Material = MAT.WoodPlanks })
+		P(m, { Size = V(4, 1.2, 0.2), CFrame = CF(0, 2.7, -1.1), Color = Palette.wood, Material = MAT.WoodPlanks })
+		for _, z in { -1.3, 1.3 } do
+			P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.3, 1.8, 1.8), CFrame = CF(0.8, 0.9, z) * ANG(0, PI / 2, 0) * ANG(0, 0, 0), Color = Palette.dark, Material = MAT.Rubber })
+		end
+		P(m, { Size = V(2.5, 0.2, 0.2), CFrame = CF(-3, 2.4, 0) * ANG(0, 0, 0.3), Color = Palette.wood })
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") and d.Name ~= "Base" then
+			d.CanCollide = kind == "Kariton" or kind == "Basurahan" or kind == "Kahon"
+		end
+	end
+	return m
+end
+
+function Builders.Trash(kind: string, seed: number?)
+	local rng = Random.new(seed or 1)
+	local m = newModel("Basura")
+	local spin = ANG(0, rng:NextNumber(0, 2 * PI), 0)
+	if kind == "Bote" then
+		P(m, { Shape = Enum.PartType.Cylinder, Size = V(1.4, 0.55, 0.55), CFrame = spin * CF(0, 0.28, 0), Color = C(170, 220, 240), Material = MAT.Glass, Transparency = 0.3 })
+		P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.2, 0.3, 0.3), CFrame = spin * CF(0.8, 0.28, 0), Color = C(40, 120, 220), Material = MAT.SmoothPlastic })
+	elseif kind == "Lata" then
+		P(m, { Shape = Enum.PartType.Cylinder, Size = V(0.9, 0.55, 0.55), CFrame = spin * CF(0, 0.28, 0), Color = C(210, 30, 40), Material = MAT.Metal })
+	elseif kind == "Supot" then
+		local bag = P(m, { Shape = Enum.PartType.Ball, Size = V(1.6, 1, 1.6), CFrame = spin * CF(0, 0.45, 0), Color = C(245, 245, 245), Material = MAT.Plastic, Transparency = 0.15 })
+		bag.Name = "Supot"
+	elseif kind == "Sachet" then
+		for i = 1, 3 do
+			P(m, { Size = V(0.6, 0.05, 0.9), CFrame = spin * CF(i * 0.5 - 1, 0.04, rng:NextNumber(-0.4, 0.4)) * ANG(0, rng:NextNumber(0, 2), 0), Color = CLOTHES[rng:NextInteger(1, #CLOTHES)], Material = MAT.SmoothPlastic })
+		end
+	elseif kind == "Karton" then
+		P(m, { Size = V(1.6, 0.9, 1.2), CFrame = spin * CF(0, 0.45, 0) * ANG(0, 0, 0.2), Color = C(170, 130, 85), Material = MAT.Cardboard })
+	elseif kind == "Styro" then
+		P(m, { Size = V(1.4, 0.4, 1), CFrame = spin * CF(0, 0.2, 0), Color = C(250, 250, 250), Material = MAT.SmoothPlastic })
+		P(m, { Size = V(1.4, 0.1, 1), CFrame = spin * CF(0, 0.5, -0.4) * ANG(0.6, 0, 0), Color = C(250, 250, 250), Material = MAT.SmoothPlastic })
+	else -- Diyaryo
+		P(m, { Size = V(1.8, 0.05, 1.3), CFrame = spin * CF(0, 0.03, 0) * ANG(0, 0.3, 0), Color = C(205, 205, 200), Material = MAT.Fabric })
+		P(m, { Size = V(1.5, 0.05, 1.1), CFrame = spin * CF(0.3, 0.08, 0.2) * ANG(0, -0.2, 0.05), Color = C(220, 218, 210), Material = MAT.Fabric })
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+		end
+	end
+	promptPart(m, CF(0, 1, 0))
 	return m
 end
 

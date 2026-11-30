@@ -46,10 +46,16 @@ def folder(path, name, cls="Folder"):
 
 def main():
     src = os.path.join(ROOT, "src")
-    # Workspace.StreamingEnabled can't be set from scripts, so it's set in the place file.
+    # Workspace streaming can't be set from scripts, so it's set in the place file.
+    # Tuned for phones: a short streaming radius keeps memory low (far buildings show
+    # their low-detail StreamingMesh instead), and Opportunistic lets the client drop
+    # far-away parts when it's short on memory.
     body = (
         f'<Item class="Workspace" referent="RBX{next(ref)}"><Properties>'
         '<string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool>'
+        '<int name="StreamingMinRadius">64</int>'
+        '<int name="StreamingTargetRadius">400</int>'
+        '<token name="StreamOutBehavior">2</token>'
         "</Properties></Item>\n"
     )
     body += item("ReplicatedStorage", "ReplicatedStorage", folder(os.path.join(src, "shared"), "Shared"))
