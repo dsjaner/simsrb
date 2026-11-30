@@ -1,6 +1,7 @@
 --[[
-	Menus — the station choice menu ("Ano ang gagawin mo?") and the
-	Kasanayan (skills) and Relasyon (relationships) panels.
+	Menus — the station choice menu ("Ano ang gagawin mo?"), the PESO job board,
+	the district picker, the Casa car dealer, jeepney destinations, and the
+	Kasanayan / Relasyon / Ako / Hamon side panels.
 ]]
 
 local Players = game:GetService("Players")
@@ -144,6 +145,8 @@ end
 --------------------------------------------------------------------------
 -- Side panels
 --------------------------------------------------------------------------
+local renderChallenges: () -> Frame
+
 local function closeSide()
 	if sidePanel then
 		sidePanel:Destroy()
@@ -229,8 +232,8 @@ end
 -- "Ako" — your own private identity. Nobody else can see this (only your age is public).
 local function renderIdentity()
 	local rows = {
-		{ "📍 Bayang sinilangan", Config.city(player:GetAttribute("Hometown")).name },
-		{ "🏠 Tirahan", Config.city(player:GetAttribute("HomeCity")).name },
+		{ "🧳 Probinsya", (Config.Provinces[player:GetAttribute("Province")] or { name = "?" }).name },
+		{ "🏠 Tirahan", if player:GetAttribute("District") then Config.city(player:GetAttribute("District")).name else "Wala pa" },
 		{ "🎂 Edad", tostring(player:GetAttribute("Age") or "?") .. " taong gulang" },
 	}
 	for _, metric in Config.MetricOrder do
@@ -247,6 +250,11 @@ local function renderIdentity()
 	table.insert(rows, { "🎓 Edukasyon", if edu then edu.label else "?" })
 	local prof = Config.Professions[player:GetAttribute("Profession")]
 	table.insert(rows, { "💼 Trabaho", if prof then prof.icon .. " " .. prof.label else "Wala pa" })
+	table.insert(rows, { "🪪 Lisensya", if player:GetAttribute("HasLicense") then "Meron" else "Wala pa" })
+	local luck = Config.dailyLuck(player:GetAttribute("LuckToday"))
+	table.insert(rows, { "🎲 Swerte ngayon", luck.icon .. " " .. luck.label })
+	local streak = player:GetAttribute("LoginStreak") or 0
+	table.insert(rows, { "🔥 Sunod-sunod na araw", tostring(streak) })
 
 	local panel = Theme.panel({
 		Name = "SidePanel",
@@ -281,6 +289,87 @@ local function renderIdentity()
 	return panel
 end
 
+-- "Hamon" — adulting challenges and the perks you've earned.
+renderChallenges = function()
+	local panel = Theme.panel({
+		Name = "SidePanel",
+		Size = UDim2.fromOffset(360, 470),
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -110, 0.5, 0),
+		Parent = gui,
+	})
+	Theme.label({
+		Text = "📋 Hamon ng Buhay (Adulting)",
+		Font = Theme.fontTitle,
+		TextSize = 20,
+		TextColor3 = Theme.yellow,
+		Size = UDim2.new(1, -24, 0, 26),
+		Position = UDim2.fromOffset(12, 10),
+		Parent = panel,
+	})
+	local list = create("ScrollingFrame", {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, -16, 1, -50),
+		Position = UDim2.fromOffset(12, 44),
+		ScrollBarThickness = 6,
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		CanvasSize = UDim2.new(),
+		Parent = panel,
+	}, { create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+
+	local order = 0
+	local perks = {}
+	for perkId, perk in Config.Perks do
+		if player:GetAttribute("Perk_" .. perkId) then
+			table.insert(perks, perk.icon .. " " .. perk.label .. ": " .. perk.desc)
+		end
+	end
+	order += 1
+	Theme.label({
+		Text = if #perks > 0 then "Mga perk mo:\n" .. table.concat(perks, "\n") else "Wala ka pang perk. Tapusin ang mga hamon para makakuha!",
+		TextSize = 13,
+		TextColor3 = Color3.fromRGB(140, 230, 140),
+		TextWrapped = true,
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Size = UDim2.new(1, -10, 0, 20),
+		LayoutOrder = order,
+		Parent = list,
+	})
+	for _, id in Config.ChallengeOrder do
+		local ch = Config.Challenges[id]
+		local done = player:GetAttribute("ChDone_" .. id) == true
+		local progress = math.min(player:GetAttribute("Ch_" .. ch.event) or 0, ch.goal)
+		local reward = {}
+		if ch.reward > 0 then
+			table.insert(reward, Util.formatPesos(ch.reward))
+		end
+		if ch.perk then
+			table.insert(reward, "perk: " .. Config.Perks[ch.perk].label)
+		end
+		order += 1
+		local row = create("Frame", {
+			BackgroundColor3 = if done then Color3.fromRGB(40, 90, 55) else Theme.bgLight,
+			BorderSizePixel = 0,
+			Size = UDim2.new(1, -10, 0, 64),
+			LayoutOrder = order,
+			Parent = list,
+		}, { Theme.corner(8) })
+		Theme.label({ Text = ch.icon .. " " .. ch.title .. (if done then "  ✓" else ""), Font = Theme.fontBold, TextSize = 14, Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(8, 4), Parent = row })
+		Theme.label({ Text = ch.desc, TextSize = 12, TextColor3 = Theme.textDim, TextWrapped = true, Size = UDim2.new(1, -16, 0, 28), Position = UDim2.fromOffset(8, 22), Parent = row })
+		local goalText = if ch.event == "savings" then Util.formatPesos(progress) .. "/" .. Util.formatPesos(ch.goal) else string.format("%d/%d", progress, ch.goal)
+		Theme.label({
+			Text = goalText .. (if #reward > 0 then "  ·  🎁 " .. table.concat(reward, ", ") else ""),
+			TextSize = 11,
+			TextColor3 = Theme.yellow,
+			Size = UDim2.new(1, -16, 0, 14),
+			Position = UDim2.fromOffset(8, 48),
+			Parent = row,
+		})
+	end
+	return panel
+end
+
 function Menus.toggle(kind: string)
 	if sidePanelKind == kind then
 		closeSide()
@@ -291,6 +380,7 @@ function Menus.toggle(kind: string)
 	sidePanel = if kind == "skills"
 		then renderSkills()
 		elseif kind == "identity" then renderIdentity()
+		elseif kind == "challenges" then renderChallenges()
 		else renderRelationships()
 end
 
@@ -324,7 +414,7 @@ function Menus.openCareer()
 	})
 	local edu = Config.Education[player:GetAttribute("Education") or "none"]
 	Theme.label({
-		Text = "Edukasyon mo: " .. (if edu then edu.label else "?") .. "  ·  Pumili ng trabaho. Sa mga nakalistang bayan lang ito pwedeng gawin.",
+		Text = "Edukasyon mo: " .. (if edu then edu.label else "?") .. "  ·  Pumili ng trabaho. Sa mga nakalistang distrito lang ito pwedeng gawin. Night school sa Pamantasan para sa college.",
 		TextSize = 13,
 		TextColor3 = Theme.textDim,
 		TextWrapped = true,
@@ -396,9 +486,180 @@ function Menus.openCareer()
 	close.Activated:Connect(closeStation)
 end
 
+--------------------------------------------------------------------------
+-- A centred list dialog used by the district picker, Casa and jeepney stop.
+-- rows: { title, sub, right, enabled, highlight, onClick }
+--------------------------------------------------------------------------
+local function listDialog(name: string, title: string, subtitle: string, rows: { any }, closeText: string?, onClose: (() -> ())?)
+	closeStation()
+	local rowHeight = 58
+	local width = 560
+	local panel = Theme.panel({
+		Name = name,
+		Size = UDim2.fromOffset(width, 82 + rowHeight * #rows + 54),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Parent = gui,
+	})
+	local uiScale = create("UIScale", {})
+	uiScale.Parent = panel
+	local view = workspace.CurrentCamera.ViewportSize
+	uiScale.Scale = math.clamp(math.min((view.X - 24) / width, (view.Y - 24) / panel.Size.Y.Offset), 0.45, 1)
+	stationPanel = panel
+
+	Theme.label({ Text = title, Font = Theme.fontTitle, TextSize = 21, TextColor3 = Theme.yellow, Size = UDim2.new(1, -24, 0, 28), Position = UDim2.fromOffset(12, 10), Parent = panel })
+	Theme.label({ Text = subtitle, TextSize = 13, TextColor3 = Theme.textDim, TextWrapped = true, Size = UDim2.new(1, -24, 0, 36), Position = UDim2.fromOffset(12, 40), Parent = panel })
+	for i, row in rows do
+		local button = Theme.button({
+			Text = "",
+			Size = UDim2.new(1, -24, 0, rowHeight - 6),
+			Position = UDim2.fromOffset(12, 82 + (i - 1) * rowHeight),
+			BackgroundColor3 = if row.highlight then Color3.fromRGB(40, 110, 60)
+				elseif row.enabled ~= false then Theme.bgLight
+				else Color3.fromRGB(60, 45, 45),
+			Parent = panel,
+		})
+		Theme.label({ Text = row.title, Font = Theme.fontBold, TextSize = 15, Size = UDim2.new(0.62, 0, 0, 20), Position = UDim2.fromOffset(10, 5), Parent = button })
+		Theme.label({ Text = row.sub or "", TextSize = 12, TextColor3 = Theme.textDim, TextWrapped = true, Size = UDim2.new(1, -20, 0, 26), Position = UDim2.fromOffset(10, 25), Parent = button })
+		Theme.label({
+			Text = row.right or "",
+			Font = Theme.fontBold,
+			TextSize = 13,
+			TextColor3 = if row.enabled ~= false then Color3.fromRGB(140, 230, 140) else Color3.fromRGB(240, 150, 140),
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Size = UDim2.new(0.38, -10, 0, 20),
+			Position = UDim2.new(0.62, 0, 0, 5),
+			Parent = button,
+		})
+		button.Activated:Connect(function()
+			if row.enabled ~= false and row.onClick then
+				row.onClick()
+			end
+		end)
+	end
+	local close = Theme.button({
+		Text = closeText or "Isara",
+		Size = UDim2.fromOffset(140, 36),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -10),
+		Parent = panel,
+	})
+	close.Activated:Connect(function()
+		closeStation()
+		if onClose then
+			onClose()
+		end
+	end)
+	return panel
+end
+
+-- "Saan ka titira?" — choose (or change) the district you live in.
+function Menus.openDistrict(onChosen: (() -> ())?)
+	local firstTime = player:GetAttribute("District") == nil
+	local rows = {}
+	for _, id in Config.CityOrder do
+		local city = Config.Cities[id]
+		local here = player:GetAttribute("District") == id
+		table.insert(rows, {
+			title = city.icon .. "  " .. city.name .. " · " .. city.kind .. (if here then "  ✓" else ""),
+			sub = city.desc,
+			right = "Upa " .. Util.formatPesos(city.rent) .. "/araw",
+			highlight = here,
+			onClick = function()
+				Remotes.ChooseDistrict:FireServer(id)
+				closeStation()
+				if onChosen then
+					onChosen()
+				end
+			end,
+		})
+	end
+	listDialog(
+		"DistrictMenu",
+		"🏠 Saan ka titira?",
+		if firstTime
+			then "Isang malaking lungsod ang " .. Config.CityName .. ". Pwede kang pumunta kahit saan, pero dito ang bahay mo. Libre ang unang lipat."
+			else "Lipat-bahay: " .. Util.formatPesos(Config.MoveFee) .. ". Kasama mong lilipat ang mga gamit mo.",
+		rows,
+		if firstTime then "Mamaya na" else "Isara"
+	)
+end
+
+-- Casa: buy a car (needs a license).
+function Menus.openCars()
+	local licensed = player:GetAttribute("HasLicense") == true
+	local owned = {}
+	for id in string.gmatch(player:GetAttribute("Cars") or "", "[^,]+") do
+		owned[id] = true
+	end
+	local rows = {}
+	for _, id in Config.CarOrder do
+		local car = Config.Cars[id]
+		local pesos = player:GetAttribute("Pesos") or 0
+		table.insert(rows, {
+			title = car.icon .. "  " .. car.name .. (if owned[id] then "  ✓" else ""),
+			sub = car.desc .. "  ·  Bilis: " .. car.speed,
+			right = if owned[id] then "Sa'yo na" else Util.formatPesos(car.price),
+			enabled = licensed and not owned[id] and pesos >= car.price,
+			highlight = owned[id],
+			onClick = function()
+				local ok, ok2, msg = pcall(function()
+					return Remotes.BuyCar:InvokeServer(id)
+				end)
+				closeStation()
+				if ok and msg then
+					local HUD = require(script.Parent.HUD)
+					HUD.notify(msg, if ok2 then "good" else "warn")
+				end
+			end,
+		})
+	end
+	listDialog(
+		"CarMenu",
+		"🚗 Casa · Dakila Motors",
+		if licensed
+			then "Pumili ng sasakyan. May dagdag na " .. Util.formatPesos(Config.CarUpkeepPerDay) .. "/araw bawat kotse para sa gasolina at rehistro."
+			else "🪪 Kailangan mo muna ng driver's license. Mag-exam sa LTO dito sa Sentro (8AM–5PM).",
+		rows
+	)
+end
+
+-- Jeepney stop: pick where to get off.
+function Menus.openJeep(stop: Model)
+	local from = stop:GetAttribute("City")
+	local rows = {}
+	local fromIndex = table.find(Config.CityOrder, from) or 1
+	for i, id in Config.CityOrder do
+		if id ~= from then
+			local city = Config.Cities[id]
+			local fare = math.abs(i - fromIndex) * Config.JeepFarePerHop
+			table.insert(rows, {
+				title = city.icon .. "  " .. city.name,
+				sub = city.desc,
+				right = Util.formatPesos(fare),
+				enabled = (player:GetAttribute("Pesos") or 0) >= fare,
+				onClick = function()
+					Remotes.RideJeep:FireServer(stop, id)
+					closeStation()
+				end,
+			})
+		end
+	end
+	listDialog("JeepMenu", "🚙 Sakayan ng Jeep", "Saan ka bababa? \"Bayad po!\" Baka may makasabay kang swerte (o malas) sa biyahe.", rows)
+end
+
 function Menus.init(screenGui: ScreenGui)
 	gui = screenGui
 	Remotes.OpenCareer.OnClientEvent:Connect(Menus.openCareer)
+	Remotes.OpenCars.OnClientEvent:Connect(Menus.openCars)
+	Remotes.OpenDistrict.OnClientEvent:Connect(function()
+		Menus.openDistrict()
+	end)
+	Remotes.OpenJeep.OnClientEvent:Connect(function(stop)
+		if typeof(stop) == "Instance" and stop:IsA("Model") then
+			Menus.openJeep(stop)
+		end
+	end)
 	Remotes.OpenMenu.OnClientEvent:Connect(function(model, stationId)
 		if typeof(model) == "Instance" and model:IsA("Model") then
 			Menus.openStation(model, stationId)
@@ -406,8 +667,10 @@ function Menus.init(screenGui: ScreenGui)
 	end)
 	-- keep an open side panel live
 	player.AttributeChanged:Connect(function(name)
-		local identityField = name == "Profession" or name == "Age" or name == "HomeCity" or name == "Education"
-		if sidePanelKind and (name:sub(1, 6) == "Skill_" or name:sub(1, 4) == "Rel_" or identityField) then
+		local identityField = name == "Profession" or name == "Age" or name == "District" or name == "Education"
+			or name == "HasLicense" or name == "LuckToday" or table.find(Config.MetricOrder, name) ~= nil
+		local challengeField = name:sub(1, 3) == "Ch_" or name:sub(1, 7) == "ChDone_" or name:sub(1, 5) == "Perk_"
+		if sidePanelKind and (name:sub(1, 6) == "Skill_" or name:sub(1, 4) == "Rel_" or identityField or challengeField) then
 			local kind = sidePanelKind
 			closeSide()
 			Menus.toggle(kind)

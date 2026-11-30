@@ -19,6 +19,8 @@ local Util = require(ReplicatedStorage.Shared.Util)
 local Remotes = require(script.Parent.Remotes)
 local Overhead = require(script.Parent.Overhead)
 local NeedsService = require(script.Parent.NeedsService)
+local ChallengeService = require(script.Parent.ChallengeService)
+local IdentityService = require(script.Parent.IdentityService)
 
 local ActionService = {}
 
@@ -85,6 +87,17 @@ local function addRelationship(player: Player, npcId: string, amount: number)
 	if npc and oldLabel ~= newLabel and after > before then
 		Remotes.notify(player, string.format("❤️ %s mo na si %s!", newLabel, npc.name), "good")
 	end
+end
+
+-- How many neighbours are at least "Kaibigan" (for the Mabuting Kapitbahay challenge).
+local function countFriends(player: Player): number
+	local n = 0
+	for _, npc in Config.NPCs do
+		if (player:GetAttribute("Rel_" .. npc.id) or 0) >= 30 then
+			n += 1
+		end
+	end
+	return n
 end
 
 local function otherPlayerNearby(player: Player, position: Vector3, radius: number): boolean
@@ -189,6 +202,50 @@ local function runDoneHook(player: Player, state: ActiveAction)
 	elseif def.doneHook == "Fishing" then
 		local fish = FISH[math.random(1, #FISH)]
 		Remotes.notify(player, "🐟 Nakahuli ka ng " .. fish .. "! Naibenta mo sa palengke.", "good")
+	elseif def.doneHook == "GovID" then
+		local key = "GovID_" .. def.govId
+		if player:GetAttribute(key) then
+			Remotes.notify(player, "🪪 May " .. Config.GovIds[def.govId] .. " ka na pala. Sayang ang pila!", "info")
+		else
+			player:SetAttribute(key, true)
+			ChallengeService.record(player, "govid")
+			Remotes.notify(player, "🪪 Sa wakas! May " .. Config.GovIds[def.govId] .. " ka na.", "good")
+		end
+	elseif def.doneHook == "LicenseExam" then
+		if player:GetAttribute("HasLicense") then
+			Remotes.notify(player, "🪪 May lisensya ka na. Hindi mo na kailangang mag-exam ulit.", "info")
+			return
+		end
+		local luck = IdentityService.luck(player)
+		local chance = 0.55 + skillLevel(player, "Pagmamaneho") * 0.08 + (luck.goodMult - 1) * 0.3
+		if math.random() < math.clamp(chance, 0.2, 0.97) then
+			player:SetAttribute("HasLicense", true)
+			ChallengeService.record(player, "license")
+			Remotes.notify(player, "🪪 PASADO ka! May driver's license ka na. Pumunta sa Casa sa Sentro para bumili ng kotse.", "good")
+		else
+			Remotes.notify(player, "📝 Bumagsak ka sa exam... Kinabahan ka sa parallel parking. Subukan ulit!", "bad")
+		end
+	elseif def.doneHook == "Study" then
+		local credits = (player:GetAttribute("StudyCredits") or 0) + 1
+		player:SetAttribute("StudyCredits", credits)
+		local edu = player:GetAttribute("Education") or "none"
+		local rank = (Config.Education[edu] or Config.Education.none).rank
+		if rank < 2 and credits >= Config.StudyCredits.college then
+			player:SetAttribute("Education", "college")
+			ChallengeService.record(player, "graduate")
+			Remotes.notify(player, "🎓 Graduate ka na ng college! Bukas na sa'yo ang trabahong Guro, Nars at Seaman.", "good")
+		elseif rank == 2 and credits >= Config.StudyCredits.medicine then
+			player:SetAttribute("Education", "medicine")
+			Remotes.notify(player, "🥼 Doctor of Medicine ka na! Pwede ka nang maging Doktor.", "good")
+		else
+			local goal = if rank < 2 then Config.StudyCredits.college else Config.StudyCredits.medicine
+			Remotes.notify(player, string.format("📖 Natapos ang klase. %d/%d na klase.", math.min(credits, goal), goal), "info")
+		end
+	elseif def.doneHook == "Padala" then
+		ChallengeService.record(player, "padala")
+		local province = Config.Provinces[player:GetAttribute("Province")]
+		local treat = province and province.pasalubong or "pasalubong"
+		Remotes.notify(player, string.format("📱 Mama: Salamat, anak! Ipapadala ko sa'yo ang %s sa susunod na uwi. Mahal ka namin!", treat), "good")
 	end
 end
 
@@ -234,6 +291,15 @@ function ActionService.stop(player: Player, reason: string?)
 			end
 		end
 		runDoneHook(player, state)
+		if def.job then
+			ChallengeService.record(player, "shift")
+		end
+		if def.skill == "Pagluluto" then
+			ChallengeService.record(player, "cook")
+		end
+		if def.relationship then
+			ChallengeService.setAtLeast(player, "friends", countFriends(player))
+		end
 		if def.doneMessages then
 			Remotes.notify(player, def.doneMessages[math.random(1, #def.doneMessages)], "good")
 		end
@@ -298,7 +364,8 @@ local function begin(player: Player, actionId: string, station: Model?): (boolea
 		effectMult = if def.skillBoost then 1 + level * Config.SkillEffectBonus else 1,
 		payMult = NeedsService.getMood(player).payMult
 			* (if def.payBoost then 1 + level * Config.SkillPayBonus else 1)
-			* Config.city(cityId).payMult,
+			* Config.city(cityId).payMult
+			* (if def.job then ChallengeService.perkMult(player, "payMult") else 1),
 		xpMult = Config.xpMultiplier(player, def.skill),
 	}
 	active[player] = state

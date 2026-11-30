@@ -1,6 +1,7 @@
 --[[
 	Bahay Buhay — client entry point.
-	Builds the HUD, menus and build mode, and cancels actions when the player moves.
+	Builds the HUD, menus, build mode and car controls, runs the first-login and
+	daily dice, and cancels actions when the player moves.
 ]]
 
 local Players = game:GetService("Players")
@@ -15,7 +16,8 @@ local Theme = require(script.Parent:WaitForChild("UI"):WaitForChild("Theme"))
 local HUD = require(script.Parent.UI.HUD)
 local Menus = require(script.Parent.UI.Menus)
 local BuildMode = require(script.Parent:WaitForChild("BuildMode"))
-local SpinWheel = require(script.Parent.UI:WaitForChild("SpinWheel"))
+local DiceRoll = require(script.Parent.UI:WaitForChild("DiceRoll"))
+local CarDrive = require(script.Parent:WaitForChild("CarDrive"))
 
 -- wait for the server to finish loading our save
 if not player:GetAttribute("Loaded") then
@@ -37,6 +39,7 @@ end
 HUD.init(gui, cancelAction)
 Menus.init(gui)
 BuildMode.init(gui, HUD.notify)
+CarDrive.init()
 
 Remotes.Notify.OnClientEvent:Connect(function(text, kind)
 	HUD.notify(text, kind)
@@ -48,7 +51,7 @@ end)
 local buttons = Theme.create("Frame", {
 	Name = "Buttons",
 	BackgroundTransparency = 1,
-	Size = UDim2.fromOffset(90, 5 * 74),
+	Size = UDim2.fromOffset(90, 7 * 66),
 	AnchorPoint = Vector2.new(1, 0.5),
 	Position = UDim2.new(1, -12, 0.5, 0),
 	Parent = gui,
@@ -60,20 +63,20 @@ local function sideButton(order: number, icon: string, text: string, onClick: ()
 	local button = Theme.button({
 		Text = "",
 		LayoutOrder = order,
-		Size = UDim2.fromOffset(90, 66),
+		Size = UDim2.fromOffset(90, 58),
 		BackgroundColor3 = Theme.bg,
 		BackgroundTransparency = Theme.panelTransparency,
 		Parent = buttons,
 	})
 	Theme.stroke().Parent = button
-	Theme.label({ Text = icon, TextSize = 26, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 38), Parent = button })
+	Theme.label({ Text = icon, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 32), Parent = button })
 	Theme.label({
 		Text = text,
 		Font = Theme.fontBold,
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		Size = UDim2.new(1, 0, 0, 20),
-		Position = UDim2.fromOffset(0, 40),
+		Position = UDim2.fromOffset(0, 34),
 		Parent = button,
 	})
 	button.Activated:Connect(onClick)
@@ -92,12 +95,30 @@ end)
 sideButton(5, "🪪", "Ako", function()
 	Menus.toggle("identity")
 end)
+sideButton(6, "📋", "Hamon", function()
+	Menus.toggle("challenges")
+end)
+sideButton(7, "🚗", "Kotse", function()
+	Remotes.SpawnCar:FireServer()
+end)
 
--- First time here? Spin the wheel of fate.
+-- First time here? Roll the Dais ng Kapalaran, then choose where to live.
+-- Coming back on a new day? Roll the daily dice.
+local function pickDistrictIfNeeded()
+	if not player:GetAttribute("District") then
+		Menus.openDistrict()
+	end
+end
+
 if not player:GetAttribute("IdentitySeen") then
-	SpinWheel.show(gui, function()
+	DiceRoll.first(gui, function()
 		Remotes.IdentitySeen:FireServer()
+		pickDistrictIfNeeded()
 	end)
+elseif player:GetAttribute("DailyRollReady") then
+	DiceRoll.daily(gui, pickDistrictIfNeeded)
+else
+	pickDistrictIfNeeded()
 end
 
 --------------------------------------------------------------------------

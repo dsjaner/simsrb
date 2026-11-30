@@ -194,7 +194,7 @@ local function refreshLife()
 	local prof = Config.Professions[player:GetAttribute("Profession")]
 	lifeLabel.Text = string.format("🎂 %s taon  ·  🏠 %s  ·  💼 %s",
 		tostring(player:GetAttribute("Age") or "?"),
-		Config.city(player:GetAttribute("HomeCity")).name,
+		if player:GetAttribute("District") then Config.city(player:GetAttribute("District")).name else "Wala pang bahay",
 		if prof then prof.label else "Walang trabaho")
 end
 
@@ -262,7 +262,7 @@ function HUD.init(gui: ScreenGui, onCancel: () -> ())
 			pesosLabel.Text = Util.formatPesos(player:GetAttribute("Pesos"))
 		elseif name == "CurrentAction" or name == "ActionProgress" then
 			refreshAction()
-		elseif name == "Age" or name == "HomeCity" or name == "Profession" then
+		elseif name == "Age" or name == "District" or name == "Profession" then
 			refreshLife()
 		end
 	end)

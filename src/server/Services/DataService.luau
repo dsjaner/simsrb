@@ -1,7 +1,8 @@
 --[[
 	DataService — loads and saves player progress with DataStoreService.
 
-	Saved: pesos, needs, skills, relationships, furniture layout.
+	Saved: pesos, needs, skills, relationships, furniture layout, identity and dice state,
+	district, cars and license, government IDs, night-school credits, challenges and perks.
 	In Studio, enable Game Settings → Security → "Enable Studio Access to API Services"
 	to test saving. Without it the game still runs; progress just isn't saved.
 ]]
@@ -38,7 +39,7 @@ function DataService.defaultProfile()
 		needs[id] = 85
 	end
 	return {
-		Version = 2,
+		Version = 3,
 		Pesos = Config.StartingPesos,
 		Identity = nil, -- rolled by IdentityService on first join
 		IdentitySeen = false,
@@ -51,6 +52,17 @@ function DataService.defaultProfile()
 		Relationships = {},
 		Furniture = nil, -- nil = give starter furniture
 		DaysPlayed = 0,
+		District = nil, -- chosen by the player (nil = not chosen yet)
+		LastRollDay = 0,
+		LoginStreak = 0,
+		LuckToday = 7,
+		HasLicense = false,
+		Cars = "",
+		ActiveCar = nil,
+		GovIDs = {},
+		StudyCredits = 0,
+		BillStreak = 0,
+		Challenges = nil, -- see ChallengeService.collect
 	}
 end
 
@@ -96,6 +108,17 @@ function DataService.load(player: Player)
 		profile.AgeDays = tonumber(data.AgeDays) or 0
 		profile.Education = if Config.Education[data.Education] then data.Education else Config.StartEducation
 		profile.Profession = if Config.Professions[data.Profession] then data.Profession else nil
+		profile.District = if Config.Cities[data.District] then data.District else nil
+		profile.LastRollDay = tonumber(data.LastRollDay) or 0
+		profile.LoginStreak = tonumber(data.LoginStreak) or 0
+		profile.LuckToday = tonumber(data.LuckToday) or 7
+		profile.HasLicense = data.HasLicense == true
+		profile.Cars = if type(data.Cars) == "string" then data.Cars else ""
+		profile.ActiveCar = if type(data.ActiveCar) == "string" and Config.Cars[data.ActiveCar] then data.ActiveCar else nil
+		profile.GovIDs = if type(data.GovIDs) == "table" then data.GovIDs else {}
+		profile.StudyCredits = tonumber(data.StudyCredits) or 0
+		profile.BillStreak = tonumber(data.BillStreak) or 0
+		profile.Challenges = if type(data.Challenges) == "table" then data.Challenges else nil
 	end
 	return profile, isNew
 end
@@ -109,6 +132,20 @@ function DataService.apply(player: Player, profile)
 	player:SetAttribute("AgeDays", profile.AgeDays)
 	player:SetAttribute("Education", profile.Education)
 	player:SetAttribute("Profession", profile.Profession)
+	player:SetAttribute("District", profile.District)
+	player:SetAttribute("LastRollDay", profile.LastRollDay)
+	player:SetAttribute("LoginStreak", profile.LoginStreak)
+	-- today's luck only lasts for the day it was rolled
+	local today = math.floor(os.time() / 86400)
+	player:SetAttribute("LuckToday", if profile.LastRollDay == today then profile.LuckToday else 7)
+	player:SetAttribute("HasLicense", profile.HasLicense)
+	player:SetAttribute("Cars", profile.Cars)
+	player:SetAttribute("ActiveCar", profile.ActiveCar)
+	for id in Config.GovIds do
+		player:SetAttribute("GovID_" .. id, profile.GovIDs[id] == true)
+	end
+	player:SetAttribute("StudyCredits", profile.StudyCredits)
+	player:SetAttribute("BillStreak", profile.BillStreak)
 	for _, id in Config.NeedOrder do
 		player:SetAttribute("Need_" .. id, profile.Needs[id])
 	end
@@ -120,9 +157,22 @@ function DataService.apply(player: Player, profile)
 	end
 end
 
-function DataService.collect(player: Player, furniture: { any }, identity: any)
+function DataService.collect(player: Player, furniture: { any }, identity: any, challenges: any)
 	local profile = DataService.defaultProfile()
 	profile.Identity = identity
+	profile.Challenges = challenges
+	profile.District = player:GetAttribute("District")
+	profile.LastRollDay = player:GetAttribute("LastRollDay") or 0
+	profile.LoginStreak = player:GetAttribute("LoginStreak") or 0
+	profile.LuckToday = player:GetAttribute("LuckToday") or 7
+	profile.HasLicense = player:GetAttribute("HasLicense") == true
+	profile.Cars = player:GetAttribute("Cars") or ""
+	profile.ActiveCar = player:GetAttribute("ActiveCar")
+	for id in Config.GovIds do
+		profile.GovIDs[id] = player:GetAttribute("GovID_" .. id) == true
+	end
+	profile.StudyCredits = player:GetAttribute("StudyCredits") or 0
+	profile.BillStreak = player:GetAttribute("BillStreak") or 0
 	profile.IdentitySeen = player:GetAttribute("IdentitySeen") == true
 	profile.Age = player:GetAttribute("Age") or Config.StartAge
 	profile.AgeDays = player:GetAttribute("AgeDays") or 0
@@ -143,11 +193,11 @@ function DataService.collect(player: Player, furniture: { any }, identity: any)
 	return profile
 end
 
-function DataService.save(player: Player, furniture: { any }, identity: any)
+function DataService.save(player: Player, furniture: { any }, identity: any, challenges: any)
 	if not store or not canSave[player] or not player:GetAttribute("Loaded") then
 		return
 	end
-	local profile = DataService.collect(player, furniture, identity)
+	local profile = DataService.collect(player, furniture, identity, challenges)
 	local ok, err = pcall(function()
 		store:UpdateAsync(key(player), function()
 			return profile

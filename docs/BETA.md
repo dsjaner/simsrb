@@ -1,0 +1,77 @@
+# Bahay Buhay — Adulting Beta (v0.2)
+
+Target: public beta on Roblox **before 31 December 2026**.
+
+## What changed from Phase 0
+
+| Phase 0 | Beta |
+|---|---|
+| Three separate cities 3,000 studs apart, joined by highways | **One city, Lungsod ng Dakila**, with three districts (Baybay Alon, Sentro, San Bukid) on one avenue, about 1,700 studs end to end |
+| Hometown rolled by a wheel; lot assigned in your hometown | **You choose** the district you live in (free the first time, ₱500 to move later). Everyone can go everywhere |
+| Start at 18 as "born" into a family | Start at **22 as a bagong salta** from a probinsya (Bicol, Ilocos, Pampanga, Cebu, Iloilo, Davao). Schooling is already done, based on your starting Yaman |
+| Ikot ng Kapalaran wheel, once | **Dais ng Kapalaran**: 2d6 per metric at first login, then **one re-roll per day** that can only raise a tier. The daily roll also sets today's luck |
+| Provincial buses with trip events | **Own a car** (license at LTO → buy at Casa → drive), plus **jeepney stops** for fast travel. Trip events moved to jeep rides |
+| Bills: kuryente at tubig | Bills: **upa** (by district) + kuryente at tubig + car upkeep |
+| No goals | **11 adulting challenges** and **4 perks** (📋 Hamon panel) |
+| College/maritime/medicine locked until Phase 1 | **Night school** at the Pamantasan: 5 classes → college, 12 → medicine. Seaman now needs college |
+
+## Suggestions I added (all in code, all tunable in `Config.luau`)
+1. **Government ID errands** (SSS, PhilHealth, Pag-IBIG, TIN) with a long *pila* during office hours. Finishing all four gives the *May Benepisyo* perk. This is the most relatable "first job" adulting moment.
+2. **LTO driving exam** before you can buy a car. Pass chance rises with Pagmamaneho skill and today's luck, so failing and retaking is part of the story.
+3. **Padala Center**: you are now the one sending money home (₱500). Mama texts back with a pasalubong from your probinsya. Twice gives the *Pinagpala* perk (+1 on the daily dice).
+4. **Login streak** adds +1 to the daily roll from day 3 and +2 from day 7, a retention hook that fits the "luckier on later sign-ins" idea.
+5. **Jeepney fast travel** at ₱13 per district crossed, so players without a car aren't stuck walking. It also keeps the luck-weighted surprise events.
+6. **Walang Utang** and **Ipon** challenges turn rent and bills into goals rather than just a drain.
+7. **Probinsya backgrounds** replace hometown, so the cultural tie is "promdi in the city". This also matches the project name, Promdi Life.
+
+## Cut from the beta (can come back after launch)
+- Childhood and teen life stages, aging events
+- Buses and the long highways between cities
+- Car paint/customisation, gas stations, NPC traffic, car crashes and damage
+- Romance, marriage, family households, roommates
+- Multi-floor building, furniture overlap checks
+- Monetisation (game passes, Padala cash packs, subscriptions in the "To write" rows of the copy sheet)
+- Parent story cards with choices
+
+## Before publishing (needs Roblox Studio, which the cloud session doesn't have)
+The code has **not been run in Studio yet**. I also couldn't run a Luau compiler here, so the syntax has only been checked by reading it. Plan on one play-test session first:
+1. Open `release/BahayBuhay.rbxlx` (or `rojo serve`), press Play, and check the Output window for red errors.
+2. First join: dice screen → district picker → you appear at your house.
+3. Drive test: LTO exam (8AM–5PM in-game) → Casa → 🚗 Kotse → drive on Dakila Avenue on keyboard **and** on a phone (Studio device emulator). Tune `ACCEL`, `speed` and `turn` in `CarDrive.luau` / `Config.Cars` if it feels off.
+4. Jeep stop: ride Baybay Alon → San Bukid.
+5. Rejoin on another day (or set `LastRollDay` to 0 in the DataStore) to see the daily roll.
+6. Game Settings: Max players **18**, turn on *Enable Studio Access to API Services* to test saving.
+
+## Copy changes vs. the copywriting inventory sheet ("Strings" tab)
+Row numbers are from the sheet as of 20 Nov 2026.
+
+**Text changed**
+| Row | ID | Old | New |
+|---|---|---|---|
+| 272 | AteJoy lines[2] | Ang mahal ng upa dito sa Metro! | Ang mahal ng upa dito sa Sentro! |
+| 286 | DNA label | DNA | Galing |
+| 291 | BaybayAlon kind | Bayan sa tabing-dagat | Distrito sa tabing-dagat |
+| 292–293 | MetroDakila name/kind | Metro Dakila / Siyudad | **Sentro** / Downtown (ID is now `Sentro`) |
+| 295 | SanBukid kind | Bayan sa bukid | Distrito sa bukid |
+| 318 | vocational | Vocational / TechVoc | Vocational / TESDA |
+| 322–324 | ParentIntro1–3 | (as before) | Same lines, plus "sa lungsod" / "Proud kami sa'yo" |
+| 325 | Barya | …sa sahig ng bus… | …sa sahig ng jeep… |
+| 327 | LostFound | …sa konduktor… | …sa drayber… |
+| 333 | Flat | …gulong ng bus… | …gulong ng jeep… |
+| 337–338 | Main#2, Main#3 | lot full / hometown messages | Rewritten for districts |
+| 339 | Main#4 | Wala kang sariling lote. | Wala ka pang tirahan. Pumunta sa Barangay Hall o City Hall para pumili ng distrito. |
+| 342–343 | Main#7, Main#8 | kuryente at tubig | upa at bills (with a breakdown) |
+| 371 | IdentityService#1 | Ipinanganak ka sa %s… | Lumuwas ka galing %s para mag-adulting sa %s… |
+| 372 | IdentityService#2 | …para mag-apply! | …para mag-apply! Tingnan ang 📋 Hamon para sa mga dapat gawin. |
+| 416 | Ako row | 📍 Bayang sinilangan | 🧳 Probinsya |
+| 406 | Menus "Edukasyon mo:" line | …nakalistang bayan… | …nakalistang distrito… Night school sa Pamantasan para sa college. |
+| 434 | BARANGAY HALL | (sign) | Same text, now also a "Lumipat ng tirahan" station |
+| 435 | TERMINAL · BIYAHENG METRO DAKILA | | SAKAYAN NG JEEP · BAYBAY ALON |
+| 439 | BAYBAY ALON · MAGANDANG BIYAHE! | | DISTRITO NG BAYBAY ALON |
+| 440 | MALIGAYANG PAGDATING SA METRO DAKILA | | MALIGAYANG PAGDATING SA SENTRO |
+| 441 | TERMINAL · BIYAHENG BAYBAY ALON | | SAKAYAN NG JEEP · SENTRO |
+| 446 | PAMANTASAN NG DAKILA | | PAMANTASAN NG DAKILA · NIGHT SCHOOL |
+
+**Removed**: 320 (Maritime graduate), 335 (Hilo trip event, replaced by "Sukli"), 379–385 (all TravelService bus messages), 407–410 and 430 (SpinWheel screen), 442 (TERMINAL · BIYAHENG SAN BUKID; San Bukid's stop is now SAKAYAN NG JEEP · SAN BUKID). Row 467 (childhood events) is cut from the beta. Row 465 (Lipat-Bayan pass) no longer fits; moving is now an in-game ₱500 fee.
+
+**New strings to add to the sheet** (all in `Config.luau` unless noted): Dais ng Kapalaran screens (`client/UI/DiceRoll.luau`), DailyLuck labels and texts, Provinces, district `desc` lines, Cars (names and descs), Challenges (titles and descs), Perks, the new actions (KumuhaSSS/PhilHealth/PagIBIG/TIN, LTOExam, MagAral, MagPadala), new stations (GovCenter, LTO, Pamantasan, PadalaCenter, Casa, JeepStop, BarangayHall), the Sukli trip event, VehicleService messages, ChallengeService messages, the LTO/night-school/padala/gov-ID result messages in ActionService, the district/Casa/jeep menus and Hamon panel in `Menus.luau`, and the new signs (LTO, GOVERNMENT CENTER, PADALA CENTER, CITY HALL, CASA · DAKILA MOTORS).

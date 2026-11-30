@@ -10,7 +10,8 @@ local C = Color3.fromRGB
 local Config = {}
 
 Config.GameName = "Bahay Buhay"
-Config.Version = "0.1.0"
+Config.Version = "0.2.0-beta"
+Config.CityName = "Lungsod ng Dakila" -- the one big city; its districts are in Config.Cities
 
 Config.StartingPesos = 1000 -- "puhunan" for new players
 Config.DayLengthMinutes = 14 -- real-time minutes per in-game day
@@ -31,6 +32,9 @@ Config.SellRefund = 0.6
 -- Bills ("Bayarin sa kuryente at tubig") charged every morning
 Config.BillBase = 25
 Config.BillPerFurniture = 5
+-- Daily upa (rent) depends on the district you live in: see Config.Cities[..].rent
+Config.CarUpkeepPerDay = 40 -- gasolina at rehistro, per owned car
+Config.MoveFee = 500 -- lipat-bahay fee after your first, free, choice of district
 
 --------------------------------------------------------------------------
 -- NEEDS
@@ -303,6 +307,28 @@ Config.Actions = {
 	Magmano = { label = "Magmano (Mano po!)", verb = "Nagmamano", bubble = "🙏", duration = 4,
 		effects = { Social = 15, Fun = 5 }, relationship = 10,
 		doneMessages = { "\"Kaawaan ka ng Diyos, apo.\"" } },
+
+	-- Adulting: government IDs (mahabang pila!). govId = which ID you get on completion.
+	KumuhaSSS = { label = "Kumuha ng SSS number", verb = "Nakapila sa SSS", bubble = "🪪", duration = 18, cost = 50,
+		hours = { 8, 17 }, effects = { Fun = -8, Energy = -5 }, doneHook = "GovID", govId = "SSS" },
+	KumuhaPhilHealth = { label = "Kumuha ng PhilHealth", verb = "Nakapila sa PhilHealth", bubble = "🪪", duration = 18, cost = 50,
+		hours = { 8, 17 }, effects = { Fun = -8, Energy = -5 }, doneHook = "GovID", govId = "PhilHealth" },
+	KumuhaPagIBIG = { label = "Kumuha ng Pag-IBIG", verb = "Nakapila sa Pag-IBIG", bubble = "🪪", duration = 18, cost = 50,
+		hours = { 8, 17 }, effects = { Fun = -8, Energy = -5 }, doneHook = "GovID", govId = "PagIBIG" },
+	KumuhaTIN = { label = "Kumuha ng TIN sa BIR", verb = "Nakapila sa BIR", bubble = "🪪", duration = 18, cost = 50,
+		hours = { 8, 17 }, effects = { Fun = -8, Energy = -5 }, doneHook = "GovID", govId = "TIN" },
+
+	-- Adulting: LTO driving exam (pass chance depends on Pagmamaneho skill and today's luck)
+	LTOExam = { label = "Mag-exam para sa lisensya", verb = "Nag-e-exam sa LTO", bubble = "📝", duration = 20, cost = 600,
+		hours = { 8, 17 }, effects = { Energy = -8, Fun = -5 }, skill = "Pagmamaneho", skillXp = 3, doneHook = "LicenseExam" },
+
+	-- Adulting: night school at the Pamantasan (credits raise your education)
+	MagAral = { label = "Pumasok sa night class", verb = "Nag-aaral", bubble = "📖", duration = 25, cost = 150,
+		hours = { 17, 22 }, effects = { Energy = -12, Fun = -5 }, skill = "Komunikasyon", skillXp = 3, doneHook = "Study" },
+
+	-- Adulting: you're the one sending money home now
+	MagPadala = { label = "Magpadala ng ₱500 sa pamilya", verb = "Nagpapadala", bubble = "💌", duration = 6, cost = 500,
+		effects = { Social = 15, Fun = 10 }, doneHook = "Padala" },
 }
 
 --------------------------------------------------------------------------
@@ -345,6 +371,14 @@ Config.Stations = {
 	Paaralan = { title = "Paaralan", prompt = "Magturo", actions = { "Magturo" } },
 	Pantalan = { title = "Pantalan", prompt = "Sumampa", actions = { "Maglayag" } },
 	PESO = { title = "PESO Office", prompt = "Maghanap ng trabaho", actions = {}, special = "Career" },
+	GovCenter = { title = "Government Center", prompt = "Pumila",
+		actions = { "KumuhaSSS", "KumuhaPhilHealth", "KumuhaPagIBIG", "KumuhaTIN" } },
+	LTO = { title = "LTO", prompt = "Mag-exam", actions = { "LTOExam" } },
+	Pamantasan = { title = "Pamantasan ng Dakila (Night School)", prompt = "Mag-aral", actions = { "MagAral" } },
+	PadalaCenter = { title = "Padala Center", prompt = "Magpadala", actions = { "MagPadala" } },
+	Casa = { title = "Casa (Car Dealer)", prompt = "Tumingin ng kotse", actions = {}, special = "Cars" },
+	JeepStop = { title = "Sakayan ng Jeep", prompt = "Sumakay", actions = {}, special = "Jeep" },
+	BarangayHall = { title = "Barangay Hall", prompt = "Lumipat ng tirahan", actions = {}, special = "Move" },
 
 	-- NPCs
 	NPC_Kapitbahay = { title = "Kapitbahay", prompt = "Kausapin", actions = { "Kwentuhan", "Chismis" } },
@@ -428,10 +462,10 @@ Config.NPCs = {
 	{ id = "KuyaJun", name = "Kuya Jun", station = "NPC_Kapitbahay", home = Vector3.new(100, 0.2, 16),
 		skin = C(150, 100, 68), shirt = C(240, 200, 60), pants = C(50, 50, 60), accessory = "Towel", walkSpeed = 8,
 		lines = { "Bayan! Bayan! Sakay na!", "Barya lang po sa umaga.", "Traffic na naman sa kanto." } },
-	{ id = "AteJoy", name = "Ate Joy", station = "NPC_Kapitbahay", home = Vector3.new(3030, 0.3, 26),
+	{ id = "AteJoy", name = "Ate Joy", station = "NPC_Kapitbahay", home = Vector3.new(830, 0.3, 26),
 		skin = C(200, 145, 110), shirt = C(60, 90, 160), pants = C(40, 40, 50), accessory = "Towel", walkSpeed = 9,
-		lines = { "Kakagaling ko lang sa night shift...", "Ang mahal ng upa dito sa Metro!", "Uuwi ako sa probinsya sa Pasko." } },
-	{ id = "TatayAmbo", name = "Tatay Ambo", station = "NPC_Lola", home = Vector3.new(5900, 40.3, -28),
+		lines = { "Kakagaling ko lang sa night shift...", "Ang mahal ng upa dito sa Sentro!", "Uuwi ako sa probinsya sa Pasko." } },
+	{ id = "TatayAmbo", name = "Tatay Ambo", station = "NPC_Lola", home = Vector3.new(1500, 0.3, -28),
 		skin = C(150, 98, 64), shirt = C(235, 235, 225), pants = C(70, 60, 50), accessory = "Salakot", walkSpeed = 5,
 		lines = { "Sana umulan na para sa palay.", "Ang mga anak ko, nasa Maynila na lahat.", "Masarap ang buhay sa bukid, apo." } },
 }
@@ -442,28 +476,74 @@ for _, npc in Config.NPCs do
 end
 
 --------------------------------------------------------------------------
--- IDENTITY — "Ikot ng Kapalaran". Rolled once when a player first joins.
+-- IDENTITY — "Dais ng Kapalaran" (Dice of Fortune).
+-- Everyone starts as a young adult who just moved to the city ("bagong salta").
 -- Three privilege metrics, each with 3 tiers (1 = low, 2 = middle, 3 = high).
+-- FIRST LOGIN: roll 2d6 per metric; the sum sets the tier (see Config.tierFromSum).
+-- EVERY NEW DAY YOU LOG IN: roll again for ONE metric you choose. If the roll beats
+-- your tier, it goes up by one. It never goes down, so nothing ever "resets".
+-- The same daily roll also sets today's luck ("Swerte ng Araw").
 -- None of these are shown to other players. Only AGE is public.
 --------------------------------------------------------------------------
-Config.StartAge = 18 -- Phase 0. Playable childhood (start at 7) arrives in Phase 1.
-Config.DaysPerYear = 3 -- in-game days (while you're online) per year of age
+Config.StartAge = 22 -- adults only: fresh graduate / bagong salta age
+Config.DaysPerYear = 7 -- in-game days (while you're online) per year of age
 
 Config.MetricOrder = { "Yaman", "Swerte", "DNA" }
 Config.Metrics = {
 	Yaman = {
 		label = "Yaman", english = "Wealth", icon = "💰",
-		tiers = { { label = "Mahirap", weight = 30 }, { label = "Katamtaman", weight = 45 }, { label = "Maykaya", weight = 25 } },
+		tiers = { { label = "Mahirap" }, { label = "Katamtaman" }, { label = "Maykaya" } },
 	},
 	Swerte = {
 		label = "Swerte", english = "Luck", icon = "🍀",
-		tiers = { { label = "Malas", weight = 30 }, { label = "Karaniwan", weight = 45 }, { label = "Swerte", weight = 25 } },
+		tiers = { { label = "Malas" }, { label = "Karaniwan" }, { label = "Swerte" } },
 	},
 	DNA = {
-		label = "DNA", english = "Talent", icon = "🧬",
-		tiers = { { label = "Karaniwan", weight = 30 }, { label = "Magaling", weight = 45 }, { label = "Henyo", weight = 25 } },
+		label = "Galing", english = "Talent", icon = "🧬",
+		tiers = { { label = "Karaniwan" }, { label = "Magaling" }, { label = "Henyo" } },
 	},
 }
+
+Config.Dice = {
+	count = 2, -- 2d6: sums 2..12, bell-shaped, so the middle tier is the most common
+	sides = 6,
+	-- sum <= low → tier 1 (28%), sum <= mid → tier 2 (44%), else tier 3 (28%)
+	low = 5,
+	mid = 8,
+	-- Daily re-roll: one tier up when the roll lands in a higher tier than yours.
+	streakBonus = { { days = 3, bonus = 1 }, { days = 7, bonus = 2 } }, -- login streak adds to the roll
+}
+
+function Config.tierFromSum(sum: number): number
+	if sum <= Config.Dice.low then
+		return 1
+	elseif sum <= Config.Dice.mid then
+		return 2
+	end
+	return 3
+end
+
+-- Today's luck, from the same daily roll (with bonuses). Checked top to bottom.
+Config.DailyLuck = {
+	{ max = 4, label = "Malas na Araw", icon = "🌧️", goodMult = 0.7, badMult = 1.5,
+		text = "Ingat ka ngayon. Baka malas ang araw mo..." },
+	{ max = 9, label = "Karaniwang Araw", icon = "⛅", goodMult = 1, badMult = 1,
+		text = "Ordinaryong araw. Kayod lang!" },
+	{ max = 11, label = "Swerteng Araw", icon = "🌈", goodMult = 1.35, badMult = 0.7,
+		text = "Ang ganda ng gising mo! Mas swerte ka ngayon." },
+	{ max = 99, label = "JACKPOT!", icon = "🎰", goodMult = 1.6, badMult = 0.4, bonusPesos = 500,
+		text = "Biyaya ng langit! May bonus ka pang ₱500." },
+}
+
+function Config.dailyLuck(total: number?)
+	total = total or 7
+	for _, luck in Config.DailyLuck do
+		if total <= luck.max then
+			return luck
+		end
+	end
+	return Config.DailyLuck[2]
+end
 
 -- What each tier does (index = tier).
 Config.YamanEffects = {
@@ -497,25 +577,44 @@ function Config.xpMultiplier(source: Instance, skill: string?): number
 	return mult
 end
 
+-- Where you came from before moving to the city. Flavour for parent texts and pasalubong.
+Config.ProvinceOrder = { "Bicol", "Ilocos", "Pampanga", "Cebu", "Iloilo", "Davao" }
+Config.Provinces = {
+	Bicol = { name = "Bicol", icon = "🌋", pasalubong = "pili nuts", dish = "Bicol Express" },
+	Ilocos = { name = "Ilocos", icon = "🏛️", pasalubong = "chichacorn", dish = "bagnet" },
+	Pampanga = { name = "Pampanga", icon = "🍳", pasalubong = "tocino", dish = "sisig" },
+	Cebu = { name = "Cebu", icon = "🐷", pasalubong = "danggit", dish = "lechon" },
+	Iloilo = { name = "Iloilo", icon = "🍜", pasalubong = "biscocho", dish = "La Paz batchoy" },
+	Davao = { name = "Davao", icon = "🍈", pasalubong = "durian candy", dish = "kinilaw" },
+}
+
+-- Adults start with schooling that already happened (based on starting Yaman).
+-- Night school at the Pamantasan can raise it later.
+Config.StartEducationByYaman = { "highschool", "vocational", "college" }
+
 --------------------------------------------------------------------------
--- CITIES — all three live in ONE shared world, connected by road.
+-- ONE CITY, THREE DISTRICTS. Everyone can go anywhere; you choose where you live.
+-- (Kept under the name Config.Cities so older code paths still work.)
 --------------------------------------------------------------------------
-Config.CityOrder = { "BaybayAlon", "MetroDakila", "SanBukid" }
+Config.CityOrder = { "BaybayAlon", "Sentro", "SanBukid" }
 Config.Cities = {
 	BaybayAlon = {
-		name = "Baybay Alon", icon = "🌊", kind = "Bayan sa tabing-dagat", weight = 30,
-		costMult = 1.0, payMult = 1.0, house = "Kubo",
+		name = "Baybay Alon", icon = "🌊", kind = "Distrito sa tabing-dagat",
+		desc = "Dagat, pangingisda, at plaza ng barangay. Sakto ang upa.",
+		costMult = 1.0, payMult = 1.0, house = "Kubo", rent = 80,
 		origin = Vector3.new(0, 0, 0), spawn = Vector3.new(-2, 3, -22),
 	},
-	MetroDakila = {
-		name = "Metro Dakila", icon = "🏙️", kind = "Siyudad", weight = 40,
-		costMult = 1.4, payMult = 1.35, house = "Bungalow",
-		origin = Vector3.new(3000, 0, 0), spawn = Vector3.new(3000, 3, -20),
+	Sentro = {
+		name = "Sentro", icon = "🏙️", kind = "Downtown",
+		desc = "BPO, ospital, mall at LTO. Mahal ang upa pero malapit sa trabaho.",
+		costMult = 1.3, payMult = 1.25, house = "Bungalow", rent = 160,
+		origin = Vector3.new(800, 0, 0), spawn = Vector3.new(800, 3, -20),
 	},
 	SanBukid = {
-		name = "San Bukid", icon = "🌾", kind = "Bayan sa bukid", weight = 30,
-		costMult = 0.85, payMult = 0.9, house = "Kubo",
-		origin = Vector3.new(6000, 40, 0), spawn = Vector3.new(6000, 43, -20),
+		name = "San Bukid", icon = "🌾", kind = "Distrito sa bukid",
+		desc = "Palayan at kalabaw. Pinakamura ang upa, malayo sa Sentro.",
+		costMult = 0.85, payMult = 0.9, house = "Kubo", rent = 50,
+		origin = Vector3.new(1600, 0, 0), spawn = Vector3.new(1600, 3, -20),
 	},
 }
 
@@ -523,7 +622,7 @@ function Config.city(id: string?)
 	return Config.Cities[id or ""] or Config.Cities.BaybayAlon
 end
 
--- Price of an action at a station in a given city.
+-- Price of an action at a station in a given district.
 function Config.scaledCost(def, cityId: string?): number
 	return math.floor((def.cost or 0) * Config.city(cityId).costMult + 0.5)
 end
@@ -534,24 +633,17 @@ end
 Config.Education = {
 	none = { label = "Walang natapos", rank = 0 },
 	highschool = { label = "High school graduate", rank = 1 },
-	vocational = { label = "Vocational / TechVoc", rank = 1 },
+	vocational = { label = "Vocational / TESDA", rank = 1 },
 	college = { label = "College graduate", rank = 2 },
-	maritime = { label = "Maritime graduate", rank = 2 },
 	medicine = { label = "Doctor of Medicine", rank = 3 },
 }
 Config.StartEducation = "highschool"
+Config.StudyCredits = { college = 5, medicine = 12 } -- night classes needed (total)
 
 function Config.meetsEducation(have: string?, need: string?): boolean
-	need = need or "none"
-	have = have or "none"
-	if need == "none" then
-		return true
-	elseif need == "highschool" then
-		return (Config.Education[have] or Config.Education.none).rank >= 1
-	elseif need == "college" then
-		return have == "college" or have == "medicine"
-	end
-	return have == need
+	local haveRank = (Config.Education[have or "none"] or Config.Education.none).rank
+	local needRank = (Config.Education[need or "none"] or Config.Education.none).rank
+	return haveRank >= needRank
 end
 
 Config.ProfessionOrder = {
@@ -561,56 +653,100 @@ Config.ProfessionOrder = {
 Config.Professions = {
 	Mangingisda = { label = "Mangingisda", english = "Fisherfolk", icon = "🎣", education = "none", job = "Mangisda", cities = { "BaybayAlon" } },
 	Magsasaka = { label = "Magsasaka", english = "Farmer", icon = "🌾", education = "none", job = "Magsaka", cities = { "BaybayAlon", "SanBukid" } },
-	Tindero = { label = "Tindero / Negosyante", english = "Vendor", icon = "🧺", education = "none", job = "Magtinda", cities = { "BaybayAlon", "MetroDakila", "SanBukid" } },
-	Drayber = { label = "Drayber", english = "Driver", icon = "🚌", education = "none", job = "DriveJeep", cities = { "BaybayAlon", "MetroDakila", "SanBukid" } },
-	Karpintero = { label = "Karpintero / Construction", english = "Construction", icon = "🔨", education = "none", job = "Magkarpintero", cities = { "BaybayAlon", "MetroDakila", "SanBukid" } },
-	Guro = { label = "Guro", english = "Teacher", icon = "📚", education = "college", job = "Magturo", cities = { "BaybayAlon", "MetroDakila", "SanBukid" } },
-	Nars = { label = "Nars", english = "Nurse", icon = "🩺", education = "college", job = "MagNars", cities = { "BaybayAlon", "MetroDakila", "SanBukid" } },
-	CallCenter = { label = "Call Center Agent", english = "BPO", icon = "🎧", education = "highschool", job = "CallCenter", cities = { "MetroDakila" } },
-	Seaman = { label = "Seaman", english = "Seafarer", icon = "⚓", education = "maritime", job = "Maglayag", cities = { "BaybayAlon" } },
-	Doktor = { label = "Doktor", english = "Doctor", icon = "🥼", education = "medicine", job = "Manggamot", cities = { "MetroDakila" } },
+	Tindero = { label = "Tindero / Negosyante", english = "Vendor", icon = "🧺", education = "none", job = "Magtinda", cities = { "BaybayAlon", "Sentro", "SanBukid" } },
+	Drayber = { label = "Drayber", english = "Driver", icon = "🚌", education = "none", job = "DriveJeep", cities = { "BaybayAlon", "Sentro", "SanBukid" } },
+	Karpintero = { label = "Karpintero / Construction", english = "Construction", icon = "🔨", education = "none", job = "Magkarpintero", cities = { "BaybayAlon", "Sentro", "SanBukid" } },
+	Guro = { label = "Guro", english = "Teacher", icon = "📚", education = "college", job = "Magturo", cities = { "BaybayAlon", "Sentro", "SanBukid" } },
+	Nars = { label = "Nars", english = "Nurse", icon = "🩺", education = "college", job = "MagNars", cities = { "BaybayAlon", "Sentro", "SanBukid" } },
+	CallCenter = { label = "Call Center Agent", english = "BPO", icon = "🎧", education = "highschool", job = "CallCenter", cities = { "Sentro" } },
+	Seaman = { label = "Seaman", english = "Seafarer", icon = "⚓", education = "college", job = "Maglayag", cities = { "BaybayAlon" } },
+	Doktor = { label = "Doktor", english = "Doctor", icon = "🥼", education = "medicine", job = "Manggamot", cities = { "Sentro" } },
 }
 
--- Parents' jobs, chosen from [hometown][Yaman tier]. Parents are never shown as characters,
--- only through text messages and story notifications.
-Config.ParentJobs = {
-	BaybayAlon = { { "Mangingisda", "Tindero" }, { "Guro", "Drayber" }, { "Seaman", "Nars" } },
-	MetroDakila = { { "Drayber", "Tindero" }, { "CallCenter", "Guro" }, { "Doktor", "Tindero" } },
-	SanBukid = { { "Magsasaka", "Tindero" }, { "Guro", "Magsasaka" }, { "Tindero", "Nars" } },
-}
+-- Parents' jobs by starting Yaman tier. Parents stay in the province and are never
+-- shown as characters, only through text messages.
+Config.ParentJobs = { { "Mangingisda", "Magsasaka", "Tindero" }, { "Guro", "Drayber", "Karpintero" }, { "Seaman", "Nars", "Doktor" } }
 
 Config.ParentIntro = {
-	"📱 Mama: Anak, kahit mahirap ang buhay natin, nandito lang kami. Kayod lang!",
-	"📱 Papa: Ingat ka palagi, anak. Tumawag ka kung may kailangan ka.",
-	"📱 Mama: Anak, huwag mong sasayangin ang mga oportunidad mo, ha?",
+	"📱 Mama: Anak, kahit mahirap ang buhay natin, nandito lang kami. Kayod lang sa lungsod!",
+	"📱 Papa: Ingat ka palagi diyan sa lungsod, anak. Tumawag ka kung may kailangan ka.",
+	"📱 Mama: Anak, huwag mong sasayangin ang mga oportunidad mo, ha? Proud kami sa'yo.",
 }
 
 --------------------------------------------------------------------------
--- TRAVEL — provincial buses between cities, with surprise events on the way.
+-- JEEPNEY STOPS — cheap fast travel between districts (for players without a car).
+-- A ride may bring a surprise event, weighted by Swerte and today's luck.
 --------------------------------------------------------------------------
-Config.Routes = {
-	{ id = "Highway", a = "BaybayAlon", b = "MetroDakila", fare = 60, tripSeconds = 90, dwellSeconds = 40, buses = 2,
-		color = C(210, 55, 50) },
-	{ id = "Bundok", a = "MetroDakila", b = "SanBukid", fare = 80, tripSeconds = 110, dwellSeconds = 40, buses = 2,
-		color = C(40, 130, 80) },
-}
-Config.TripEventRolls = { 0.35, 0.7 } -- points in the trip where each passenger may get an event
-Config.TripEventChance = 0.55
+Config.JeepFarePerHop = 13 -- per district crossed
+Config.JeepRideSeconds = 6
+Config.JeepEventChance = 0.6
 
 -- good events scale with Swerte; bad events are likelier when Malas.
 -- pesos = {min, max}; negative = you lose money. %s in text is replaced by the amount.
 Config.TripEvents = {
-	{ id = "Barya", good = true, weight = 30, pesos = { 5, 25 }, text = "🪙 May napulot kang barya sa sahig ng bus: %s!" },
+	{ id = "Barya", good = true, weight = 30, pesos = { 5, 25 }, text = "🪙 May napulot kang barya sa sahig ng jeep: %s!" },
 	{ id = "Ninong", good = true, weight = 10, pesos = { 100, 300 }, text = "🎁 Nakasabay mo si Ninong Boy! Inabutan ka ng %s. \"Pang-merienda mo, inaanak!\"" },
-	{ id = "LostFound", good = true, weight = 12, pesos = { 50, 150 }, text = "👛 May naiwang pitaka sa upuan. Isinauli mo sa konduktor at binigyan ka ng pabuya na %s." },
+	{ id = "LostFound", good = true, weight = 12, pesos = { 50, 150 }, text = "👛 May naiwang pitaka sa upuan. Isinauli mo sa drayber at binigyan ka ng pabuya na %s." },
 	{ id = "Katabi", good = true, weight = 20, effects = { Social = 20 }, text = "💬 Nakakuwentuhan mo ang katabi mo. Ang dami n'yong pagkakapareho!" },
 	{ id = "Mani", good = true, weight = 15, effects = { Hunger = 12 }, text = "🥜 Sumakay ang tindero ng mani at chicharon. Nilibre ka ng katabi mo!" },
 	{ id = "Tanawin", good = true, weight = 15, effects = { Fun = 15 }, text = "🌄 Ang ganda ng tanawin sa bintana..." },
 	{ id = "Idlip", good = true, weight = 15, effects = { Energy = 15 }, text = "😴 Nakaidlip ka sa biyahe. Ang sarap!" },
 	{ id = "Dukot", good = false, weight = 10, pesos = { -80, -20 }, text = "😱 Nadukutan ka! Nawala ang %s. Ingat sa gamit!" },
-	{ id = "Flat", good = false, weight = 12, effects = { Fun = -10 }, text = "🛞 Na-flat ang gulong ng bus. Ang tagal maghintay..." },
+	{ id = "Flat", good = false, weight = 12, effects = { Fun = -10 }, text = "🛞 Na-flat ang gulong ng jeep. Ang tagal maghintay..." },
 	{ id = "Traffic", good = false, weight = 15, effects = { Energy = -10, Fun = -5 }, text = "🚗 Grabe ang traffic sa Dakila Avenue..." },
-	{ id = "Hilo", good = false, weight = 10, effects = { Fun = -10, Hunger = -5 }, text = "🤢 Nahilo ka sa biyahe. Sana nagdala ka ng kendi..." },
+	{ id = "Sukli", good = false, weight = 10, effects = { Fun = -8 }, text = "😤 Nakalimutan ng drayber ang sukli mo. Nahiya ka nang maningil..." },
+}
+
+--------------------------------------------------------------------------
+-- CARS — buy at the Casa in Sentro (needs a driver's license from the LTO).
+-- Spawn your car with the 🚗 button. Only you can drive it; friends can ride along.
+--------------------------------------------------------------------------
+Config.CarOrder = { "Kakarag", "Multicab", "OwnerJeep", "SUV" }
+Config.Cars = {
+	Kakarag = { name = "Segunda-manong Kotse", icon = "🚗", price = 6000, speed = 48, turn = 1.6,
+		color = C(170, 60, 50), style = "Sedan", desc = "Luma pero maaasahan. Minsan ayaw mag-start." },
+	Multicab = { name = "Multicab", icon = "🚐", price = 12000, speed = 54, turn = 1.8,
+		color = C(240, 240, 235), style = "Multicab", desc = "Maliit, matipid, kasya ang barkada." },
+	OwnerJeep = { name = "Owner-Type Jeep", icon = "🛻", price = 20000, speed = 62, turn = 1.8,
+		color = C(200, 205, 210), style = "Owner", desc = "Stainless na pang-porma. Pinoy na Pinoy." },
+	SUV = { name = "SUV", icon = "🚙", price = 45000, speed = 72, turn = 1.7,
+		color = C(30, 40, 60), style = "SUV", desc = "Pang-asensado. Malamig ang aircon." },
+}
+
+--------------------------------------------------------------------------
+-- ADULTING CHALLENGES (Hamon ng Buhay) and the perks they unlock.
+-- event: what counts toward the goal (see ChallengeService.record / setAtLeast)
+--------------------------------------------------------------------------
+Config.Perks = {
+	Benepisyo = { label = "May Benepisyo", icon = "🪪", desc = "+5% sahod (kumpleto ang requirements mo)", payMult = 1.05 },
+	Masipag = { label = "Masipag", icon = "💪", desc = "+5% sahod sa lahat ng trabaho", payMult = 1.05 },
+	Matipid = { label = "Matipid", icon = "🐷", desc = "-10% sa upa at bayarin araw-araw", billMult = 0.9 },
+	Pagpapala = { label = "Pinagpala", icon = "🙏", desc = "+1 sa Dais ng Kapalaran araw-araw", diceBonus = 1 },
+}
+
+Config.ChallengeOrder = {
+	"UnangSahod", "Requirements", "Lisensya", "UnangKotse", "BayadLahat",
+	"Ipon", "Padala", "Kusinero", "Kapitbahay", "Masipag", "Graduate",
+}
+Config.Challenges = {
+	UnangSahod = { title = "Unang Sahod", icon = "💵", desc = "Tapusin ang unang shift mo sa trabaho.", event = "shift", goal = 1, reward = 200 },
+	Requirements = { title = "Kumpleto sa Requirements", icon = "🪪", desc = "Kumuha ng SSS, PhilHealth, Pag-IBIG at TIN sa Government Center.", event = "govid", goal = 4, reward = 300, perk = "Benepisyo" },
+	Lisensya = { title = "May Lisensya Na!", icon = "🪪", desc = "Pumasa sa driving exam sa LTO.", event = "license", goal = 1, reward = 250 },
+	UnangKotse = { title = "Unang Kotse", icon = "🚗", desc = "Bumili ng sariling sasakyan sa Casa.", event = "car", goal = 1, reward = 500 },
+	BayadLahat = { title = "Walang Utang", icon = "🧾", desc = "Mabayaran nang buo ang upa at bills 3 umaga nang sunod-sunod.", event = "billStreak", goal = 3, reward = 300 },
+	Ipon = { title = "Ipon Challenge", icon = "🐷", desc = "Magkaroon ng ₱5,000 na ipon nang sabay.", event = "savings", goal = 5000, reward = 0, perk = "Matipid" },
+	Padala = { title = "Padala sa Pamilya", icon = "💌", desc = "Magpadala ng pera sa pamilya mo sa probinsya, 2 beses.", event = "padala", goal = 2, reward = 0, perk = "Pagpapala" },
+	Kusinero = { title = "Marunong Nang Magluto", icon = "🍳", desc = "Magluto ng 5 ulam sa sariling kalan.", event = "cook", goal = 5, reward = 150 },
+	Kapitbahay = { title = "Mabuting Kapitbahay", icon = "🤝", desc = "Maging Kaibigan ng 2 kapitbahay.", event = "friends", goal = 2, reward = 200 },
+	Masipag = { title = "Masipag", icon = "💪", desc = "Tapusin ang 10 shift sa trabaho.", event = "shift", goal = 10, reward = 400, perk = "Masipag" },
+	Graduate = { title = "Graduate na!", icon = "🎓", desc = "Makatapos ng college sa night school ng Pamantasan.", event = "graduate", goal = 1, reward = 500 },
+}
+
+Config.GovIds = {
+	SSS = "SSS",
+	PhilHealth = "PhilHealth",
+	PagIBIG = "Pag-IBIG",
+	TIN = "TIN (BIR)",
 }
 
 return Config

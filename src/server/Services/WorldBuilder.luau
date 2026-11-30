@@ -1,11 +1,10 @@
 --[[
-	WorldBuilder — builds the shared world at server start: three cities in ONE map.
+	WorldBuilder — builds the world at server start: ONE city, Lungsod ng Dakila,
+	with three districts along Dakila Avenue. Everyone can drive or walk anywhere.
 
-	   Baybay Alon (x≈0) ══ highway ══ Metro Dakila (x≈3000) ══ mountain road ══ San Bukid (x≈6000, up on a plateau)
+	   Baybay Alon (x≈0) ══ Dakila Avenue ══ Sentro (x≈800) ══ Dakila Avenue ══ San Bukid (x≈1600)
 
 	Baybay Alon close-up (top view, +X east, +Z north):
-
-	Map (top view, +X east, +Z north):
 
 	              [Lot1]   [Lot2]   [Lot3]                [Simbahan]
 	   beach  ─────────── ring road ───────────
@@ -23,7 +22,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Models = require(ReplicatedStorage.Shared.Models)
 local Util = require(ReplicatedStorage.Shared.Util)
 local StationService = require(script.Parent.StationService)
-local TravelService = require(script.Parent.TravelService)
+local VehicleService = require(script.Parent.VehicleService)
 
 local WorldBuilder = {}
 
@@ -242,7 +241,7 @@ local function buildEastSide()
 	place("Simbahan", Util.facing(V(126, 0, 52), V(126, 0, 0)))
 
 	-- Barangay hall
-	place("Building", Util.facing(V(125, 0.2, -88), V(125, 0.2, 0)), 30, 18, 12, C(235, 225, 200), "BARANGAY HALL")
+	place("Building", Util.facing(V(125, 0.2, -88), V(125, 0.2, 0)), 30, 18, 12, C(235, 225, 200), "BARANGAY HALL", "BarangayHall")
 
 	for _, pos in { V(90, 0.2, 18), V(90, 0.2, -18), V(140, 0.2, 18), V(140, 0.2, -18) } do
 		place("StreetLamp", Util.facing(pos, V(pos.X, 0.2, 0)))
@@ -278,7 +277,7 @@ end
 
 
 --------------------------------------------------------------------------
--- Shared helpers for roads between cities
+-- Shared helpers for the avenue between districts
 --------------------------------------------------------------------------
 local function strip(a: Vector3, b: Vector3, width: number, thickness: number, color: Color3, material: Enum.Material, name: string?)
 	local mid = (a + b) / 2
@@ -336,10 +335,17 @@ local function facingRoad(pos: Vector3, roadZ: number): CFrame
 end
 
 --------------------------------------------------------------------------
--- Baybay Alon additions (Phase 0): jobs, terminal, pier
+-- Baybay Alon additions: jobs, jeep stop, pier
 --------------------------------------------------------------------------
+local function jeepStop(cf: CFrame, text: string)
+	local stop = place("JeepStop", cf, text)
+	VehicleService.addStop(currentCity, stop:GetPivot())
+	return stop
+end
+
 local function buildBaybayExtras()
-	place("BusTerminal", facingRoad(V(195, 0.2, 20), 0), "TERMINAL · BIYAHENG METRO DAKILA")
+	jeepStop(facingRoad(V(195, 0.2, 20), 0), "SAKAYAN NG JEEP · BAYBAY ALON")
+	place("Building", facingRoad(V(230, 0.2, 32), 0), 14, 10, 7, C(255, 220, 120), "PADALA CENTER", "PadalaCenter")
 	place("Building", Util.facing(V(112, 0.2, -62), V(112, 0.2, 0)), 18, 12, 8, C(220, 230, 240), "PESO OFFICE", "PESO")
 	place("Building", facingRoad(V(95, 0.2, 32), 0), 16, 12, 7, C(245, 245, 245), "RURAL HEALTH UNIT", "RHU")
 	place("Building", facingRoad(V(145, 0.2, 30), 0), 18, 12, 8, C(250, 230, 150), "PAARALANG BAYBAY ALON", "Paaralan")
@@ -347,85 +353,78 @@ local function buildBaybayExtras()
 	place("Palayan", facingRoad(V(225, 0.2, -45), 0), 11)
 	place("Kalabaw", CF(240, 0.2, -66) * CFrame.Angles(0, 0.8, 0))
 	place("Pantalan", CF(-150, 0.2, -90) * CFrame.Angles(0, math.pi / 2, 0))
-	arch(V(260, 0.2, 0), "BAYBAY ALON · MAGANDANG BIYAHE!", C(40, 110, 170))
+	arch(V(260, 0.2, 0), "DISTRITO NG BAYBAY ALON", C(40, 110, 170))
 end
 
 --------------------------------------------------------------------------
--- Highway: Baybay Alon ⇄ Metro Dakila
+-- Dakila Avenue: the stretches of road and open land between districts
 --------------------------------------------------------------------------
-local HIGHWAY = {
-	V(190, 0.2, 0), V(900, 0.2, 0), V(1150, 0.2, 70), V(1750, 0.2, 70), V(2000, 0.2, 0), V(2790, 0.2, 0),
-}
-local MOUNTAIN = {
-	V(3210, 0.2, 0), V(3300, 0.2, 0), V(3700, 4.2, 0), V(4100, 12.2, 90), V(4600, 24.2, 90),
-	V(5000, 32.2, -60), V(5450, 40.2, -60), V(5700, 40.2, 0), V(5790, 40.2, 0),
+local AVENUE_GAPS = {
+	{ from = 150, to = 565, groundFrom = 310 }, -- Baybay Alon → Sentro
+	{ from = 1035, to = 1365, groundFrom = 1035 }, -- Sentro → San Bukid
 }
 
-local function buildHighway()
+local function buildAvenue()
 	local grass = C(98, 160, 72)
-	roadPath({ V(150, 0.2, 0), table.unpack(HIGHWAY) }, 22, 180, grass)
 	local rng = Random.new(5)
-	for i = 1, #HIGHWAY - 1 do
-		local a, b = HIGHWAY[i], HIGHWAY[i + 1]
-		local len = (b - a).Magnitude
-		local side = CFrame.lookAt(a, b)
-		for d = 60, len - 40, 110 do
-			local sx = if rng:NextNumber() < 0.5 then -1 else 1
-			local pos = (side * CF(sx * rng:NextNumber(30, 70), 0, -d)).Position
-			place("CoconutTree", CF(V(pos.X, a.Y, pos.Z)), rng:NextInteger(1, 9999))
-		end
-		for d = 100, len - 50, 220 do
-			local pos = (side * CF(14, 0, -d)).Position
-			place("StreetLamp", Util.facing(V(pos.X, a.Y, pos.Z), (side * CF(0, 0, -d)).Position))
+	for _, gap in AVENUE_GAPS do
+		local len = gap.to - gap.groundFrom
+		part({ Name = "Lupa", Size = V(len, 2, 600), CFrame = CF((gap.groundFrom + gap.to) / 2, -1, 0), Color = grass, Material = MAT.Grass })
+		roadPath({ V(gap.from, 0.2, 0), V(gap.to, 0.2, 0) }, 22, 40, grass)
+		for x = gap.from + 40, gap.to - 30, 60 do
+			place("StreetLamp", facingRoad(V(x, 0.2, if (x // 60) % 2 == 0 then 14 else -14), 0))
+			local sz = if rng:NextNumber() < 0.5 then -1 else 1
+			place("CoconutTree", CF(x + rng:NextNumber(-15, 15), 0.2, sz * rng:NextNumber(30, 120)), rng:NextInteger(1, 9999))
 		end
 	end
-	for i, x in { 600, 1450, 2300 } do
-		place("Bundok", CF(x, 0, if i % 2 == 0 then 260 else -240), V(320, 90, 220), C(80, 140, 70))
+	for i, x in { 420, 1200 } do
+		place("Bundok", CF(x, 0, if i % 2 == 0 then 360 else -360), V(260, 70, 160), C(80, 140, 70))
 	end
-	TravelService.addRoute("Highway", HIGHWAY)
-end
-
-local function buildMountainRoad()
-	roadPath(MOUNTAIN, 18, 160, C(90, 150, 70))
-	local rng = Random.new(9)
-	for i = 1, #MOUNTAIN - 1 do
-		local a, b = MOUNTAIN[i], MOUNTAIN[i + 1]
-		local len = (b - a).Magnitude
-		local frame = CFrame.lookAt(a, b)
-		for d = 80, len - 60, 160 do
-			local sx = if rng:NextNumber() < 0.5 then -1 else 1
-			local pos = (frame * CF(sx * rng:NextNumber(30, 60), 0, -d)).Position
-			place("CoconutTree", CF(pos - V(0, 0.2, 0)), rng:NextInteger(1, 9999))
-		end
-	end
-	for i, x in { 3600, 4100, 4600, 5100, 5500 } do
-		local h = 120 + i * 25
-		place("Bundok", CF(x, 0, 230 + i * 10), V(360, h, 260), C(60, 120, 60))
-		place("Bundok", CF(x + 150, 0, -250 - i * 8), V(340, h * 0.9, 240), C(70, 130, 65))
-	end
-	TravelService.addRoute("Bundok", MOUNTAIN)
 end
 
 --------------------------------------------------------------------------
--- Metro Dakila
+-- Sentro (downtown)
 --------------------------------------------------------------------------
+-- Car on display at the Casa: a real car model, but anchored.
+local function displayCar(cf: CFrame, carId: string)
+	local def = Config.Cars[carId]
+	local car = Models.build("Car", def.style, def.color, "FOR SALE")
+	car:PivotTo(cf)
+	for _, d in car:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+		elseif d:IsA("Constraint") then
+			d:Destroy()
+		end
+	end
+	car.Parent = world
+end
+
 local function buildMetro()
-	local O = Config.Cities.MetroDakila.origin
+	local O = Config.Cities.Sentro.origin
 	local function at(x, y, z)
 		return O + V(x, y, z)
 	end
 	part({ Name = "Semento", Size = V(470, 2, 600), CFrame = CF(at(0, -1, 0)), Color = C(150, 150, 145), Material = MAT.Pavement })
 	road(CF(at(0, 0.1, 0)), V(470, 0.2, 24), false)
-	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA METRO DAKILA", C(170, 40, 50))
+	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA SENTRO", C(170, 40, 50))
 
-	place("BusTerminal", facingRoad(at(-205, 0.2, -20), O.Z), "TERMINAL · BIYAHENG BAYBAY ALON")
-	place("BusTerminal", facingRoad(at(205, 0.2, 20), O.Z), "TERMINAL · BIYAHENG SAN BUKID")
+	jeepStop(facingRoad(at(-205, 0.2, -20), O.Z), "SAKAYAN NG JEEP · SENTRO")
+
+	-- adulting errands: LTO, Government Center, Padala, City Hall, Casa
+	place("Building", facingRoad(at(-90, 0.2, 48), O.Z), 20, 14, 9, C(230, 235, 245), "LTO", "LTO")
+	place("Building", facingRoad(at(72, 0.2, 48), O.Z), 22, 16, 10, C(240, 230, 210), "GOVERNMENT CENTER · SSS · PHILHEALTH · PAG-IBIG · BIR", "GovCenter")
+	place("Building", facingRoad(at(-95, 0.2, -45), O.Z), 14, 10, 7, C(255, 220, 120), "PADALA CENTER", "PadalaCenter")
+	place("Building", facingRoad(at(215, 0.2, -48), O.Z), 16, 14, 10, C(235, 225, 200), "CITY HALL", "BarangayHall")
+	place("Building", facingRoad(at(200, 0.2, 55), O.Z), 26, 18, 9, C(250, 250, 250), "CASA · DAKILA MOTORS", "Casa")
+	displayCar(CF(at(186, 0.2, 34)) * CFrame.Angles(0, math.rad(35), 0), "OwnerJeep")
+	displayCar(CF(at(214, 0.2, 34)) * CFrame.Angles(0, math.rad(-35), 0), "SUV")
 
 	-- north side (face the avenue)
 	place("Building", facingRoad(at(-150, 0.2, 48), O.Z), 30, 20, 16, C(245, 245, 245), "DAKILA GENERAL HOSPITAL", "Ospital")
 	place("Building", facingRoad(at(-30, 0.2, 48), O.Z), 26, 22, 14, C(230, 200, 160), "DAKILA MALL")
 	place("Tower", facingRoad(at(30, 0.2, 48), O.Z), 24, 20, 12, C(90, 100, 120), "BPO", "DAKILATECH SOLUTIONS")
-	place("Building", facingRoad(at(120, 0.2, 48), O.Z), 36, 22, 14, C(200, 170, 130), "PAMANTASAN NG DAKILA")
+	place("Building", facingRoad(at(120, 0.2, 48), O.Z), 36, 22, 14, C(200, 170, 130), "PAMANTASAN NG DAKILA · NIGHT SCHOOL", "Pamantasan")
 	-- south side
 	place("Building", facingRoad(at(-150, 0.2, -48), O.Z), 20, 14, 9, C(220, 230, 240), "PESO OFFICE", "PESO")
 	place("ConstructionSite", facingRoad(at(-30, 0.2, -48), O.Z))
@@ -449,7 +448,7 @@ local function buildMetro()
 end
 
 --------------------------------------------------------------------------
--- San Bukid (on a plateau, y = 40)
+-- San Bukid (farm district)
 --------------------------------------------------------------------------
 local function buildBukid()
 	local O = Config.Cities.SanBukid.origin
@@ -459,7 +458,8 @@ local function buildBukid()
 	part({ Name = "Lupa", Size = V(470, 2, 600), CFrame = CF(at(0, -1, 0)), Color = C(104, 165, 70), Material = MAT.Grass })
 	road(CF(at(0, 0.1, 0)), V(470, 0.2, 16), false)
 	arch(at(-232, 0, 0), "MALIGAYANG PAGDATING SA SAN BUKID", C(60, 120, 60))
-	place("BusTerminal", facingRoad(at(-205, 0.2, -20), O.Z), "TERMINAL · BIYAHENG METRO DAKILA")
+	jeepStop(facingRoad(at(-205, 0.2, -20), O.Z), "SAKAYAN NG JEEP · SAN BUKID")
+	place("Building", facingRoad(at(-100, 0.2, 45), O.Z), 16, 12, 8, C(235, 225, 200), "BARANGAY HALL", "BarangayHall")
 
 	-- north side
 	place("Simbahan", facingRoad(at(-160, 0, 40), O.Z))
@@ -517,12 +517,10 @@ function WorldBuilder.build()
 	buildSpawn()
 	buildBaybayExtras()
 
-	beginCity("Highway")
-	buildHighway()
-	beginCity("MetroDakila")
+	beginCity("Avenue")
+	buildAvenue()
+	beginCity("Sentro")
 	buildMetro()
-	beginCity("Bundok")
-	buildMountainRoad()
 	beginCity("SanBukid")
 	buildBukid()
 end
